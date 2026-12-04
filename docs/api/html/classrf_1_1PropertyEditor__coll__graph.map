@@ -1,0 +1,19 @@
+<map id="rf::PropertyEditor" name="rf::PropertyEditor">
+<area shape="rect" id="Node000001" title="Form that edits the selected block (generated from its parameters)." alt="" coords="5,1403,169,1568"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,1045,101,1110"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="71,1123,86,1402,80,1403,66,1124"/>
+<area shape="rect" id="Node000003" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="125,815,313,1340"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="137,1341,121,1388,116,1386,132,1340"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="139,672,300,752"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="222,752,222,798,217,798,217,752"/>
+<area shape="rect" id="Node000005" href="$classrf_1_1Touchstone.html" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="150,404,289,609"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="222,610,222,655,217,655,217,610"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="105,269,262,334"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="192,334,201,387,196,388,186,335"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="287,261,453,341"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="343,343,301,400,297,397,339,340"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="285,133,455,199"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="373,199,373,245,367,245,367,199"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="321,5,419,71"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="373,71,373,117,367,117,367,71"/>
+</map>

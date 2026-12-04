@@ -1,0 +1,324 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "LTE source",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 50,
+                            "thermalNoise": "Off",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "Power amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 31,
+                            "op1dBDbm": 20,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "Band-pass filter",
+                        "parameters": {
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Pad",
+                        "parameters": {
+                            "lossDb": 10,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Scope: source out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 20 MHz",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 230,
+                        "y": 400
+                    },
+                    {
+                        "id": 6,
+                        "name": "Scope: PA out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 20 MHz",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 430,
+                        "y": 400
+                    },
+                    {
+                        "id": 7,
+                        "name": "Scope: filter out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 20 MHz",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 630,
+                        "y": 400
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Transmitter",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F5. An LTE 20 MHz signal (-10 dBm) is amplified by 20 dB into compression. Compare the three scopes: the Channel / ACLR tab shows how the amplifier degrades ACLR, and the band-pass filter removes the far-out regrowth. Try: lower the source power by 6 dB and watch ACLR improve; raise OIP3 and watch the intermodulation shrink.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-11-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "LTE 20 MHz transmitter chain"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "VNA",
+                        "parameters": {
+                            "points": 401,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "startMHz": 2000,
+                            "stopMHz": 2300
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 520
+                    },
+                    {
+                        "id": 2,
+                        "name": "Power amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 31,
+                            "op1dBDbm": 20,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "Cable",
+                        "parameters": {
+                            "delayNs": 4,
+                            "dielectricPercent": 10,
+                            "lossDb": 0.3,
+                            "lossLaw": "Flat",
+                            "refFreqMHz": 1000,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Line",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Band-pass filter",
+                        "parameters": {
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Pad",
+                        "parameters": {
+                            "lossDb": 10,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 860,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "S-parameters",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. Use the Smith chart display and the markers on S21 to read the passband gain and the 3 dB bandwidth.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-11-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Network analyzer bench of the transmit chain"
+            }
+        }
+    ],
+    "name": "LTE transmitter linearity (ACLR)",
+    "settings": {
+        "fftSize": 8192,
+        "rangeDb": 100
+    },
+    "version": 2
+}

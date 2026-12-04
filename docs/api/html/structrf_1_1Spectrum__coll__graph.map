@@ -1,0 +1,5 @@
+<map id="rf::Spectrum" name="rf::Spectrum">
+<area shape="rect" id="Node000001" title="Also used for non&#45;spectrum sweeps (S&#45;parameters): then powerDbm holds the plotted value (dB or degree..." alt="" coords="32,148,136,233"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,163,71"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="87,71,87,132,81,132,81,71"/>
+</map>

@@ -1,0 +1,9 @@
+<map id="rf::ScopeMeasurement" name="rf::ScopeMeasurement">
+<area shape="rect" id="Node000001" title="Channel measurements of one scope, with its trace colour." alt="" coords="13,524,173,609"/>
+<area shape="rect" id="Node000002" href="$structrf_1_1ChannelMeasurement.html" title="All measured channels of one spectrum." alt="" coords="5,396,180,461"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,461,95,508,90,508,90,461"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="9,253,177,333"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="95,333,95,380,90,380,90,333"/>
+<area shape="rect" id="Node000004" href="$structrf_1_1ChannelResult.html" title="Measured power (and ACLR) of one channel." alt="" coords="30,5,155,191"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="95,191,95,237,90,237,90,191"/>
+</map>

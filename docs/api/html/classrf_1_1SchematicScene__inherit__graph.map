@@ -1,0 +1,5 @@
+<map id="rf::SchematicScene" name="rf::SchematicScene">
+<area shape="rect" id="Node000001" title="Editable schematic sheet of one cell (see the file description)." alt="" coords="5,119,203,804"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="44,5,164,71"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,84,107,119,101,119,101,84"/>
+</map>

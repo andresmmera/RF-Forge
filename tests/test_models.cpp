@@ -1,0 +1,728 @@
+// Plain-C++ unit tests for the simulation engine (no GUI, no test framework).
+// They verify that the amplifier model really reproduces the datasheet
+// numbers it is configured with.
+
+#include <cstdio>
+
+#include <QDir>
+#include <QJsonDocument>
+#include <QFile>
+
+#include "blocks/FilterBlock.h"
+#include "blocks/PathLossBlock.h"
+#include "core/BlockFactory.h"
+#include "core/CascadeAnalysis.h"
+#include "dsp/Noise.h"
+#include "dsp/Touchstone.h"
+#include "blocks/SourceBlock.h"
+#include "core/Circuit.h"
+#include "core/NetworkAnalysis.h"
+#include "core/Project.h"
+#include "dsp/ChannelMeasurement.h"
+#include "core/Simulator.h"
+#include "dsp/AmplifierModel.h"
+#include "dsp/Fft.h"
+#include "dsp/OfdmGenerator.h"
+#include "dsp/Spectrum.h"
+
+using namespace rf;
+
+static int failures = 0;
+#define CHECK_NEAR(actual, expected, tolerance, what)                                   \
+    do {                                                                                \
+        const double a_ = (actual), e_ = (expected);                                    \
+        if (std::abs(a_ - e_) > (tolerance)) {                                          \
+            std::printf("FAIL %s: got %.4f, expected %.4f\n", what, a_, e_);            \
+            ++failures;                                                                 \
+        } else {                                                                        \
+            std::printf("ok   %s (%.4f)\n", what, a_);                                  \
+        }                                                                               \
+    } while (0)
+
+/// Power (dBm) in the three Hann-main-lobe bins around `freqHz`.
+static double tonePowerDbm(const Spectrum& s, double freqHz) {
+    double watts = 0.0;
+    for (std::size_t i = 0; i < s.freqHz.size(); ++i) {
+        if (std::abs(s.freqHz[i] - freqHz) <= 1.01 * s.binWidthHz) watts += dbmToWatts(s.powerDbm[i]);
+    }
+    return wattsToDbm(watts);
+}
+
+static void testFft() {
+    std::vector<Sample> x(64);
+    for (std::size_t i = 0; i < x.size(); ++i) x[i] = Sample(std::sin(0.3 * i), std::cos(0.1 * i));
+    const auto original = x;
+    fft(x);
+    fft(x, true);
+    double err = 0.0;
+    for (std::size_t i = 0; i < x.size(); ++i) err = std::max(err, std::abs(x[i] - original[i]));
+    CHECK_NEAR(err, 0.0, 1e-12, "FFT round trip");
+}
+
+static void testOfdmPowerAndSpectrum() {
+    OfdmConfig cfg = OfdmPresets::byName("LTE 20 MHz");
+    const Signal s = generateOfdm(cfg, 2140e6, -10.0);
+    CHECK_NEAR(s.averagePowerDbm(), -10.0, 1e-6, "OFDM average power");
+    const Spectrum sp = computeSpectrum(s, 8192);
+    double watts = 0.0;
+    for (double p : sp.powerDbm) watts += dbmToWatts(p);
+    CHECK_NEAR(wattsToDbm(watts), -10.0, 0.05, "Spectrum power calibration");
+}
+
+static void testP1dB() {
+    const AmplifierModel m({10.0, 15.0, 30.0, 60.0});  // G=10, OP1dB=15, OIP3=30
+    const double pin = 15.0 - 10.0 + 1.0;              // input-referred P1dB = 6 dBm
+    const double small = dbmToWatts(-40.0), big = dbmToWatts(pin);
+    auto gainDb = [&](double pw) {
+        const double pout = std::norm(m.amplify(Sample(std::sqrt(pw), 0)));
+        return 10.0 * std::log10(pout / pw);
+    };
+    CHECK_NEAR(gainDb(small), 10.0, 0.01, "Small-signal gain");
+    CHECK_NEAR(gainDb(small) - gainDb(big), 1.0, 0.01, "Gain compression at P1dB is 1 dB");
+}
+
+static void testIp3() {
+    // Two tones at -30 dBm each into G=10 dB, OIP3=30 dBm.
+    // Expected IM3 output = 3*Pout - 2*OIP3 = 3*(-20) - 60 = -120 dBm.
+    const AmplifierModel m({10.0, 19.36, 30.0, 80.0});
+    Signal s;
+    s.sampleRateHz = 16384.0;  // 1 Hz bins with a 16384-point FFT
+    s.centerFreqHz = 0.0;
+    const double a = std::sqrt(dbmToWatts(-30.0));
+    for (int n = 0; n < 65536; ++n) {
+        const double t = n / s.sampleRateHz;
+        const Sample x = a * (std::polar(1.0, 2 * kPi * 100.0 * t) + std::polar(1.0, -2 * kPi * 100.0 * t));
+        s.samples.push_back(m.amplify(x));
+    }
+    const Spectrum sp = computeSpectrum(s, 16384);
+    CHECK_NEAR(tonePowerDbm(sp, 100.0), -20.0, 0.1, "Two-tone fundamental output");
+    CHECK_NEAR(tonePowerDbm(sp, 300.0), -120.0, 0.5, "IM3 product matches OIP3");
+}
+
+/// Source -> Amplifier -> Filter -> Attenuator, as in the GUI demo.
+static void testCircuit() {
+    Circuit c;
+    Block* src = c.addBlock("Source", {});
+    Block* amp = c.addBlock("Amplifier", {});
+    Block* flt = c.addBlock("Filter", {});
+    Block* att = c.addBlock("Attenuator", {});
+    c.connect(src->id(), amp->id());
+    c.connect(amp->id(), flt->id());
+    c.connect(flt->id(), att->id());
+    CHECK_NEAR(c.canConnect(src->id(), amp->id()) ? 1 : 0, 0, 0, "Input accepts a single wire");
+
+    const SimulationResult r = runSimulation(c);
+    CHECK_NEAR(static_cast<double>(r.connectionSignals.size()), 3, 0, "One signal per wire");
+
+    // -10 dBm in, +20 dB gain, +20 dBm OP1dB: peaks compress, so average
+    // power ends up below the linear +10 dBm.
+    const double ampOut = r.connectionSignals.at(2).averagePowerDbm();
+    CHECK_NEAR(ampOut < 10.0 && ampOut > 8.0 ? 1 : 0, 1, 0, "Amplifier compresses OFDM peaks");
+
+    // Compression creates out-of-band regrowth that the band-pass then removes.
+    auto offBandDbm = [](const Signal& s) {
+        const Spectrum sp = computeSpectrum(s, 8192);
+        double w = 0.0;
+        for (std::size_t i = 0; i < sp.freqHz.size(); ++i) {
+            if (std::abs(sp.freqHz[i] - s.centerFreqHz) > 35e6) w += dbmToWatts(sp.powerDbm[i]);
+        }
+        return wattsToDbm(w);
+    };
+    const double regrowth = offBandDbm(r.connectionSignals.at(2));
+    const double filtered = offBandDbm(r.connectionSignals.at(3));
+    CHECK_NEAR(regrowth - filtered > 10.0 ? 1 : 0, 1, 0, "Filter suppresses regrowth");
+}
+
+static Signal multitone(int tones, int notch, bool randomPhases) {
+    SourceBlock src(1);
+    src.setParameter("mode", "Multitone");
+    src.setParameter("toneCount", tones);
+    src.setParameter("notchTone", notch);
+    src.setParameter("toneSpacingMHz", 1.0);
+    src.setParameter("tonePowerDbm", -20.0);
+    src.setParameter("phases", randomPhases ? "Random" : "Aligned");
+    QStringList log;
+    return src.process(nullptr, log);
+}
+
+static void testMultitone() {
+    // Tones sit on exact bins, so total power is exactly N * tone power.
+    CHECK_NEAR(multitone(5, 0, true).averagePowerDbm(), -20.0 + 10 * std::log10(5.0), 0.01, "Multitone total power");
+    CHECK_NEAR(multitone(5, 3, true).averagePowerDbm(), -20.0 + 10 * std::log10(4.0), 0.01, "Notched multitone power");
+
+    // The notch (centre tone) is empty; its neighbour at +1 MHz is not.
+    const Signal s = multitone(5, 3, true);
+    const Spectrum sp = computeSpectrum(s, 8192);
+    const double fc = s.centerFreqHz;
+    const double hole = bandPowerDbm(sp, fc - 0.1e6, fc + 0.1e6);
+    const double tone = bandPowerDbm(sp, fc + 0.9e6, fc + 1.1e6);
+    CHECK_NEAR(tone, -20.0, 0.2, "Tone power read via bandPowerDbm");
+    CHECK_NEAR(tone - hole > 50.0 ? 1 : 0, 1, 0, "Notch is at least 50 dB deep");
+
+    // Aligned phases give a much peakier waveform than random phases.
+    auto papr = [](const Signal& x) {
+        double peak = 0.0;
+        for (const Sample& v : x.samples) peak = std::max(peak, std::norm(v));
+        return 10 * std::log10(peak / x.averagePowerWatts());
+    };
+    CHECK_NEAR(papr(multitone(16, 0, false)) > papr(multitone(16, 0, true)) + 3 ? 1 : 0, 1, 0,
+               "Aligned phases have higher PAPR");
+}
+
+static void testMarkerHelpers() {
+    const Signal s = multitone(5, 0, true);  // tones at fc-2 .. fc+2 MHz
+    const Spectrum sp = computeSpectrum(s, 8192);
+    const std::size_t start = nearestBin(sp, s.centerFreqHz - 2e6);
+    const std::size_t next = nextPeakBin(sp, start, /*toRight=*/true);
+    CHECK_NEAR(sp.freqHz[next], s.centerFreqHz - 1e6, 2.5 * sp.binWidthHz, "Next peak right finds adjacent tone");
+    const std::size_t back = nextPeakBin(sp, next, /*toRight=*/false);
+    CHECK_NEAR(sp.freqHz[back], s.centerFreqHz - 2e6, 2.5 * sp.binWidthHz, "Next peak left returns");
+    CHECK_NEAR(nextPeakBin(sp, nearestBin(sp, s.centerFreqHz + 2e6), true) == nearestBin(sp, s.centerFreqHz + 2e6) ? 1 : 0,
+               1, 0, "No peak beyond the last tone");
+    CHECK_NEAR(sp.powerDbm[peakBin(sp)] > -35.0 ? 1 : 0, 1, 0, "Peak bin is on a tone");
+}
+
+static void testScopePassThrough() {
+    Circuit c;
+    Block* src = c.addBlock("Source", {});
+    Block* amp = c.addBlock("Amplifier", {});
+    Block* scope = c.addBlock("Scope", {});
+    c.connect(src->id(), amp->id());
+    c.connect(src->id(), scope->id());   // tap the same output twice (fan-out)
+    c.connect(amp->id(), c.addBlock("Scope", {})->id());
+    const SimulationResult r = runSimulation(c);
+    CHECK_NEAR(static_cast<double>(r.connectionSignals.size()), 3, 0, "Scopes tap outputs (fan-out)");
+    // The scope sees exactly what the amplifier sees: the source output.
+    CHECK_NEAR(r.connectionSignals.at(1).averagePowerDbm(), r.connectionSignals.at(2).averagePowerDbm(), 1e-9,
+               "Scope sees the tapped signal unchanged");
+}
+
+static ChannelMeasurement measureLte(const Signal& s) {
+    ChannelPlan plan = ChannelPresets::byName("LTE 20 MHz");
+    plan.adjacentCount = 2;
+    return measureChannels(computeSpectrum(s, 8192), plan);
+}
+
+static void testChannelPowerAndAclr() {
+    SourceBlock src(1);                       // default: LTE 20 MHz OFDM at -10 dBm
+    QStringList log;
+    const Signal tx = src.process(nullptr, log);
+    const ChannelMeasurement clean = measureLte(tx);
+    CHECK_NEAR(clean.channels[0].powerDbm, -10.0, 0.3, "Channel power of an LTE 20 MHz signal");
+    CHECK_NEAR(static_cast<double>(clean.channels.size()), 5, 0, "Main + 2 adjacent channels per side");
+    CHECK_NEAR(clean.channels[1].aclrDb > 30.0 ? 1 : 0, 1, 0, "Clean OFDM has ACLR above 30 dB");
+
+    // Drive an amplifier into compression: spectral regrowth must degrade ACLR.
+    src.setParameter("powerDbm", -5.0);
+    const Signal driven = src.process(nullptr, log);
+    const AmplifierModel amp({20.0, 20.0, 31.0, 55.0});
+    Signal out = driven;
+    for (Sample& x : out.samples) x = amp.amplify(x);
+    const ChannelMeasurement compressed = measureLte(out);
+    std::printf("     (ACLR clean %.1f dB, compressed %.1f dB)\n", clean.channels[1].aclrDb, compressed.channels[1].aclrDb);
+    CHECK_NEAR(clean.channels[1].aclrDb - compressed.channels[1].aclrDb > 5.0 ? 1 : 0, 1, 0,
+               "Compression degrades ACLR by more than 5 dB");
+
+    // Known case: 5 tones at -20 dBm inside the channel, nothing in the neighbours.
+    const Signal tones = multitone(5, 0, true);
+    ChannelPlan plan;
+    plan.enabled = true;
+    plan.bandwidthHz = 5e6;
+    plan.spacingHz = 5e6;
+    plan.adjacentBandwidthHz = 5e6;
+    const ChannelMeasurement m = measureChannels(computeSpectrum(tones, 8192), plan);
+    CHECK_NEAR(m.channels[0].powerDbm, -20.0 + 10 * std::log10(5.0), 0.1, "Tone comb channel power");
+    CHECK_NEAR(m.channels[2].aclrDb > 60.0 ? 1 : 0, 1, 0, "Empty adjacent channel gives high ACLR");
+
+    // A band beyond the simulated bandwidth is flagged, not silently wrong.
+    plan.spacingHz = 500e6;
+    const ChannelMeasurement far = measureChannels(computeSpectrum(tones, 8192), plan);
+    CHECK_NEAR(far.channels[1].inSpan ? 1 : 0, 0, 0, "Out-of-span adjacent channel is flagged");
+}
+
+static void testNetworkAnalysis() {
+    Circuit c;
+    Block* vna = c.addBlock("Network Analyzer", {});
+    Block* amp = c.addBlock("Amplifier", {});
+    Block* att = c.addBlock("Attenuator", {});
+    Block* flt = c.addBlock("Filter", {});
+    c.connect(vna->id(), amp->id());
+    c.connect(amp->id(), att->id());
+    c.connect(att->id(), flt->id());
+    c.connect(flt->id(), vna->id());
+    vna->setParameter("startMHz", 2000.0);
+    vna->setParameter("stopMHz", 2280.0);
+    vna->setParameter("points", 281);
+
+    const NetworkAnalysisResult r = runNetworkAnalysis(c);
+    CHECK_NEAR(static_cast<double>(r.sweeps.size()), 1, 0, "Network analysis produced one sweep");
+    const SParamSweep& s = r.sweeps.front();
+    // In the filter passband (2140 MHz, index 140): +20 dB amp, -10 dB pad, -1 dB filter = +9 dB.
+    CHECK_NEAR(20 * std::log10(std::abs(s.s21[140])), 9.0, 0.5, "Cascaded S21 in the passband");
+    // Far out of band the filter attenuates strongly.
+    CHECK_NEAR(20 * std::log10(std::abs(s.s21[0])) < -20.0 ? 1 : 0, 1, 0, "S21 falls out of band");
+    // Out of band the filter reflects: S11 approaches the input match of the amp chain, never above 1.
+    bool passive = true;
+    for (std::size_t i = 0; i < s.freqHz.size(); ++i) {
+        if (std::abs(s.s11[i]) > 1.0 + 1e-9 || std::abs(s.s22[i]) > 1.0 + 1e-9) passive = false;
+    }
+    CHECK_NEAR(passive ? 1 : 0, 1, 0, "Reflection coefficients stay <= 1");
+
+    // Matched pads in series: dB losses add exactly.
+    Circuit pads;
+    Block* v2 = pads.addBlock("Network Analyzer", {});
+    Block* a = pads.addBlock("Attenuator", {});
+    Block* b = pads.addBlock("Attenuator", {});
+    a->setParameter("lossDb", 6.0);
+    b->setParameter("lossDb", 4.0);
+    pads.connect(v2->id(), a->id());
+    pads.connect(a->id(), b->id());
+    pads.connect(b->id(), v2->id());
+    const SParamSweep p = runNetworkAnalysis(pads).sweeps.front();
+    CHECK_NEAR(20 * std::log10(std::abs(p.s21[0])), -10.0, 0.01, "6 dB + 4 dB pads = -10 dB");
+    CHECK_NEAR(std::abs(p.s21[0] - p.s12[0]), 0.0, 1e-12, "Passive pads are reciprocal");
+
+    // A disconnected port is reported instead of crashing.
+    Circuit open;
+    open.addBlock("Network Analyzer", {});
+    CHECK_NEAR(runNetworkAnalysis(open).sweeps.empty() ? 1 : 0, 1, 0, "Unconnected analyzer reports an error");
+
+    // Passivity of the filter model over frequency, with both loss settings.
+    FilterBlock filter(1);
+    bool filterPassive = true;
+    for (double mhz = 1500; mhz < 2800; mhz += 5) {
+        const TwoPort t = filter.twoPort(mhz * 1e6);
+        if (std::norm(t.s11) + std::norm(t.s21) > 1.0 + 1e-9) filterPassive = false;
+    }
+    CHECK_NEAR(filterPassive ? 1 : 0, 1, 0, "Filter two-port is passive");
+
+    // Delay turns reflections between mismatched blocks into S11 ripple.
+    Circuit rip;
+    Block* v3 = rip.addBlock("Network Analyzer", {});
+    Block* a1 = rip.addBlock("Amplifier", {});
+    Block* l1 = rip.addBlock("Line", {});
+    Block* a2 = rip.addBlock("Amplifier", {});
+    l1->setParameter("delayNs", 5.0);
+    rip.connect(v3->id(), a1->id());
+    rip.connect(a1->id(), l1->id());
+    rip.connect(l1->id(), a2->id());
+    rip.connect(a2->id(), v3->id());
+    v3->setParameter("points", 200);
+    const SParamSweep rs = runNetworkAnalysis(rip).sweeps.front();
+    double lo = 1e9, hi = -1e9;
+    for (const Complex& v : rs.s22) { lo = std::min(lo, std::abs(v)); hi = std::max(hi, std::abs(v)); }
+    CHECK_NEAR(hi - lo > 0.01 ? 1 : 0, 1, 0, "Line delay produces S22 ripple");
+}
+
+static void testProject() {
+    Project project;
+    project.setName("Demo");
+    Project::Cell& a = project.addCell("TX");
+    Project::Cell& b = project.addCell("Bench");
+    Block* src = a.circuit.addBlock("Source", QPointF(10, 20));
+    src->setParameter("powerDbm", -3.5);
+    src->setParameter("mode", "Multitone");
+    Block* amp = a.circuit.addBlock("Amplifier", {});
+    a.circuit.connect(src->id(), amp->id());
+    b.circuit.addBlock("Network Analyzer", {});
+    project.settings = QJsonObject{{"fftSize", 4096}};
+
+    Project loaded;
+    QString error;
+    const bool ok = loaded.fromJson(project.toJson(), &error);
+    CHECK_NEAR(ok ? 1 : 0, 1, 0, "Project JSON round trip");
+    CHECK_NEAR(loaded.cellCount(), 2, 0, "Project keeps all cells");
+    CHECK_NEAR(loaded.cell(0).name == "TX" && loaded.cell(1).name == "Bench" ? 1 : 0, 1, 0, "Cell names are kept");
+    CHECK_NEAR(static_cast<double>(loaded.cell(0).circuit.connections().size()), 1, 0, "Wires are kept");
+    CHECK_NEAR(loaded.cell(0).circuit.blocks()[0]->number("powerDbm"), -3.5, 1e-12, "Parameters are kept");
+    CHECK_NEAR(loaded.cell(0).circuit.blocks()[0]->text("mode") == "Multitone" ? 1 : 0, 1, 0, "Choice parameters are kept");
+    CHECK_NEAR(loaded.settings["fftSize"].toInt(), 4096, 0, "Project settings are kept");
+
+    // Duplicate: independent copy with a unique name.
+    Project::Cell& copy = project.duplicateCell(0);
+    CHECK_NEAR(copy.name == "TX copy" ? 1 : 0, 1, 0, "Duplicated cell gets a unique name");
+    copy.circuit.removeBlock(copy.circuit.blocks()[0]->id());
+    CHECK_NEAR(static_cast<double>(project.cell(0).circuit.blocks().size()), 2, 0, "Duplicate is independent of the original");
+    CHECK_NEAR(project.renameCell(1, "TX") ? 1 : 0, 0, 0, "Duplicate names are refused");
+
+    // A legacy single-circuit file (version 1) opens as one cell.
+    Circuit legacy;
+    legacy.addBlock("Source", {});
+    Project fromLegacy;
+    CHECK_NEAR(fromLegacy.fromJson(legacy.toJson(), &error) && fromLegacy.cellCount() == 1 ? 1 : 0, 1, 0,
+               "Legacy circuit file loads as one cell");
+    CHECK_NEAR(fromLegacy.fromJson(QJsonObject{{"foo", 1}}, &error) ? 1 : 0, 0, 0, "Foreign JSON is rejected");
+}
+
+
+// ============================== New features ==============================
+
+static QString writeTemp(const QString& name, const QString& content) {
+    const QString path = QDir::temp().filePath(name);
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.write(content.toUtf8());
+    return path;
+}
+
+static Signal tone(double centerHz, double offsetHz, double fs, std::size_t n, double powerDbm) {
+    Signal s;
+    s.sampleRateHz = fs;
+    s.centerFreqHz = centerHz;
+    const double a = std::sqrt(dbmToWatts(powerDbm));
+    for (std::size_t i = 0; i < n; ++i) s.samples.push_back(a * std::polar(1.0, 2 * kPi * offsetHz * i / fs));
+    return s;
+}
+
+static void testTouchstone() {
+    const Touchstone ri = Touchstone::parse("! test\n# MHz S RI R 50\n1000 0.1 0 0.5 0 0.01 0 0.2 0\n2000 0.2 0 1.0 0 0.02 0 0.3 0\n", 2);
+    CHECK_NEAR(std::abs(ri.at(1500e6, 1, 0)), 0.75, 1e-12, "Touchstone: S21 interpolated (RI, MHz)");
+    CHECK_NEAR(std::abs(ri.at(1500e6, 0, 0)), 0.15, 1e-12, "Touchstone: S11 column order");
+    CHECK_NEAR(std::abs(ri.at(9e9, 1, 0)), 1.0, 1e-12, "Touchstone: held outside the range");
+    const Touchstone ma = Touchstone::parse("# GHz S MA R 50\n1 0.5 90 0.1 0 0.1 0 0.5 -90\n", 2);
+    CHECK_NEAR(ma.at(1e9, 0, 0).imag(), 0.5, 1e-12, "Touchstone: magnitude/angle format");
+    const Touchstone db = Touchstone::parse("# GHz S DB R 50\n1 -20 0 -6.0206 0 -40 0 -20 0\n", 2);
+    CHECK_NEAR(std::abs(db.at(1e9, 1, 0)), 0.5, 1e-4, "Touchstone: dB format");
+    const Touchstone one = Touchstone::parse("# MHz S RI R 50\n100 0.3 0.4\n", 1);
+    CHECK_NEAR(std::abs(one.at(100e6, 0, 0)), 0.5, 1e-12, "Touchstone: one-port file");
+    bool threw = false;
+    try { Touchstone::parse("# GHz S RI R 50\n1 0.1 0.2 0.3\n", 2); } catch (const std::exception&) { threw = true; }
+    CHECK_NEAR(threw ? 1 : 0, 1, 0, "Touchstone: incomplete data is rejected");
+
+    // Every block accepts a file: it replaces the model (analyzer and time domain).
+    const QString path = writeTemp("pad6db.s2p", "# GHz S RI R 50\n0.1 0 0 0.5 0 0.5 0 0 0\n10 0 0 0.5 0 0.5 0 0 0\n");
+    auto att = BlockFactory::create("Attenuator", 1);
+    CHECK_NEAR(att->hasParameter("sparamFile") ? 1 : 0, 1, 0, "Every block with an input has the S-parameter file option");
+    att->setParameter("sparamSource", "Touchstone file");
+    att->setParameter("sparamFile", path);
+    CHECK_NEAR(20 * std::log10(std::abs(att->twoPort(2e9).s21)), -6.02, 0.01, "File replaces the S-parameter model");
+    QStringList log;
+    const Signal in = tone(2e9, 1e6, 30e6, 65536, -20.0);
+    const Signal out = att->run({&in}, log).front();
+    CHECK_NEAR(out.averagePowerDbm(), -26.02, 0.05, "File S21 is applied in the time domain");
+
+    // A nonlinear block takes its gain from the file but keeps its compression.
+    const QString amp20 = writeTemp("gain20.s2p", "# GHz S RI R 50\n0.1 0 0 10 0 0 0 0 0\n10 0 0 10 0 0 0 0 0\n");
+    auto amp = BlockFactory::create("Amplifier", 2);
+    amp->setParameter("sparamSource", "Touchstone file");
+    amp->setParameter("sparamFile", amp20);
+    const Signal weak = tone(2e9, 1e6, 30e6, 65536, -50.0);
+    CHECK_NEAR(amp->run({&weak}, log).front().averagePowerDbm(), -30.0, 0.1, "Amplifier gain comes from the file");
+    // and an unreadable file is reported as an error, not silently ignored
+    amp->setParameter("sparamFile", QDir::temp().filePath("does_not_exist.s2p"));
+    bool failed = false;
+    try { amp->run({&weak}, log); } catch (const std::exception&) { failed = true; }
+    CHECK_NEAR(failed ? 1 : 0, 1, 0, "Missing S-parameter file raises an error");
+}
+
+static void testNoise() {
+    SourceBlock src(1);
+    src.setParameter("powerDbm", -150.0);  // signal far below the noise
+    src.setParameter("thermalNoise", "On");
+    QStringList log;
+    const Signal s = src.run({}, log).front();
+    const double floor = wattsToDbm(kT0 * s.sampleRateHz);
+    CHECK_NEAR(wattsToDbm(kT0), -174.0, 0.05, "kT0 = -174 dBm/Hz");
+    CHECK_NEAR(s.averagePowerDbm(), floor, 0.1, "Source noise power = kT0 * bandwidth");
+
+    auto att = BlockFactory::create("Attenuator", 2);
+    att->setParameter("lossDb", 10.0);
+    CHECK_NEAR(att->run({&s}, log).front().averagePowerDbm(), floor, 0.15, "A passive attenuator keeps the kT0 floor");
+
+    auto amp = BlockFactory::create("Amplifier", 3);
+    amp->setParameter("gainDb", 20.0);
+    amp->setParameter("noiseFigureDb", 3.0);
+    CHECK_NEAR(amp->run({&s}, log).front().averagePowerDbm(), floor + 23.0, 0.15, "Amplifier output noise = kT0 B + G + NF");
+}
+
+static void testAntennaNoise() {
+    SourceBlock src(1);
+    src.setParameter("powerDbm", -150.0);
+    src.setParameter("thermalNoise", "On");
+    QStringList log;
+    const Signal s0 = src.run({}, log).front();
+    auto loss = BlockFactory::create("Path Loss", 2);
+    loss->setParameter("distanceM", 1e6);                      // roughly 100+ dB of loss
+    auto rx = BlockFactory::create("Antenna", 3);
+    rx->setParameter("gainDbi", 30.0);
+    const Signal afterLoss = loss->run({&s0}, log).front();
+    const Signal atTerminals = rx->run({&afterLoss}, log).front();
+    const double floor = wattsToDbm(kT0 * s0.sampleRateHz);
+    CHECK_NEAR(atTerminals.averagePowerDbm(), floor, 0.3, "Antenna: noise floor = kT_ant B, independent of the gain");
+    rx->setParameter("antennaTemperatureK", 58.0);             // cold sky: 7 dB less noise
+    CHECK_NEAR(rx->run({&afterLoss}, log).front().averagePowerDbm(), floor - 6.99, 0.3, "Antenna noise temperature scales the floor");
+}
+
+static void testSplitCombine() {
+    Circuit c;
+    Block* src = c.addBlock("Source", {});
+    Block* spl = c.addBlock("Splitter", {});
+    Block* com = c.addBlock("Combiner", {});
+    Block* scope = c.addBlock("Scope", {});
+    c.connect(src->id(), 0, spl->id(), 0);
+    c.connect(spl->id(), 0, com->id(), 0);
+    c.connect(spl->id(), 1, com->id(), 1);
+    const Connection* last = c.connect(com->id(), 0, scope->id(), 0);
+    CHECK_NEAR(last ? 1 : 0, 1, 0, "Ports can be connected individually");
+    const SimulationResult r = runSimulation(c);
+    // Coherent recombination: 1/2 * 1/2 * (2 paths)^2 = 1, minus 2 x 0.3 dB of excess loss.
+    CHECK_NEAR(r.connectionSignals.at(last->id).averagePowerDbm() - src->number("powerDbm"), -0.6, 0.05,
+               "Splitter + combiner (coherent sum)");
+
+    spl->setParameter("ways", 4);
+    Signal in = tone(1e9, 1e6, 10e6, 4096, 0.0);
+    QStringList log;
+    const auto outs = spl->run({&in}, log);
+    CHECK_NEAR(static_cast<double>(outs.size()), 4, 0, "4-way splitter has 4 outputs");
+    CHECK_NEAR(outs[3].averagePowerDbm(), -6.02 - 0.3, 0.05, "4-way split loss = 10 log 4 + excess");
+
+    // Shrinking the splitter removes wires on ports that vanished.
+    c.connect(spl->id(), 3, scope->id(), 0);  // scope input already used -> refused
+    Block* scope2 = c.addBlock("Scope", {});
+    c.connect(spl->id(), 3, scope2->id(), 0);
+    spl->setParameter("ways", 2);
+    CHECK_NEAR(static_cast<double>(c.pruneConnections().size()), 1, 0, "Wires on removed ports are pruned");
+
+    // Ports survive a save/load round trip.
+    Circuit copy;
+    QString error;
+    CHECK_NEAR(copy.fromJson(c.toJson(), &error) ? 1 : 0, 1, 0, "Circuit with ports reloads");
+    bool secondPort = false;
+    for (const Connection& w : copy.connections()) secondPort = secondPort || w.fromPort == 1;
+    CHECK_NEAR(secondPort ? 1 : 0, 1, 0, "Port indices are saved");
+
+    // Directional coupler.
+    auto coupler = BlockFactory::create("Coupler", 9);
+    coupler->setParameter("couplingDb", 20.0);
+    coupler->setParameter("excessLossDb", 0.0);
+    const auto cout = coupler->run({&in}, log);
+    CHECK_NEAR(cout[1].averagePowerDbm(), -20.0, 0.01, "Coupler: coupled port is -20 dB");
+    CHECK_NEAR(cout[0].averagePowerDbm(), -0.044, 0.01, "Coupler: through port loses 0.044 dB");
+}
+
+static void testMixer() {
+    auto mixer = BlockFactory::create("Mixer", 1);
+    mixer->setParameter("loMHz", 3000.0);
+    mixer->setParameter("conversionGainDb", -7.0);
+    QStringList log;
+    const Signal rfSignal = tone(3500e6, 2e6, 200e6, 65536, -40.0);
+    const Signal ifSignal = mixer->run({&rfSignal}, log).front();
+    CHECK_NEAR(ifSignal.centerFreqHz, 500e6, 1.0, "Down-conversion moves the centre to |RF - LO|");
+    CHECK_NEAR(ifSignal.averagePowerDbm(), -47.0, 0.05, "Mixer conversion gain");
+    CHECK_NEAR(mixer->translatedFrequency(3500e6), 500e6, 1.0, "translatedFrequency (analyzer)");
+
+    mixer->setParameter("loMHz", 4000.0);  // LO above RF: the spectrum is mirrored
+    const Signal inverted = mixer->run({&rfSignal}, log).front();
+    const Spectrum sp = computeSpectrum(inverted, 8192);
+    CHECK_NEAR(sp.freqHz[peakBin(sp)], 500e6 - 2e6, 60e3, "High-side LO mirrors the spectrum");
+
+    // Real passband: sum and difference products both appear.
+    SourceBlock src(2);
+    src.setParameter("mode", "Multitone");
+    src.setParameter("representation", "Real passband (wideband)");
+    src.setParameter("toneCount", 2);
+    src.setParameter("toneSpacingMHz", 10.0);
+    src.setParameter("centerMHz", 1000.0);
+    src.setParameter("sampleRateMHz", 4000.0);
+    src.setParameter("tonePowerDbm", -30.0);
+    const Signal rf = src.process(nullptr, log);
+    mixer->setParameter("loMHz", 900.0);
+    const Signal mixed = mixer->run({&rf}, log).front();
+    const Spectrum ms = computeSpectrum(mixed, 65536);
+    CHECK_NEAR(bandPowerDbm(ms, 100e6 - 8e6, 100e6 + 8e6) , -30.0 - 7.0 + 10 * std::log10(2.0), 0.3, "Real mixer: difference product");
+    CHECK_NEAR(bandPowerDbm(ms, 1900e6 - 8e6, 1900e6 + 8e6), -30.0 - 7.0 + 10 * std::log10(2.0), 0.3, "Real mixer: sum product");
+
+    // Frequency tracking in the network analyzer: LO 3000, IF filter at 500 MHz.
+    Circuit c;
+    Block* vna = c.addBlock("Network Analyzer", {});
+    Block* mx = c.addBlock("Mixer", {});
+    Block* flt = c.addBlock("Filter", {});
+    mx->setParameter("loMHz", 3000.0);
+    flt->setParameter("centerMHz", 500.0);
+    flt->setParameter("bandwidthMHz", 100.0);
+    vna->setParameter("startMHz", 3300.0);
+    vna->setParameter("stopMHz", 3700.0);
+    vna->setParameter("points", 401);
+    c.connect(vna->id(), mx->id());
+    c.connect(mx->id(), flt->id());
+    c.connect(flt->id(), vna->id());
+    const SParamSweep sw = runNetworkAnalysis(c).sweeps.front();
+    CHECK_NEAR(20 * std::log10(std::abs(sw.s21[200])) - 20 * std::log10(std::abs(sw.s21[0])) > 20.0 ? 1 : 0, 1, 0,
+               "Analyzer follows the frequency through a mixer");
+}
+
+static void testPropagation() {
+    auto make = [](const char* model, double d) {
+        auto b = BlockFactory::create("Path Loss", 1);
+        b->setParameter("model", model);
+        b->setParameter("distanceM", d);
+        return b;
+    };
+    auto fs = make("Free space (Friis)", 1000.0);
+    CHECK_NEAR(static_cast<PathLossBlock*>(fs.get())->lossDbAt(1e9), 92.44, 0.02, "FSPL: 1 km at 1 GHz = 92.44 dB");
+    auto hata = make("Okumura-Hata", 5000.0);
+    hata->setParameter("txHeightM", 50.0);
+    hata->setParameter("rxHeightM", 1.5);
+    CHECK_NEAR(static_cast<PathLossBlock*>(hata.get())->lossDbAt(900e6), 146.9, 0.2, "Okumura-Hata urban: 5 km, 900 MHz");
+    auto uma = make("3GPP 38.901 UMa", 200.0);
+    uma->setParameter("los", "NLOS");
+    uma->setParameter("txHeightM", 25.0);
+    CHECK_NEAR(static_cast<PathLossBlock*>(uma.get())->lossDbAt(3.5e9), 114.5, 0.2, "3GPP UMa NLOS: 200 m at 3.5 GHz");
+    uma->setParameter("los", "LOS");
+    CHECK_NEAR(static_cast<PathLossBlock*>(uma.get())->lossDbAt(3.5e9), 89.6, 0.2, "3GPP UMa LOS: 200 m at 3.5 GHz");
+    auto cost = make("COST 231-Hata", 2000.0);
+    cost->setParameter("txHeightM", 30.0);
+    CHECK_NEAR(static_cast<PathLossBlock*>(cost.get())->lossDbAt(1800e6) > static_cast<PathLossBlock*>(fs.get())->lossDbAt(1800e6) ? 1 : 0, 1, 0,
+               "COST 231 is lossier than free space");
+    auto twoRay = make("Two-ray ground", 5000.0);
+    twoRay->setParameter("txHeightM", 30.0);
+    twoRay->setParameter("rxHeightM", 2.0);
+    CHECK_NEAR(static_cast<PathLossBlock*>(twoRay.get())->lossDbAt(900e6), 40 * std::log10(5000.0) - 20 * std::log10(60.0), 0.01,
+               "Two-ray: 40 log d - 20 log(ht hr) beyond the crossover");
+    auto outOfRange = make("Okumura-Hata", 5000.0);
+    CHECK_NEAR(static_cast<PathLossBlock*>(outOfRange.get())->validityNote(3.5e9).isEmpty() ? 1 : 0, 0, 0, "Out-of-range use is flagged");
+
+    // A complete link: Tx power -10 dBm, 10 dBi at both ends, 1 km free space at 2140 MHz.
+    Circuit c;
+    Block* src = c.addBlock("Source", {});
+    Block* tx = c.addBlock("Antenna", {});
+    Block* ch = c.addBlock("Path Loss", {});
+    Block* rx = c.addBlock("Antenna", {});
+    Block* scope = c.addBlock("Scope", {});
+    tx->setParameter("gainDbi", 10.0);
+    rx->setParameter("gainDbi", 10.0);
+    ch->setParameter("distanceM", 1000.0);
+    c.connect(src->id(), tx->id());
+    c.connect(tx->id(), ch->id());
+    c.connect(ch->id(), rx->id());
+    const Connection* w = c.connect(rx->id(), scope->id());
+    const SimulationResult r = runSimulation(c);
+    CHECK_NEAR(r.connectionSignals.at(w->id).averagePowerDbm(), -10.0 + 10 - 99.05 + 10, 0.15, "Friis link budget through antennas");
+}
+
+static void testAdc() {
+    auto adc = BlockFactory::create("ADC", 1);
+    adc->setParameter("bits", 10);
+    adc->setParameter("fullScaleDbm", 0.0);
+    QStringList log;
+    const Signal full = tone(1e9, 1.234567e6, 100e6, 1 << 16, 0.0);   // exactly full scale
+    const Signal q = adc->run({&full}, log).front();
+    double noise = 0.0;
+    for (std::size_t i = 0; i < full.samples.size(); ++i) noise += std::norm(q.samples[i] - full.samples[i]);
+    noise /= static_cast<double>(full.samples.size());
+    CHECK_NEAR(10 * std::log10(full.averagePowerWatts() / noise), 6.02 * 10 + 1.76, 0.6, "ADC: SQNR = 6.02 N + 1.76 dB");
+    const Signal hot = tone(1e9, 1.234567e6, 100e6, 4096, 6.0);
+    log.clear();
+    adc->run({&hot}, log);
+    bool warned = false;
+    for (const QString& l : log) warned = warned || l.contains("clipped");
+    CHECK_NEAR(warned ? 1 : 0, 1, 0, "ADC reports clipping");
+}
+
+static void testCascade() {
+    Circuit c;
+    Block* src = c.addBlock("Source", {});
+    Block* a1 = c.addBlock("Attenuator", {});
+    Block* amp = c.addBlock("Amplifier", {});
+    Block* a2 = c.addBlock("Attenuator", {});
+    Block* scope = c.addBlock("Scope", {});
+    a1->setParameter("lossDb", 3.0);
+    amp->setParameter("gainDb", 20.0);
+    amp->setParameter("noiseFigureDb", 2.0);
+    amp->setParameter("oip3Dbm", 31.0);
+    a2->setParameter("lossDb", 6.0);
+    c.connect(src->id(), a1->id());
+    c.connect(a1->id(), amp->id());
+    c.connect(amp->id(), a2->id());
+    c.connect(a2->id(), scope->id());
+    const auto results = analyzeCascades(c);
+    CHECK_NEAR(static_cast<double>(results.size()), 1, 0, "One cascade per scope");
+    const CascadeStage& last = results.front().stages.back();
+    CHECK_NEAR(last.cumGainDb, 11.0, 0.01, "Cascade: cumulative gain");
+    CHECK_NEAR(last.cumNoiseFigureDb, 5.09, 0.05, "Cascade: Friis noise figure");
+    CHECK_NEAR(last.cumOip3Dbm, 25.0, 0.05, "Cascade: output IP3 behind a 6 dB pad");
+    CHECK_NEAR(results.front().inputNoiseDbmPerHz, -174.0 + 5.09, 0.06, "Cascade: input noise floor");
+}
+
+static void testNetworkWithSplitterAndFile() {
+    Circuit c;
+    Block* vna = c.addBlock("Network Analyzer", {});
+    Block* spl = c.addBlock("Splitter", {});
+    Block* att = c.addBlock("Attenuator", {});
+    att->setParameter("lossDb", 10.0);
+    c.connect(vna->id(), 0, spl->id(), 0);
+    c.connect(spl->id(), 1, att->id(), 0);          // the path leaves through output 2; output 1 is unused
+    c.connect(att->id(), 0, vna->id(), 0);
+    const SParamSweep s = runNetworkAnalysis(c).sweeps.front();
+    CHECK_NEAR(20 * std::log10(std::abs(s.s21[0])), -3.31 - 10.0, 0.15, "S21 through one splitter output");
+
+    const QString path = writeTemp("pad6.s2p", "# GHz S RI R 50\n0.1 0 0 0.5 0 0.5 0 0 0\n10 0 0 0.5 0 0.5 0 0 0\n");
+    att->setParameter("sparamSource", "Touchstone file");
+    att->setParameter("sparamFile", path);
+    const SParamSweep f = runNetworkAnalysis(c).sweeps.front();
+    CHECK_NEAR(20 * std::log10(std::abs(f.s21[0])), -3.31 - 6.02, 0.15, "Touchstone file used in the S-parameter cascade");
+}
+
+static void testSheetAndProjectPorts() {
+    Project p;
+    Project::Cell& cell = p.addCell("TX");
+    cell.sheet.title = "Transmitter";
+    cell.sheet.author = "A. Engineer";
+    cell.sheet.size = "A2";
+    Project loaded;
+    QString error;
+    loaded.fromJson(p.toJson(), &error);
+    CHECK_NEAR(loaded.cell(0).sheet.author == "A. Engineer" && loaded.cell(0).sheet.size == "A2" ? 1 : 0, 1, 0,
+               "Title block fields are saved with the cell");
+}
+
+/// Every shipped example must load and simulate without a block error.
+static void testExamples() {
+    const QDir dir(EXAMPLES_DIR);
+    const QStringList files = dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name);
+    CHECK_NEAR(files.size() >= 8 ? 1 : 0, 1, 0, "At least 8 example projects are shipped");
+    for (const QString& name : files) {
+        QFile f(dir.filePath(name));
+        f.open(QIODevice::ReadOnly);
+        QByteArray json = f.readAll();
+        json.replace(":/examples", QByteArray(EXAMPLES_DIR));  // resource paths -> real folder
+        Project project;
+        QString error;
+        bool ok = project.fromJson(QJsonDocument::fromJson(json).object(), &error);
+        int errors = 0, produced = 0;
+        for (int i = 0; ok && i < project.cellCount(); ++i) {
+            const SimulationResult sim = runSimulation(project.cell(i).circuit);
+            const NetworkAnalysisResult net = runNetworkAnalysis(project.cell(i).circuit);
+            for (const QString& line : sim.log + net.log) errors += line.contains("ERROR") || line.contains("no path");
+            produced += static_cast<int>(sim.connectionSignals.size() + net.sweeps.size());
+        }
+        CHECK_NEAR(ok && errors == 0 && produced > 0 ? 1 : 0, 1, 0, qPrintable("Example runs cleanly: " + name));
+    }
+}
+
+int main() {
+    testExamples();
+    testTouchstone();
+    testNoise();
+    testAntennaNoise();
+    testSplitCombine();
+    testMixer();
+    testPropagation();
+    testAdc();
+    testCascade();
+    testNetworkWithSplitterAndFile();
+    testSheetAndProjectPorts();
+    testChannelPowerAndAclr();
+    testNetworkAnalysis();
+    testProject();
+    testMultitone();
+    testMarkerHelpers();
+    testScopePassThrough();
+    testCircuit();
+    testFft();
+    testOfdmPowerAndSpectrum();
+    testP1dB();
+    testIp3();
+    std::printf(failures ? "%d test(s) FAILED\n" : "all tests passed\n", failures);
+    return failures ? 1 : 0;
+}

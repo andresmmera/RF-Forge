@@ -1,0 +1,19 @@
+<map id="rf::BlockItem" name="rf::BlockItem">
+<area shape="rect" id="Node000001" title="Visual representation of one rf::Block." alt="" coords="18,1403,146,1808"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,1045,116,1110"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="65,1124,76,1402,71,1402,60,1124"/>
+<area shape="rect" id="Node000003" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="140,815,328,1340"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="161,1341,147,1388,142,1386,156,1339"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="153,672,315,752"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="237,752,237,798,231,798,231,752"/>
+<area shape="rect" id="Node000005" href="$classrf_1_1Touchstone.html" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="165,404,303,609"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="237,610,237,655,231,655,231,610"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="119,269,277,334"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="206,334,216,387,210,388,201,335"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="301,261,468,341"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="358,343,316,400,311,397,353,340"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="299,133,470,199"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="387,199,387,245,382,245,382,199"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="335,5,434,71"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="387,71,387,117,382,117,382,71"/>
+</map>

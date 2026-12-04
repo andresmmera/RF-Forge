@@ -1,0 +1,5 @@
+<map id="rf::IsolatorBlock" name="rf::IsolatorBlock">
+<area shape="rect" id="Node000001" title="One&#45;way device: low forward loss, high reverse isolation." alt="" coords="33,599,165,784"/>
+<area shape="rect" id="Node000002" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="5,5,193,551"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,565,102,599,97,599,97,565"/>
+</map>

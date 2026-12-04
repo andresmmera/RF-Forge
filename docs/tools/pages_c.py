@@ -1,0 +1,261 @@
+import json, os
+from lib import *
+
+def examples():
+    lead = 'Eight ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
+    ex = [
+     ('01', 'LTE transmitter linearity (ACLR)', 'ui_transmitter_aclr.png', 'Chapters 4, 5',
+      'A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
+      ['The source scope shows ACLR 41.6 dB; at the PA output it falls to about 40.5 dB and the output channel power is +9.9 dBm (a 20 dB gain would give +10).',
+       'Set OIP3 to 25 dBm: ACLR 37.2 dB. Set it to 41 dBm: 41.3 dB: you cannot be cleaner than the input.',
+       'The band-pass filter removes the far-out skirt but not the shoulder inside its passband. Widen its bandwidth to 80 MHz and compare.',
+       'Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.'],
+      'Why does ACLR at the PA output not simply equal the PA\'s IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)'),
+     ('02', '5G NR n78 receiver front-end', 'ui_5g_receiver_cascade.png', 'Chapters 6, 8, 10',
+      'A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC.',
+      ['Cascade tab: total noise figure about 3 dB; the first filter\'s 1.2 dB and the LNA decide it.',
+       'Scope: antenna reads &minus;70 dBm; its &laquo;ACLR&raquo; of 24 dB is the SNR against the &minus;94 dBm noise floor. After the LNA the channel power is &minus;53.2 dBm.',
+       'Set the ADC to 8 bit: the quantization floor now exceeds the thermal noise.',
+       'Cell 2 (F6): S21 of the whole chain versus RF frequency; the mixer shifts the analysis to the IF filter.'],
+      'Where would you add gain to protect the ADC from clipping, and what does it do to the mixer\'s linearity (look at the cumulative OIP3)?'),
+     ('03', '5G NR downlink link budget', 'ui_propagation_models.png', 'Chapter 9',
+      'Base station (PA, filter, 17 dBi array), 3GPP UMa NLOS channel at 300 m, handset antenna with body loss, LNA. Cell 2 compares six propagation models at 200 m.',
+      ['Transmitted channel power +28.9 dBm; received &minus;78.2 dBm; noise floor &minus;94.0 dBm; SNR 15.8 dB at the antenna and 13.9 dB after the LNA.',
+       'Switch to LOS: received power &minus;50.5 dBm (SNR 40 dB). The NLOS penalty is 28 dB.',
+       'Cell 2: free space is the optimistic bound; change all distances to 1000 m and see how the models diverge.'],
+      'The PA delivers +29 dBm. How many dB of extra loss (e.g. a wall) can the link tolerate before SNR falls below 10 dB?'),
+     ('04', '5G NR n78 transmitter (up-conversion and PA ACLR)', 'ui_5g_sparams.png', 'Chapters 5, 8',
+      'A 500 MHz IF signal is up-converted with a 3 GHz LO (sum), filtered, amplified by a driver and a PA that is driven into compression, and filtered again.',
+      ['ACLR at the PA output about 35.6 dB; the output filter improves the far-out skirt.',
+       'Driver gain 20 &rarr; 14 dB: ACLR 42 dB, channel power drops from +16.1 to +10.4 dBm (6 dB back-off costs 5.7 dB of power).',
+       'Gain 10 dB: ACLR hardly improves, limited by the source\'s own 41&ndash;42 dB.'],
+      'Digital pre-distortion tries to keep ACLR while reducing back-off. What would you expect it to do to the efficiency?'),
+     ('05', 'Wi-Fi 6 (802.11ax, 80 MHz) indoor link', 'ui_satellite.png', 'Chapters 4, 9',
+      'An 80 MHz 802.11ax signal, PA, 3 dBi antennas, the 3GPP InH office channel at 15 m (NLOS) and an LNA.',
+      ['PA output +12.9 dBm with ACLR 38.7 dB; received &minus;63.1 dBm; SNR 31 dB at the antenna, 28.6 dB after the LNA.',
+       'Increase the distance until the SNR drops to 15 dB: roughly what distance do you reach? (The InH NLOS exponent is 3.83: 10 dB costs a factor 1.8 in distance.)'],
+      'Wi-Fi 6 80 MHz needs about 30 dB SNR for 1024-QAM. At what distance is that no longer available?'),
+     ('06', 'Satellite Ku-band downlink with LNB', 'ui_satellite.png', 'Chapters 6, 8, 9',
+      'A GEO satellite (44 dBm, 38 dBi) 35 786 km away, a 1.2 m dish (41 dBi, 100 K), and an LNB: LNA, image filter, 10.75 GHz mixer, IF amplifier.',
+      ['FSPL 204.9 dB (plus 2 dB rain margin); carrier &minus;83.9 dBm at the dish; noise &minus;106.0 dBm; SNR 22 dB at the dish and 20.4 dB at the IF output.',
+       'Heavy rain: set the extra loss to 12 dB: SNR 10.7 dB.',
+       'Set the dish temperature to 290 K: the noise floor rises by 4.6 dB.'],
+      'A bigger dish (3 m, +8 dB) costs more. What other change buys the same 8 dB of SNR?'),
+     ('07', 'CATV wideband downstream (real passband)', 'ui_catv.png', 'Chapters 5, 7',
+      '159 carriers (54&ndash;1002 MHz, 6 MHz grid) with the 528 MHz channel left empty, 20 dB (at 1 GHz) of coax, equalizer, line amplifier and a 2-way splitter. Cell 2 compares the coax model with a Touchstone file.',
+      ['Composite beat in the empty channel: &minus;47 dBc. OIP2 60&rarr;90 dBm: &minus;58 dBc. OIP3 41&rarr;51 dBm alone: &minus;49 dBc. Both: &minus;71 dBc. Second-order distortion dominates.',
+       'The equalizer cancels the coax tilt: compare the scopes before the cable and after the amplifier.',
+       'Home 1 and home 2 each lose 3.3 dB at the splitter.'],
+      'A push-pull amplifier cancels even-order products. Which parameter of this example would it improve?'),
+     ('08', 'RF building blocks lab', 'ui_mixer_products.png', 'Chapters 7, 8',
+      'Three cells: (1) coupler, splitter, combiner; (2) a real-passband mixer with sum and difference products and an IF filter; (3) a diplexer splitting 40 carriers into two bands.',
+      ['Cell 1: the coupled port is 20 dB down; each splitter output &minus;3.31 dB; leg B 6 dB weaker (&minus;19.6 dBm); the combined output is &minus;13.3 dBm.',
+       'Cell 2: products at 90/110 MHz and 1890/1910 MHz; the IF filter keeps 90/110.',
+       'Cell 3: 450 MHz crossover; carriers near it appear 3 dB down on both outputs.'],
+      'In cell 1 make leg B equal to leg A (0 dB pad). The combiner output rises by how many dB? Why is it not 3 dB?')]
+    body = ''
+    for num, title, shot, chapters, desc, obs, question in ex:
+        body += '<h2>%s &mdash; %s</h2><p><i>Chapters: %s.</i> %s</p>' % (num, title, chapters, desc)
+        body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in obs) + '</ul>'
+        body += callout('try', 'Question', question)
+    body += figure(img('ui_mixer_products.png', 'Mixer products'), 'Example 08, cell 2: the real-passband mixer creates sum and difference products.')
+    return lead, body
+
+NOTES = {
+ 'Source': 'Generates the stimulus. <b>OFDM</b> presets reproduce LTE, 5G NR and Wi-Fi occupancy, spacing, QAM and cyclic prefix; <b>Two-tone</b> is the classic IP3 test; <b>Multitone</b> builds carrier combs (CATV) with optional notched carrier and, in <i>Real passband</i> mode, a real RF waveform for wideband work; <b>IQ file</b> replays a capture (interleaved float32 I/Q), rescaled to the chosen power. <i>Thermal noise</i> adds kT<sub>0</sub> over the window and switches on the noise of all following blocks.',
+ 'Amplifier': 'Memoryless polynomial with gain, <b>OP1dB, OIP3, OIP2</b> (all output referred) and a <b>noise figure</b>. Complex baseband: odd-order products plus the DC part of IM2; real passband: full polynomial. The return-loss and isolation parameters only affect the network analyzer. A Touchstone file sets gain and flatness.',
+ 'Tilt': 'Gain at a start and a stop frequency, interpolated linearly in f or following &radic;f (cable-like), flat outside. Use it as an equalizer or to model amplifier gain slope. Passive when the gain is negative (NF = loss).',
+ 'ADC': 'N-bit mid-rise quantizer on I and Q (or on the real waveform) with clipping at full scale; adds white quantization noise. The Log reports the ideal SQNR and any clipping.',
+ 'Attenuator': 'Flat loss; NF = loss. S-parameters: matched pad with a return-loss parameter (capped for passivity).',
+ 'Line': 'Delay plus loss; loss flat or following the coax law (&radic;f with a dielectric share). Matched. The delay matters only to the network analyzer (phase and ripple).',
+ 'Isolator': 'Forward insertion loss and reverse isolation (S12); in the time domain a plain loss.',
+ 'Filter': 'Butterworth low-pass, high-pass, band-pass, band-stop with order, bandwidth, insertion loss and passband return loss. Zero phase in the time domain; reflective S-parameter model. A Touchstone file gives the real response including phase.',
+ 'Diplexer': 'One input, two outputs (low and high band) with complementary Butterworth responses crossing at &minus;3 dB; insertion loss and return loss.',
+ 'Splitter': 'N-way power splitter: 10 log N dB plus excess loss per output; ports appear and disappear with the <i>ways</i> parameter.',
+ 'Combiner': 'N-way combiner adding its inputs, each attenuated by 10 log N dB plus excess loss. All connected inputs must have the same sample rate, centre frequency, length and representation.',
+ 'Coupler': 'Through and coupled outputs; coupling in dB, excess loss, return loss.',
+ 'Mixer': 'LO frequency, difference (down) or sum (up) conversion, conversion gain, noise figure, input P1dB and IIP3. Complex baseband: ideal single-sideband translation (spectrum mirrored when LO &gt; RF); real passband: multiplication by 2cos(2&pi;f<sub>LO</sub>t) giving all products. The network analyzer follows the frequency through the mixer.',
+ 'Antenna': 'Gain in dBi minus pointing/polarization loss, return loss and an antenna noise temperature: with noise on, the block adds k&middot;T<sub>ant</sub>&middot;B at its terminals regardless of its gain.',
+ 'Path Loss': 'Radio channel: free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa/UMi/InH. Evaluated per frequency bin; an extra loss parameter covers rain, foliage and margins. The Log warns outside a model\'s validity range.',
+ 'Scope': 'A transparent spectrum probe connected to any output. <i>Channel / ACLR</i> integrates the wanted channel and 1&ndash;3 adjacent channels per side from presets or custom bandwidths. For real signals the offset is an absolute frequency.',
+ 'Network Analyzer': 'Output = port 1, input = port 2; wire the device between them. Sweeps S-parameters of the path using each block\'s model or Touchstone file, tracking frequency through mixers.',
+}
+
+def blockref():
+    lead = 'Every block, its ports and parameters. This page is generated from the program\'s own block catalog, so it always matches the code.'
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blocks.json')
+    blocks = json.load(open(path))
+    body = '<p>All blocks that have an input also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
+    for b in blocks:
+        ports = '%d input%s, %d output%s' % (b['inputs'], '' if b['inputs'] == 1 else 's', b['outputs'], '' if b['outputs'] == 1 else 's')
+        body += '<h2 id="%s">%s</h2><p><i>%s &#9656; %s &middot; %s</i></p><p>%s</p>' % (b['type'].replace(' ', '-'), b['type'], b['tab'], b['group'], ports, NOTES.get(b['type'], b['tooltip']))
+        rows = []
+        for p in b['parameters']:
+            if p['key'] in ('sparamSource', 'sparamFile'): continue
+            if p['type'] == 'number':
+                rng = '%g &hellip; %g' % (p['min'], p['max']); dflt = '%g' % p['default']
+            elif p['type'] == 'choice':
+                rng = ' / '.join(esc(c) for c in p['choices']); dflt = esc(p['default'])
+            else:
+                rng = 'file'; dflt = ''
+            rows.append(['%s' % esc(p['label']), '<code>%s</code>' % p['key'], esc(p['unit']), dflt, rng])
+        body += table(['Parameter', 'Key', 'Unit', 'Default', 'Range / choices'], rows)
+    return lead, body
+
+def internals():
+    lead = 'How the simulator is built, what it assumes, where it stops being valid, and how to add your own block.'
+    arch = svg_boxes(760, 250, [
+        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nSpectrumPlot, MarkerPanel,\nSParamView, SmithChart,\nReportExporter', fill='#d6eaf8'),
+        dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nCascadeAnalysis', fill='#fcf3cf'),
+        dict(x=530, y=30, w=210, h=190, text='DSP\n\nFft, Spectrum (Welch)\nAmplifierModel, Noise\nOfdmGenerator, Touchstone\nFrequencyResponse, TwoPort,\nChannelMeasurement', fill='#d5f5e3')],
+        arrows=[(230, 125, 275, 125, 'uses'), (485, 125, 530, 125, 'uses')])
+    skeleton = '''#include "core/Block.h"
+
+class GainBlock : public rf::Block {
+public:
+    static inline const QString kTypeName = QStringLiteral("Gain");
+    explicit GainBlock(int id) : Block(id) {
+        addParameter(rf::Parameter::number("gainDb", "Gain", "dB", 6.0, -60.0, 60.0));
+    }
+    Kind kind() const override { return Kind::Amplifier; }          // symbol in schematic and ribbon
+    QString typeName() const override { return kTypeName; }
+    QString summary() const override { return QString("%1 dB").arg(number("gainDb")); }
+
+    rf::Signal process(const rf::Signal* input, QStringList&) const override {
+        rf::Signal out = *input;                                       // keep rate, centre, flags
+        const double a = rf::dbToAmplitudeRatio(number("gainDb"));
+        for (rf::Sample& x : out.samples) x *= a;
+        return out;
+    }
+    double noiseFigureDb(double) const override { return 0.0; }       // optional: noise
+protected:
+    rf::TwoPort modelTwoPort(double) const override {                  // optional: S-parameters
+        rf::TwoPort t; t.s21 = rf::dbToAmplitudeRatio(number("gainDb")); return t;
+    }
+};'''
+    json_ex = '''{ "version": 2, "name": "My project",
+  "settings": { "fftSize": 8192, "rangeDb": 100 },
+  "cells": [ {
+      "name": "Cell 1",
+      "sheet": { "size": "A3", "title": "...", "author": "...", "date": "2026-11-29", "revision": "1.0", "comment": "" },
+      "circuit": {
+        "blocks": [ { "id": 1, "type": "Source", "name": "LTE source", "x": 60, "y": 200,
+                      "parameters": { "preset": "LTE 20 MHz", "powerDbm": -10 } }, ... ],
+        "connections": [ { "from": 1, "fromPort": 0, "to": 2, "toPort": 0 } ] } } ] }'''
+    body = '''
+<h2>Architecture</h2>
+''' + figure(arch, 'Three layers. The core and DSP libraries depend only on QtCore, so the engine can be tested and run without a GUI (the unit tests and the example generator do exactly that).') + table(['Folder', 'Content'], [
+ ['<code>src/dsp</code>', 'FFT, Welch spectrum, amplifier model, noise, OFDM generator, Touchstone reader, frequency-response helper, two-port cascade, channel measurement'],
+ ['<code>src/core</code>', 'Block base class, Circuit (blocks + wires with ports), Project (cells + title blocks), Simulator, NetworkAnalysis, CascadeAnalysis, BlockFactory (catalog)'],
+ ['<code>src/blocks</code>', 'One class per block type'],
+ ['<code>src/gui</code>', 'Main window, ribbon, schematic scene and items (sheet, grid, title block), plots, panels, report exporter'],
+ ['<code>tests</code>', 'Unit tests of the engine, including every shipped example'],
+ ['<code>tools</code>', '<code>make_examples</code> (builds the examples), <code>dump_blocks</code> (feeds the block reference)'],
+ ['<code>docs</code>', 'This HTML documentation (<code>docs/tools/build_docs.py</code> regenerates it) and the Doxygen configuration']])
+    body += '''
+<h2>What happens when you press F5</h2>
+<ol>
+<li>The <b>Simulator</b> repeatedly looks for a block whose connected inputs all have signals (sources first) and calls <code>Block::run()</code>.</li>
+<li><code>run()</code> (1) adds the block's own thermal noise if the signal is noisy, (2) replaces the block by its Touchstone S21 if a file is selected (linear blocks), (3) calls <code>process()</code> / <code>processPorts()</code>, the block's behaviour, and (4) propagates the noise flag.</li>
+<li>The signal on every wire is stored; each <b>Scope</b> looks at the wire entering it.</li>
+<li>The GUI computes a Welch spectrum per scope (cached), the channel measurements, and redraws.</li>
+</ol>
+<h2>Modelling assumptions</h2>
+''' + table(['Topic', 'Assumption', 'Consequence'], [
+ ['Impedance', 'Everything at 50 &Omega;; powers only', 'No mismatch effects in the time domain; reflections only in the S-parameter view'],
+ ['Nonlinearity', 'Memoryless polynomial; no AM/PM, no memory effects', 'No dependence on signal bandwidth or history; real PAs with memory show asymmetric ACLR'],
+ ['Filters', 'Butterworth magnitude, zero phase', 'No group delay or in-band phase distortion; real filters add both'],
+ ['Complex baseband', 'One centre frequency, one window', 'Image band, harmonics and sum products are not shown (use real passband)'],
+ ['Mixer', 'No LO phase noise, no LO leakage, no spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled'],
+ ['Noise', 'White, Gaussian, added per block (Friis model)', 'No 1/f noise, no phase noise'],
+ ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
+ ['Splitter / combiner', 'Ideal power division; outputs independent', 'Port isolation exists only in the S-parameter model'],
+ ['OFDM source', 'Correct occupancy, spacing, QAM, CP; no reference signals or windowing', 'Intrinsic ACLR about 41 dB'],
+ ['Propagation', 'Large-scale path loss only', 'No fading, Doppler, delay spread, MIMO'],
+ ['Spectrum', 'Hann-windowed Welch estimate', 'Dynamic range limited by leakage and FFT size'],
+]) + '''
+<h2>Adding a new block</h2>
+<ol><li>Create the class (skeleton below) in <code>src/blocks</code>.</li>
+<li>Register it in <code>core/BlockFactory.cpp</code> with its ribbon tab, group and tooltip; add its <code>.cpp</code> to <code>CMakeLists.txt</code>.</li>
+<li>If it needs a new symbol, add a <code>Kind</code> in <code>Block.h</code> and draw it in <code>gui/BlockSymbols.cpp</code>.</li>
+<li>Run <code>dump_blocks &gt; docs/blocks.json</code> and <code>python3 docs/tools/build_docs.py</code> to refresh this reference.</li></ol>
+<p>The property editor, the project file, the S-parameter file option, the PDF report and the simulator pick up the block automatically.</p>
+<pre>''' + esc(skeleton) + '''</pre>
+<p>Multi-port blocks override <code>inputCount()</code> / <code>outputCount()</code> and <code>processPorts()</code> (see the splitter and combiner).</p>
+<h2>The project file</h2>
+<pre>''' + esc(json_ex) + '''</pre>
+<p>Parameters are stored by key, unknown keys are ignored when loading, and missing keys keep their defaults, so project files survive program updates. Older single-schematic <code>.rfsim</code> files (version 1) open as a one-cell project.</p>
+<h2>Build, test, document</h2>
+<pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure      # engine tests (110+ checks, all examples)
+./build/make_examples examples                   # rebuild the examples
+./build/dump_blocks &gt; docs/blocks.json && python3 docs/tools/build_docs.py   # this documentation
+cmake --build build --target doc                 # Doxygen API documentation (docs/api/html)</pre>
+'''
+    return lead, body
+
+GLOSSARY = [
+ ('ACLR', 'Adjacent channel leakage ratio: wanted channel power divided by the power leaking into the next channel, in dB.'),
+ ('ADC', 'Analog-to-digital converter; adds quantization noise and clips at full scale.'),
+ ('AM/AM, AM/PM', 'Output amplitude (phase) of an amplifier versus input amplitude. The program models AM/AM only.'),
+ ('Back-off', 'Distance between the average output power and the compression point.'),
+ ('Baseband', 'A signal described around 0 Hz; for RF signals, the complex envelope.'),
+ ('CATV', 'Cable television: many carriers from 54 to 1000+ MHz on coaxial cable.'),
+ ('CNR / SNR', 'Carrier-to-noise / signal-to-noise ratio.'),
+ ('Compression point (P1dB)', 'Output (input) power where the gain has dropped by 1 dB.'),
+ ('CP (cyclic prefix)', 'Guard interval of an OFDM symbol, a copy of its end; absorbs multipath.'),
+ ('CSO / CTB', 'Composite second order / composite triple beat: distortion products of many carriers.'),
+ ('dBc, dBi, dBm', 'dB relative to the carrier, to an isotropic antenna, to 1 mW.'),
+ ('EIRP', 'Equivalent isotropically radiated power: transmit power plus antenna gain.'),
+ ('EVM', 'Error vector magnitude: distance of received constellation points from their ideal positions.'),
+ ('FFT', 'Fast Fourier transform: computes the spectrum of sampled data.'),
+ ('Free-space path loss', '20 log(4&pi;df/c): the loss between two isotropic antennas in vacuum.'),
+ ('Friis formula', 'Noise figure of a cascade; also the free-space received-power equation.'),
+ ('I/Q', 'In-phase and quadrature components: the real and imaginary parts of the complex envelope.'),
+ ('IF', 'Intermediate frequency of a superheterodyne radio.'),
+ ('Image frequency', 'The frequency mirrored around the LO that converts to the same IF as the wanted signal.'),
+ ('Insertion loss', 'Loss of a filter or passive device in its passband.'),
+ ('Intermodulation (IM2, IM3)', 'New frequencies created by nonlinearity from two or more input signals.'),
+ ('IP2, IP3 (IIP, OIP)', 'Second / third-order intercept point (input / output referred): where extrapolated product and fundamental lines cross.'),
+ ('kT<sub>0</sub>', 'Thermal noise density at 290 K: &minus;174 dBm/Hz.'),
+ ('LNA', 'Low-noise amplifier: first active stage of a receiver.'),
+ ('LO', 'Local oscillator of a mixer.'),
+ ('LOS / NLOS', 'Line of sight / non line of sight.'),
+ ('Mixer', 'Nonlinear or switching device that multiplies RF and LO to translate frequency.'),
+ ('Noise figure (NF)', 'Degradation of SNR through a device in dB; equals the loss for a passive element.'),
+ ('OFDM', 'Orthogonal frequency division multiplexing: many narrow subcarriers generated with an IFFT.'),
+ ('PAPR', 'Peak-to-average power ratio of a signal; 8&ndash;12 dB for OFDM.'),
+ ('PA', 'Power amplifier.'),
+ ('Path loss', 'Attenuation of a radio signal between antennas.'),
+ ('QAM', 'Quadrature amplitude modulation: data on the amplitude and phase of a carrier.'),
+ ('RBW', 'Resolution bandwidth of a spectrum analyzer: fs/N for an N-point FFT.'),
+ ('Return loss', '&minus;20 log|S11|: how much weaker the reflected wave is than the incident one.'),
+ ('S-parameters', 'Scattering parameters of a network in terms of incident and reflected waves.'),
+ ('Sensitivity', 'Weakest signal a receiver can demodulate with the required SNR.'),
+ ('SFDR', 'Spurious-free dynamic range.'),
+ ('Smith chart', 'Disc representation of the reflection coefficient with impedance circles.'),
+ ('Spectral inversion', 'Mirroring of a spectrum, as with a mixer whose LO is above the RF.'),
+ ('Superheterodyne', 'Receiver architecture that converts the signal to a fixed IF.'),
+ ('Touchstone file', 'Text file (.sNp) with tabulated S-parameters.'),
+ ('VSWR', 'Voltage standing wave ratio: (1+|&Gamma;|)/(1&minus;|&Gamma;|).'),
+ ('Window (Hann)', 'Taper applied to a block before the FFT to reduce leakage.'),
+]
+REFS = [
+ 'D. M. Pozar, <i>Microwave Engineering</i>, Wiley: S-parameters, matching, filters, noise, nonlinearity.',
+ 'B. Razavi, <i>RF Microelectronics</i>, Prentice Hall: receiver architectures, noise, linearity, mixers.',
+ 'J. G. Proakis and M. Salehi, <i>Digital Communications</i>; B. Sklar, <i>Digital Communications</i>: modulation, SNR, link budgets.',
+ 'T. S. Rappaport, <i>Wireless Communications: Principles and Practice</i>: propagation and link budgets.',
+ 'H. T. Friis, &laquo;Noise figures of radio receivers&raquo;, Proc. IRE, 1944: the cascade noise formula.',
+ 'M. Hata, &laquo;Empirical formula for propagation loss in land mobile radio services&raquo;, IEEE Trans. Veh. Technol., 1980; COST 231 final report (1999).',
+ '3GPP TR 38.901, <i>Study on channel model for frequencies from 0.5 to 100 GHz</i>: UMa, UMi, InH path-loss formulas.',
+ '3GPP TS 38.104, <i>NR; Base Station radio transmission and reception</i>: ACLR requirements.',
+ 'ITU-R P.525, <i>Calculation of free-space attenuation</i>; ITU-R P.838, <i>Specific attenuation model for rain</i>.',
+ '<i>Touchstone File Format Specification</i> (IBIS Open Forum).',
+]
+
+def glossary():
+    lead = 'Short definitions of the terms used in these pages, and where to read more.'
+    body = '<h2>Glossary</h2><table><tr><th>Term</th><th>Meaning</th></tr>' + ''.join('<tr><td><b>%s</b></td><td>%s</td></tr>' % g for g in GLOSSARY) + '</table>'
+    body += '<h2>Further reading</h2><ul>' + ''.join('<li>%s</li>' % r for r in REFS) + '</ul>'
+    return lead, body

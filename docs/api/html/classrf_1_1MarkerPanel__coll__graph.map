@@ -1,0 +1,8 @@
+<map id="rf::MarkerPanel" name="rf::MarkerPanel">
+<area shape="rect" id="Node000001" title="Marker table and buttons for a SpectrumPlot." alt="" coords="5,1068,189,1253"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="57,5,127,71"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,85,100,1068,94,1068,90,85"/>
+<area shape="rect" id="Node000003" href="$classrf_1_1SpectrumPlot.html" title="Spectrum&#45;analyzer style plot with traces, bands, markers and zoom." alt="" coords="113,120,311,1005"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="105,83,116,131,111,132,100,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="130,1006,121,1052,115,1051,124,1005"/>
+</map>

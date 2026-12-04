@@ -1,0 +1,332 @@
+#include "gui/SchematicScene.h"
+
+#include <cmath>
+
+#include <QGraphicsSceneMouseEvent>
+#include <QPainter>
+
+#include "gui/BlockItem.h"
+#include "gui/Style.h"
+#include "gui/WireItem.h"
+
+namespace rf {
+namespace {
+constexpr qreal kFrameMargin = 40.0;   // sheet edge -> frame
+constexpr qreal kZoneSize = 200.0;     // target width of a reference zone
+constexpr qreal kTitleW = 560.0, kTitleH = 144.0;
+}  // namespace
+
+SchematicScene::SchematicScene(Project::Cell& cell, QObject* parent)
+    : QGraphicsScene(parent), cell_(cell), circuit_(cell.circuit) {
+    sheetChanged();
+    connect(this, &QGraphicsScene::selectionChanged, this, &SchematicScene::onSelectionChanged);
+}
+
+// ---- Sheet geometry ---------------------------------------------------------------
+
+QSizeF SchematicScene::sheetSize(const QString& name) {
+    // 4 px per mm; landscape. The 20 px grid is therefore 5 mm.
+    if (name == "A4") return {1188, 840};
+    if (name == "A2") return {2376, 1680};
+    if (name == "A1") return {3360, 2376};
+    return {1680, 1188};  // A3
+}
+
+QRectF SchematicScene::sheetRect() const { return QRectF(QPointF(0, 0), sheetSize(cell_.sheet.size)); }
+
+QRectF SchematicScene::frameRect() const {
+    return sheetRect().adjusted(kFrameMargin, kFrameMargin, -kFrameMargin, -kFrameMargin);
+}
+
+QRectF SchematicScene::titleBlockRect() const {
+    const QRectF f = frameRect();
+    return QRectF(f.right() - kTitleW, f.bottom() - kTitleH, kTitleW, kTitleH);
+}
+
+void SchematicScene::setSheetNumber(int index, int total) {
+    sheetIndex_ = index;
+    sheetTotal_ = total;
+    update();
+}
+
+void SchematicScene::sheetChanged() {
+    setSceneRect(sheetRect().adjusted(-160, -160, 160, 160));
+    update();
+}
+
+// ---- Model <-> items ------------------------------------------------------------
+
+Block* SchematicScene::addBlock(const QString& typeName, const QPointF& position) {
+    Block* block = circuit_.addBlock(typeName, position);
+    if (block) {
+        addBlockItem(block);
+        emit circuitEdited();
+    }
+    return block;
+}
+
+bool SchematicScene::connectBlocks(int fromBlock, int toBlock) {
+    const Connection* c = circuit_.connect(fromBlock, toBlock);
+    if (!c) return false;
+    addWireItem(*c);
+    emit circuitEdited();
+    return true;
+}
+
+bool SchematicScene::connectPorts(int fromBlock, int fromPort, int toBlock, int toPort) {
+    const Connection* c = circuit_.connect(fromBlock, fromPort, toBlock, toPort);
+    if (!c) return false;
+    addWireItem(*c);
+    emit circuitEdited();
+    return true;
+}
+
+void SchematicScene::addBlockItem(Block* block) {
+    auto* item = new BlockItem(block);
+    addItem(item);
+    blockItems_[block->id()] = item;
+}
+
+void SchematicScene::addWireItem(const Connection& c) {
+    BlockItem* from = blockItems_.at(c.fromBlock);
+    BlockItem* to = blockItems_.at(c.toBlock);
+    auto* wire = new WireItem(from->outputPort(c.fromPort), to->inputPort(c.toPort), c.id);
+    from->addWire(wire);
+    to->addWire(wire);
+    addItem(wire);
+    wireItems_[c.id] = wire;
+}
+
+void SchematicScene::removeWireItem(int connectionId, bool removeFromCircuit) {
+    auto it = wireItems_.find(connectionId);
+    if (it != wireItems_.end()) {
+        WireItem* wire = it->second;
+        wire->from()->owner()->removeWire(wire);  // unregister before deleting
+        wire->to()->owner()->removeWire(wire);
+        wireItems_.erase(it);
+        delete wire;  // QGraphicsItem destructor removes it from the scene
+    }
+    if (removeFromCircuit) circuit_.removeConnection(connectionId);
+}
+
+void SchematicScene::removeBlockItem(int blockId) {
+    emit blockSelected(nullptr);  // the editor must not keep a dangling pointer
+    std::vector<int> attached;
+    for (const Connection& c : circuit_.connections()) {
+        if (c.fromBlock == blockId || c.toBlock == blockId) attached.push_back(c.id);
+    }
+    for (int id : attached) removeWireItem(id, true);
+    delete blockItems_.at(blockId);
+    blockItems_.erase(blockId);
+    circuit_.removeBlock(blockId);
+}
+
+void SchematicScene::deleteSelection() {
+    std::vector<int> wires, blocks;
+    for (QGraphicsItem* item : selectedItems()) {
+        if (auto* w = qgraphicsitem_cast<WireItem*>(item)) wires.push_back(w->connectionId());
+        if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) blocks.push_back(b->block()->id());
+    }
+    for (int id : wires) removeWireItem(id, true);
+    for (int id : blocks) removeBlockItem(id);
+    if (!wires.empty() || !blocks.empty()) emit circuitEdited();
+}
+
+/// Removes all graphics items without touching the circuit.
+void SchematicScene::clearItems() {
+    emit blockSelected(nullptr);
+    for (const auto& [id, wire] : wireItems_) delete wire;
+    for (const auto& [id, item] : blockItems_) delete item;
+    wireItems_.clear();
+    blockItems_.clear();
+}
+
+void SchematicScene::rebuild() {
+    clearItems();
+    for (const auto& block : circuit_.blocks()) addBlockItem(block.get());
+    for (const Connection& c : circuit_.connections()) addWireItem(c);
+}
+
+void SchematicScene::refreshBlocks() {
+    for (int id : circuit_.pruneConnections()) removeWireItem(id, false);  // ports that vanished
+    for (const auto& [id, item] : blockItems_) item->syncPorts();
+    update();
+}
+
+void SchematicScene::onSelectionChanged() {
+    QList<Block*> blocks;
+    for (QGraphicsItem* item : selectedItems()) {
+        if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) blocks << b->block();
+    }
+    emit blockSelected(blocks.size() == 1 ? blocks.first() : nullptr);
+}
+
+// ---- Wire drawing interaction ---------------------------------------------------
+
+PortItem* SchematicScene::portAt(const QPointF& scenePos) const {
+    for (QGraphicsItem* item : items(scenePos)) {
+        if (auto* port = qgraphicsitem_cast<PortItem*>(item)) return port;
+    }
+    return nullptr;
+}
+
+void SchematicScene::mousePressEvent(QGraphicsSceneMouseEvent* event) {
+    if (event->button() == Qt::LeftButton) {
+        PortItem* port = portAt(event->scenePos());
+        if (port && port->isOutput()) {  // start dragging a new wire
+            pendingWire_ = new WireItem(port, nullptr, -1);
+            pendingWire_->setFreeEnd(event->scenePos());
+            addItem(pendingWire_);
+            event->accept();
+            return;
+        }
+    }
+    QGraphicsScene::mousePressEvent(event);
+}
+
+void SchematicScene::mouseMoveEvent(QGraphicsSceneMouseEvent* event) {
+    if (pendingWire_) {
+        pendingWire_->setFreeEnd(event->scenePos());
+        event->accept();
+        return;
+    }
+    QGraphicsScene::mouseMoveEvent(event);
+}
+
+void SchematicScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* event) {
+    if (pendingWire_) {
+        PortItem* target = portAt(event->scenePos());
+        const int fromBlock = pendingWire_->from()->owner()->block()->id();
+        const int fromPort = pendingWire_->from()->index();
+        delete pendingWire_;
+        pendingWire_ = nullptr;
+        if (target && !target->isOutput()) {
+            connectPorts(fromBlock, fromPort, target->owner()->block()->id(), target->index());
+        }
+        event->accept();
+        return;
+    }
+    QGraphicsScene::mouseReleaseEvent(event);
+}
+
+void SchematicScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) {
+    if (items(event->scenePos()).isEmpty() && titleBlockRect().contains(event->scenePos())) {
+        emit titleBlockActivated();
+        event->accept();
+        return;
+    }
+    QGraphicsScene::mouseDoubleClickEvent(event);
+}
+
+// ---- Drawing: sheet, grid, frame, title block -------------------------------------
+
+void SchematicScene::drawBackground(QPainter* painter, const QRectF& rect) {
+    painter->fillRect(rect, QColor("#b8bdc2"));  // the "desk" around the paper
+    const QRectF sheet = sheetRect();
+    painter->fillRect(sheet.translated(6, 6), QColor(0, 0, 0, 40));  // soft shadow
+    painter->fillRect(sheet, Qt::white);
+    drawSheet(painter, rect);
+    drawTitleBlock(painter);
+}
+
+void SchematicScene::drawSheet(QPainter* p, const QRectF& exposed) {
+    const QRectF sheet = sheetRect(), frame = frameRect();
+    p->setRenderHint(QPainter::Antialiasing, false);
+
+    // Engineering grid: a dot every 20 px (5 mm), a cross every 100 px (25 mm).
+    const qreal grid = BlockItem::kGrid;
+    const QRectF area = exposed.intersected(frame);
+    p->setPen(QPen(QColor("#b0b6bc"), 1.2));
+    for (qreal x = std::ceil(area.left() / grid) * grid; x <= area.right(); x += grid) {
+        for (qreal y = std::ceil(area.top() / grid) * grid; y <= area.bottom(); y += grid) {
+            p->drawPoint(QPointF(x, y));
+        }
+    }
+    p->setPen(QPen(QColor("#8b939a"), 1.0));
+    for (qreal x = std::ceil(area.left() / 100.0) * 100.0; x <= area.right(); x += 100.0) {
+        for (qreal y = std::ceil(area.top() / 100.0) * 100.0; y <= area.bottom(); y += 100.0) {
+            p->drawLine(QPointF(x - 3, y), QPointF(x + 3, y));
+            p->drawLine(QPointF(x, y - 3), QPointF(x, y + 3));
+        }
+    }
+
+    // Double border with zone references.
+    p->setRenderHint(QPainter::Antialiasing, true);
+    p->setPen(QPen(QColor("#222"), 1.0));
+    p->setBrush(Qt::NoBrush);
+    p->drawRect(sheet.adjusted(10, 10, -10, -10));
+    p->setPen(QPen(QColor("#222"), 1.6));
+    p->drawRect(frame);
+
+    const int columns = std::max(1, static_cast<int>(std::lround(frame.width() / kZoneSize)));
+    const int rows = std::max(1, static_cast<int>(std::lround(frame.height() / kZoneSize)));
+    p->setFont(pixelFont(12));
+    p->setPen(QPen(QColor("#222"), 1.0));
+    for (int c = 0; c < columns; ++c) {
+        const qreal x0 = frame.left() + frame.width() * c / columns, x1 = frame.left() + frame.width() * (c + 1) / columns;
+        if (c > 0) {
+            p->drawLine(QPointF(x0, sheet.top() + 10), QPointF(x0, frame.top()));
+            p->drawLine(QPointF(x0, frame.bottom()), QPointF(x0, sheet.bottom() - 10));
+        }
+        const QString label = QString::number(c + 1);
+        p->drawText(QRectF(x0, sheet.top() + 10, x1 - x0, kFrameMargin - 10), Qt::AlignCenter, label);
+        p->drawText(QRectF(x0, frame.bottom(), x1 - x0, kFrameMargin - 10), Qt::AlignCenter, label);
+    }
+    for (int r = 0; r < rows; ++r) {
+        const qreal y0 = frame.top() + frame.height() * r / rows, y1 = frame.top() + frame.height() * (r + 1) / rows;
+        if (r > 0) {
+            p->drawLine(QPointF(sheet.left() + 10, y0), QPointF(frame.left(), y0));
+            p->drawLine(QPointF(frame.right(), y0), QPointF(sheet.right() - 10, y0));
+        }
+        const QString label = QString(QChar('A' + r));
+        p->drawText(QRectF(sheet.left() + 10, y0, kFrameMargin - 10, y1 - y0), Qt::AlignCenter, label);
+        p->drawText(QRectF(frame.right(), y0, kFrameMargin - 10, y1 - y0), Qt::AlignCenter, label);
+    }
+}
+
+void SchematicScene::drawTitleBlock(QPainter* p) {
+    const QRectF tb = titleBlockRect();
+    const SheetInfo& s = cell_.sheet;
+    p->setRenderHint(QPainter::Antialiasing, true);
+    p->fillRect(tb, Qt::white);
+    p->setPen(QPen(QColor("#222"), 1.6));
+    p->setBrush(Qt::NoBrush);
+    p->drawRect(tb);
+
+    // Layout: title / company+author / cell+date+revision+sheet / comment.
+    const qreal r1 = 44, r2 = 34, r3 = 34;
+    const qreal y1 = tb.top() + r1, y2 = y1 + r2, y3 = y2 + r3;
+    p->setPen(QPen(QColor("#222"), 1.0));
+    p->drawLine(QPointF(tb.left(), y1), QPointF(tb.right(), y1));
+    p->drawLine(QPointF(tb.left(), y2), QPointF(tb.right(), y2));
+    p->drawLine(QPointF(tb.left(), y3), QPointF(tb.right(), y3));
+    p->drawLine(QPointF(tb.center().x(), y1), QPointF(tb.center().x(), y2));
+    const qreal x1 = tb.left() + 190, x2 = x1 + 120, x3 = x2 + 80;
+    for (qreal x : {x1, x2, x3}) p->drawLine(QPointF(x, y2), QPointF(x, y3));
+
+    auto field = [&](const QRectF& r, const QString& label, const QString& value, int valuePx, bool bold = false) {
+        p->setPen(QColor("#777"));
+        p->setFont(pixelFont(9));
+        p->drawText(r.adjusted(5, 2, -3, 0), Qt::AlignTop | Qt::AlignLeft, label);
+        p->setPen(Qt::black);
+        p->setFont(pixelFont(valuePx, bold));
+        p->drawText(r.adjusted(7, 12, -4, -2), Qt::AlignVCenter | Qt::AlignLeft, value);
+    };
+    field(QRectF(tb.left(), tb.top(), tb.width(), r1), "Title", s.title.isEmpty() ? cell_.name : s.title, 20, true);
+    field(QRectF(tb.left(), y1, tb.width() / 2, r2), "Company", s.company.isEmpty() ? "RF Spectrum Simulator" : s.company, 13);
+    field(QRectF(tb.center().x(), y1, tb.width() / 2, r2), "Author", s.author, 13);
+    field(QRectF(tb.left(), y2, x1 - tb.left(), r3), "Cell", cell_.name, 13);
+    field(QRectF(x1, y2, x2 - x1, r3), "Date", s.date, 13);
+    field(QRectF(x2, y2, x3 - x2, r3), "Rev", s.revision, 13);
+    field(QRectF(x3, y2, tb.right() - x3, r3), "Sheet", QString("%1 / %2").arg(sheetIndex_).arg(sheetTotal_), 13);
+
+    p->setPen(QColor("#777"));
+    p->setFont(pixelFont(9));
+    p->drawText(QRectF(tb.left() + 5, y3 + 2, 100, 12), Qt::AlignTop | Qt::AlignLeft, "Comment");
+    p->setPen(Qt::black);
+    p->setFont(pixelFont(11));
+    p->drawText(QRectF(tb.left() + 7, y3 + 14, tb.width() - 14, tb.bottom() - y3 - 16),
+                Qt::AlignTop | Qt::AlignLeft | Qt::TextWordWrap, s.comment);
+}
+
+}  // namespace rf

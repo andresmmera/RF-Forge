@@ -1,0 +1,37 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="5,400,80,425"/>
+<area shape="rect" id="Node000001" href="$classrf_1_1AdcBlock.html" title="Analog&#45;to&#45;digital converter block (quantization noise and clipping)." alt="" coords="172,5,271,31"/>
+<area shape="poly" id="edge16_Node000000_Node000001" title=" " alt="" coords="44,386,53,307,69,203,93,105,109,67,126,40,147,26,171,18,173,23,149,30,130,44,113,69,99,107,75,204,58,307,49,386"/>
+<area shape="rect" id="Node000002" href="$classrf_1_1AmplifierBlock.html" title="Nonlinear amplifier: gain, noise figure, OP1dB, OIP3, OIP2 (see AmplifierModel)." alt="" coords="154,55,289,80"/>
+<area shape="poly" id="edge17_Node000000_Node000002" title=" " alt="" coords="45,386,55,317,73,228,96,145,110,112,126,89,152,73,155,78,130,93,115,115,101,146,78,229,61,318,50,387"/>
+<area shape="rect" id="Node000003" href="$classrf_1_1AntennaBlock.html" title="Antenna with gain, return loss and noise temperature." alt="" coords="157,104,286,129"/>
+<area shape="poly" id="edge18_Node000000_Node000003" title=" " alt="" coords="41,386,46,334,58,267,69,232,83,198,102,167,126,139,155,122,158,127,130,143,107,170,88,201,74,234,63,269,51,334,47,386"/>
+<area shape="rect" id="Node000004" href="$classrf_1_1AttenuatorBlock.html" title="Matched flat attenuator (pad)." alt="" coords="149,153,293,179"/>
+<area shape="poly" id="edge19_Node000000_Node000004" title=" " alt="" coords="44,386,51,342,65,289,89,235,106,210,126,188,148,175,150,179,130,192,110,213,94,237,70,291,56,344,49,386"/>
+<area shape="rect" id="Node000005" href="$classrf_1_1CombinerBlock.html" title="N&#45;input power combiner (adds its inputs)." alt="" coords="152,203,291,228"/>
+<area shape="poly" id="edge20_Node000000_Node000005" title=" " alt="" coords="47,386,56,352,72,312,95,272,126,237,151,224,153,228,130,241,99,275,77,314,61,354,52,387"/>
+<area shape="rect" id="Node000006" href="$classrf_1_1CouplerBlock.html" title="Directional coupler with a through and a coupled output." alt="" coords="159,252,284,277"/>
+<area shape="poly" id="edge21_Node000000_Node000006" title=" " alt="" coords="52,386,81,335,101,309,127,286,157,272,160,277,129,291,105,313,85,338,57,389"/>
+<area shape="rect" id="Node000007" href="$classrf_1_1DiplexerBlock.html" title="Diplexer: one input, low&#45;band and high&#45;band outputs." alt="" coords="157,301,286,327"/>
+<area shape="poly" id="edge22_Node000000_Node000007" title=" " alt="" coords="63,388,91,360,127,336,156,324,158,329,129,340,95,364,66,391"/>
+<area shape="rect" id="Node000008" href="$classrf_1_1FilterBlock.html" title="Butterworth low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter." alt="" coords="167,351,275,376"/>
+<area shape="poly" id="edge23_Node000000_Node000008" title=" " alt="" coords="93,395,127,385,169,373,170,379,129,390,94,400"/>
+<area shape="rect" id="Node000009" href="$classrf_1_1IsolatorBlock.html" title="One&#45;way device: low forward loss, high reverse isolation." alt="" coords="159,400,283,425"/>
+<area shape="poly" id="edge24_Node000000_Node000009" title=" " alt="" coords="94,410,159,410,159,415,94,415"/>
+<area shape="rect" id="Node000010" href="$classrf_1_1LineBlock.html" title="Transmission line / cable with delay and (frequency&#45;dependent) loss." alt="" coords="170,449,273,475"/>
+<area shape="poly" id="edge25_Node000000_Node000010" title=" " alt="" coords="94,424,129,434,174,447,173,452,127,439,93,429"/>
+<area shape="rect" id="Node000011" href="$classrf_1_1MixerBlock.html" title="Mixer with local oscillator (frequency translation, conversion gain, nonlinearity)." alt="" coords="166,499,277,524"/>
+<area shape="poly" id="edge26_Node000000_Node000011" title=" " alt="" coords="66,433,95,460,129,484,167,498,165,503,127,488,91,464,63,437"/>
+<area shape="rect" id="Node000012" href="$classrf_1_1NetworkAnalyzerBlock.html" title="Two&#45;port network analyzer: sweep settings for runNetworkAnalysis()." alt="" coords="128,548,315,573"/>
+<area shape="poly" id="edge27_Node000000_Node000012" title=" " alt="" coords="57,437,85,486,106,512,130,533,153,546,151,550,126,538,102,515,81,489,52,439"/>
+<area shape="rect" id="Node000013" href="$classrf_1_1PathLossBlock.html" title="Radio channel with selectable path&#45;loss model." alt="" coords="155,597,287,623"/>
+<area shape="poly" id="edge28_Node000000_Node000013" title=" " alt="" coords="52,438,62,471,78,511,100,550,130,583,156,597,154,602,126,587,95,553,73,513,57,473,47,440"/>
+<area shape="rect" id="Node000014" href="$classrf_1_1ScopeBlock.html" title="Transparent spectrum probe with optional channel power / ACLR measurement." alt="" coords="164,647,279,672"/>
+<area shape="poly" id="edge29_Node000000_Node000014" title=" " alt="" coords="49,439,56,481,70,533,94,587,110,611,130,632,146,643,165,650,163,655,143,648,126,636,106,614,89,589,65,535,51,482,44,439"/>
+<area shape="rect" id="Node000015" href="$classrf_1_1SourceBlock.html" title="Signal generator: OFDM, two&#45;tone, multitone (complex or real passband), IQ file." alt="" coords="162,696,281,721"/>
+<area shape="poly" id="edge30_Node000000_Node000015" title=" " alt="" coords="47,439,51,490,63,556,74,590,88,623,107,654,130,681,145,692,163,700,161,704,142,697,126,685,102,657,84,626,69,592,58,557,46,491,42,439"/>
+<area shape="rect" id="Node000016" href="$classrf_1_1SplitterBlock.html" title="1:N power splitter." alt="" coords="160,745,283,771"/>
+<area shape="poly" id="edge31_Node000000_Node000016" title=" " alt="" coords="50,438,61,507,78,595,102,678,115,709,130,731,144,741,161,749,159,753,141,746,126,735,111,712,97,679,73,596,56,508,45,439"/>
+<area shape="rect" id="Node000017" href="$classrf_1_1TiltBlock.html" title="Gain slope / equalizer between two frequencies." alt="" coords="173,795,269,820"/>
+<area shape="poly" id="edge32_Node000000_Node000017" title=" " alt="" coords="49,439,58,518,75,620,99,717,113,755,130,780,150,794,174,802,173,807,148,799,126,784,109,757,94,719,70,621,53,518,44,440"/>
+</map>

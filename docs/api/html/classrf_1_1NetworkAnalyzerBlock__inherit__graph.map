@@ -1,0 +1,5 @@
+<map id="rf::NetworkAnalyzerBlock" name="rf::NetworkAnalyzerBlock">
+<area shape="rect" id="Node000001" title="Two&#45;port network analyzer: sweep settings for runNetworkAnalysis()." alt="" coords="6,599,193,744"/>
+<area shape="rect" id="Node000002" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="5,5,193,551"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,565,102,598,97,598,97,565"/>
+</map>

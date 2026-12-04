@@ -1,0 +1,15 @@
+var searchData=
+[
+  ['kboltzmann_0',['kBoltzmann',['../namespacerf.html#a4b27e054d1522e68ad085cc3e1329c39',1,'rf']]],
+  ['key_1',['key',['../structrf_1_1Parameter.html#a928f6ae0e3dff7b1dc9694ea505dae92',1,'rf::Parameter']]],
+  ['kgrid_2',['kGrid',['../classrf_1_1BlockItem.html#aa7f7b298c5d73429935523819e2ca70c',1,'rf::BlockItem']]],
+  ['kheight_3',['kHeight',['../classrf_1_1BlockItem.html#a636d5915c6269b45b50e5bf6f182f6f1',1,'rf::BlockItem']]],
+  ['kind_4',['kind',['../structrf_1_1BlockFactory_1_1CatalogEntry.html#a4c162ce2dcc02af760f302310c488922',1,'rf::BlockFactory::CatalogEntry']]],
+  ['kmaxmarkers_5',['kMaxMarkers',['../classrf_1_1SpectrumPlot.html#a83118a759d2ff3465f0ba139d64a5fcf',1,'rf::SpectrumPlot']]],
+  ['kpi_6',['kPi',['../namespacerf.html#a5d0794c605f1fc5bf5230996ea1f4c69',1,'rf']]],
+  ['kradius_7',['kRadius',['../classrf_1_1PortItem.html#ad6fea5909f9928dfa4f8458167c76a30',1,'rf::PortItem']]],
+  ['kreferencetemperaturek_8',['kReferenceTemperatureK',['../namespacerf.html#adbe0e6b9e79b04d4cb711e605275c286',1,'rf']]],
+  ['kt0_9',['kT0',['../namespacerf.html#a3ccc4b90cba083abcbba9df74f9e6d44',1,'rf']]],
+  ['ktypename_10',['ktypename',['../classrf_1_1ScopeBlock.html#aa5b84b27960acef4560ec141035559eb',1,'rf::ScopeBlock::kTypeName'],['../classrf_1_1AdcBlock.html#ac9590a1d79a5a96c93292fd387b98fb7',1,'rf::AdcBlock::kTypeName'],['../classrf_1_1AmplifierBlock.html#a2ef01427cec27eaedc731689035228ad',1,'rf::AmplifierBlock::kTypeName'],['../classrf_1_1AntennaBlock.html#a5101e9312cda842d4a9db773406de9eb',1,'rf::AntennaBlock::kTypeName'],['../classrf_1_1AttenuatorBlock.html#a4d2cc43048b9e1b178938442f9e99c33',1,'rf::AttenuatorBlock::kTypeName'],['../classrf_1_1TiltBlock.html#abfe076f713c8bbf0dba0a209eac94720',1,'rf::TiltBlock::kTypeName'],['../classrf_1_1SplitterBlock.html#ad3c3c527f88db773ca0a333880d00858',1,'rf::SplitterBlock::kTypeName'],['../classrf_1_1SourceBlock.html#aa9f10e6258420f19664a5d964bfea2c2',1,'rf::SourceBlock::kTypeName'],['../classrf_1_1CombinerBlock.html#a153adbba0c813238af29f8da6204fd55',1,'rf::CombinerBlock::kTypeName'],['../classrf_1_1PathLossBlock.html#a6a2e0ff7ace16989dff62afeb7565dff',1,'rf::PathLossBlock::kTypeName'],['../classrf_1_1NetworkAnalyzerBlock.html#a87cca3f25c2633d20a09ab2fa6822c3f',1,'rf::NetworkAnalyzerBlock::kTypeName'],['../classrf_1_1MixerBlock.html#adc3d0dc0f91eb65c1963ad8327169b98',1,'rf::MixerBlock::kTypeName'],['../classrf_1_1LineBlock.html#a6649f254712109c6eac9c88c0b50124d',1,'rf::LineBlock::kTypeName'],['../classrf_1_1IsolatorBlock.html#a0be80e408e5abe4c694fa3e73b1af5f5',1,'rf::IsolatorBlock::kTypeName'],['../classrf_1_1FilterBlock.html#a7372b734af4ebdf234bb28bd4efba25d',1,'rf::FilterBlock::kTypeName'],['../classrf_1_1DiplexerBlock.html#a7cb321cfd410a308f96206117813c518',1,'rf::DiplexerBlock::kTypeName'],['../classrf_1_1CouplerBlock.html#a76e734cb3b234c6e7edfb875e9dd8088',1,'rf::CouplerBlock::kTypeName']]],
+  ['kwidth_11',['kWidth',['../classrf_1_1BlockItem.html#a1e12fdd20114ce5aee787f2ab4b37125',1,'rf::BlockItem']]]
+];

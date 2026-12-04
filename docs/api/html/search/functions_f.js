@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['reading_0',['reading',['../classrf_1_1SpectrumPlot.html#a894890332220b64f6700c0e2c7a25891',1,'rf::SpectrumPlot']]],
+  ['rebuild_1',['rebuild',['../classrf_1_1PropertyEditor.html#a4661fb3091a59909f7fc4d53f1c95d53',1,'rf::PropertyEditor::rebuild()'],['../classrf_1_1SchematicScene.html#a619e1d7a1e98217e7414dca93a8fd1f2',1,'rf::SchematicScene::rebuild()'],['../classrf_1_1SParamView.html#aead9ac4515a756497bf923ab871269b4',1,'rf::SParamView::rebuild()']]],
+  ['rebuildcellviews_2',['rebuildCellViews',['../classrf_1_1MainWindow.html#a9f876970c463053ac71081135ba3c1fa',1,'rf::MainWindow']]],
+  ['recomputespectra_3',['recomputeSpectra',['../classrf_1_1MainWindow.html#a1f69e32213369f5a8412913fd42721f1',1,'rf::MainWindow']]],
+  ['referenceohms_4',['referenceOhms',['../classrf_1_1Touchstone.html#a5d743f77217a0c857f2c0d2da455a174',1,'rf::Touchstone']]],
+  ['refresh_5',['refresh',['../classrf_1_1MarkerPanel.html#a17618c8cc0893fbba16264d3f22f52ce',1,'rf::MarkerPanel']]],
+  ['refreshblocks_6',['refreshBlocks',['../classrf_1_1SchematicScene.html#a4a9c9107c220ab030caca54fc510d144',1,'rf::SchematicScene']]],
+  ['removeblock_7',['removeBlock',['../classrf_1_1Circuit.html#a0083a46dc77fdc8e26cecd7bac76a9a3',1,'rf::Circuit']]],
+  ['removeblockitem_8',['removeBlockItem',['../classrf_1_1SchematicScene.html#a6eb48d8be59ec5e2fe0beaeec4e59214',1,'rf::SchematicScene']]],
+  ['removecell_9',['removeCell',['../classrf_1_1Project.html#a0407bdbf6def974cf3aed96edf4f21f3',1,'rf::Project']]],
+  ['removeconnection_10',['removeConnection',['../classrf_1_1Circuit.html#a8024682ca3a9722258ed3f923bca1a7b',1,'rf::Circuit']]],
+  ['removemarker_11',['removeMarker',['../classrf_1_1SpectrumPlot.html#ad7ea1b90c67224d0f7082381f306684f',1,'rf::SpectrumPlot']]],
+  ['removewire_12',['removeWire',['../classrf_1_1BlockItem.html#a59d96b810ea0fc169097f1327a49fa0f',1,'rf::BlockItem']]],
+  ['removewireitem_13',['removeWireItem',['../classrf_1_1SchematicScene.html#ae92cf03417d84e57618d07bcdb427806',1,'rf::SchematicScene']]],
+  ['renamecell_14',['renamecell',['../classrf_1_1Project.html#af86f87a7c799ee2825ecaa1c8585d429',1,'rf::Project::renameCell()'],['../classrf_1_1MainWindow.html#a7995cab815c693882146826fbbbeacaf',1,'rf::MainWindow::renameCell()']]],
+  ['require_15',['require',['../classrf_1_1Block.html#ad6b44a9ae3f2bac5a535646f4ca6e68a',1,'rf::Block']]],
+  ['resetzoom_16',['resetZoom',['../classrf_1_1SpectrumPlot.html#a20da1c1503e8bdb0d096baaea0420926',1,'rf::SpectrumPlot']]],
+  ['result_17',['result',['../classrf_1_1SheetDialog.html#aee58efe9905b25c8d3a74150f0bc3611',1,'rf::SheetDialog']]],
+  ['ribbon_18',['Ribbon',['../classrf_1_1Ribbon.html#a1221e9446f2b6884c151f6ddb3cfbdec',1,'rf::Ribbon']]],
+  ['run_19',['run',['../classrf_1_1Block.html#acf1c8dd0d610f324ca725d92d2c4b19b',1,'rf::Block']]],
+  ['runnetworkanalysis_20',['runnetworkanalysis',['../classrf_1_1MainWindow.html#a2b2085b4c326bd62125139a8d7f608e5',1,'rf::MainWindow::runNetworkAnalysis()'],['../namespacerf.html#a54ce26b39f85925c36f89ad5c6cc3475',1,'rf::runNetworkAnalysis()']]],
+  ['runsimulation_21',['runsimulation',['../classrf_1_1MainWindow.html#ae6148ac9fb0fef38c43d78ce6420f065',1,'rf::MainWindow::runSimulation()'],['../namespacerf.html#a6fecbde7f7997c15ed48c0c9161628fa',1,'rf::runSimulation()']]]
+];

@@ -1,0 +1,53 @@
+<map id="rf::SchematicScene" name="rf::SchematicScene">
+<area shape="rect" id="Node000001" title="Editable schematic sheet of one cell (see the file description)." alt="" coords="280,2795,477,3380"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,2659,151,2725"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="124,2734,282,2950,278,2953,120,2737"/>
+<area shape="rect" id="Node000003" href="$structrf_1_1Project_1_1Cell.html" title="One cell: name, sheet information and schematic." alt="" coords="175,2659,284,2725"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="244,2724,277,2810,272,2812,239,2726"/>
+<area shape="rect" id="Node000004" href="$structrf_1_1SheetInfo.html" title="Fields of the title block printed in the corner of every schematic sheet." alt="" coords="73,2284,170,2489"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="141,2489,159,2558,185,2627,195,2644,190,2647,180,2629,154,2560,136,2490"/>
+<area shape="rect" id="Node000005" href="$classrf_1_1Circuit.html" title="Blocks and wires of one schematic (pure data model)." alt="" coords="194,2184,355,2589"/>
+<area shape="poly" id="edge16_Node000001_Node000005" title=" " alt="" coords="307,2589,336,2778,330,2779,302,2590"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="247,2590,239,2643,234,2643,242,2589"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="5,1923,176,2003"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="110,2002,190,2185,185,2187,105,2005"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="73,1565,209,1645"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="138,1646,101,1907,96,1906,133,1645"/>
+<area shape="rect" id="Node000008" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="138,815,326,1340"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="189,1341,153,1550,148,1549,184,1340"/>
+<area shape="rect" id="Node000018" href="$classrf_1_1BlockItem.html" title="Visual representation of one rf::Block." alt="" coords="377,1403,505,1808"/>
+<area shape="poly" id="edge20_Node000018_Node000008" title=" " alt="" coords="329,1304,368,1402,374,1417,369,1419,363,1404,324,1306"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="151,672,313,752"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="235,752,235,798,229,798,229,752"/>
+<area shape="rect" id="Node000010" href="$classrf_1_1Touchstone.html" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="163,404,301,609"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="235,610,235,655,229,655,229,610"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="117,269,275,334"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="204,334,214,387,208,388,199,335"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="299,261,466,341"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="356,343,314,400,309,397,351,340"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="297,133,468,199"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="385,199,385,245,380,245,380,199"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="333,5,432,71"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="385,71,385,117,380,117,380,71"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="200,1931,403,1996"/>
+<area shape="poly" id="edge14_Node000005_Node000015" title=" " alt="" coords="293,1997,281,2036,272,2080,265,2168,260,2167,267,2080,276,2035,288,1995"/>
+<area shape="rect" id="Node000016" href="$structrf_1_1Connection.html" title="One wire between an output port and an input port." alt="" coords="249,1533,353,1678"/>
+<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="304,1678,304,1914,299,1914,299,1678"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="376,2080,504,2160"/>
+<area shape="poly" id="edge17_Node000001_Node000017" title=" " alt="" coords="440,2161,401,2778,396,2778,435,2160"/>
+<area shape="poly" id="edge18_Node000017_Node000018" title=" " alt="" coords="443,1808,443,2064,437,2064,438,1808"/>
+<area shape="rect" id="Node000023" href="$classrf_1_1PortItem.html" title="Small circle at the block edge; wires start/end here." alt="" coords="641,1871,735,2056"/>
+<area shape="poly" id="edge26_Node000023_Node000018" title=" " alt="" coords="508,1694,630,1869,634,1874,629,1877,626,1872,503,1697"/>
+<area shape="rect" id="Node000019" title=" " alt="" coords="386,1045,497,1110"/>
+<area shape="poly" id="edge19_Node000018_Node000019" title=" " alt="" coords="444,1124,444,1402,439,1402,439,1124"/>
+<area shape="rect" id="Node000020" title=" " alt="" coords="467,2652,595,2732"/>
+<area shape="poly" id="edge21_Node000001_Node000020" title=" " alt="" coords="518,2733,486,2817,481,2815,513,2731"/>
+<area shape="rect" id="Node000021" href="$classrf_1_1WireItem.html" title="Graphics item for a wire between two ports." alt="" coords="498,2264,619,2509"/>
+<area shape="poly" id="edge27_Node000001_Node000021" title=" " alt="" coords="601,2509,623,2613,624,2663,609,2733,588,2795,559,2854,525,2911,490,2962,485,2958,521,2908,554,2852,583,2793,604,2731,619,2663,617,2614,595,2510"/>
+<area shape="poly" id="edge22_Node000020_Node000021" title=" " alt="" coords="550,2510,538,2636,533,2635,545,2509"/>
+<area shape="rect" id="Node000022" title=" " alt="" coords="477,1931,616,1996"/>
+<area shape="poly" id="edge23_Node000021_Node000022" title=" " alt="" coords="551,2010,558,2264,553,2264,545,2010"/>
+<area shape="poly" id="edge24_Node000021_Node000023" title=" " alt="" coords="662,2057,603,2249,598,2248,657,2056"/>
+<area shape="rect" id="Node000024" title=" " alt="" coords="611,1573,765,1638"/>
+<area shape="poly" id="edge25_Node000023_Node000024" title=" " alt="" coords="691,1652,691,1871,685,1871,685,1652"/>
+</map>

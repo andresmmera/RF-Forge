@@ -1,1 +1,80 @@
-# RFforge
+# RF Spectrum Simulator (Qt6 / C++17)
+
+Block-diagram simulator for RF and communication systems. Draw a schematic of sources, amplifiers,
+filters, mixers, cables, antennas and radio channels; connect **scopes** anywhere to see spectra,
+channel power and ACLR; sweep **S-parameters** with a network analyzer; read the **cascade budget**
+(gain, noise figure, intercept points); export everything as a **PDF report**.
+
+It is also a teaching tool: the HTML manual in `docs/html/` explains the communication-systems theory
+behind every block, with eight guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite,
+CATV, ...).
+
+![main window](docs/html/img/ui_transmitter_aclr.png)
+
+## Quick start
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j
+    ./build/RfSpectrumSim              # opens the first example; press F5
+
+Requirements: Qt 6 (Widgets), CMake >= 3.16, a C++17 compiler. Nothing else.
+Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
+
+* **Press F5** to simulate (spectra), **F6** for the network analyzer, **F1** for the manual,
+  **Ctrl+P** for the PDF report.
+* **File > Open example** has eight ready-made projects.
+
+## Features
+
+| Area | What you get |
+|------|--------------|
+| Schematic | Ribbon with block symbols; engineering sheet (A4-A1) with 5 mm grid, zone references and a KiCad-style **title block** (title, company, author, date, revision, sheet, comment); multi-port blocks; projects with several **cells** |
+| Sources | LTE, 5G NR (5-400 MHz), Wi-Fi 6 OFDM; two-tone; multitone / CATV comb (complex or **real passband**); IQ file; thermal noise |
+| Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter, **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, antenna, radio channel**, ADC, scope, network analyzer |
+| Propagation | Free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa / UMi / InH |
+| S-parameters | Every block with an input can use a **Touchstone** (.sNp) file; VNA with magnitude, phase, Smith chart, markers |
+| Measurements | Spectrum with markers and zoom, channel power, ACLR, cascade (Friis) table |
+| Reports | Multi-page PDF: schematics with title blocks, block tables, cascade budgets, scope plots with channel/ACLR tables, S-parameter plots |
+| Docs | 14-chapter HTML manual (`docs/html`), Doxygen API docs (`docs/api/html`) |
+
+## Repository layout
+
+    src/dsp      FFT, spectrum, amplifier model, noise, OFDM, Touchstone, channel measurement, two-port math
+    src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CascadeAnalysis, BlockFactory
+    src/blocks   one class per block type
+    src/gui      main window, ribbon, schematic scene (sheet/grid/title block), plots, panels, PDF exporter
+    examples/    eight example projects + sample Touchstone files (embedded in the program)
+    tests/       engine tests (110+ checks, also loads and runs every example)
+    tools/       make_examples (rebuilds the examples), dump_blocks (feeds the block reference)
+    docs/        html/ manual, Doxyfile + mainpage.dox, tools/build_docs.py (regenerates the manual)
+
+`src/dsp`, `src/core` and `src/blocks` depend on QtCore only: the engine runs and is tested without a GUI.
+
+## Everyday commands
+
+    ctest --test-dir build --output-on-failure           # unit tests
+    ./build/make_examples examples                       # rebuild example projects after changing blocks
+    ./build/dump_blocks > docs/blocks.json && python3 docs/tools/build_docs.py   # rebuild the manual
+    cmake --build build --target doc                     # Doxygen API documentation
+
+    # headless PDF report (CI, batch documentation)
+    QT_QPA_PLATFORM=offscreen ./build/RfSpectrumSim --export-pdf report.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
+
+## Adding a block
+
+Derive from `rf::Block`, declare parameters, implement `process()`; register it in
+`core/BlockFactory.cpp`. The ribbon, property editor, project file, S-parameter option, PDF report
+and simulator pick it up automatically. A complete example is in the manual (chapter 13) and in the
+Doxygen main page.
+
+## Modelling in one paragraph
+
+Signals are complex baseband (centre frequency + sample rate) or, for wideband systems, real
+passband. Amplifiers and mixers are memoryless polynomial nonlinearities set by datasheet numbers;
+noise follows the Friis model (white, added per block); filters have Butterworth magnitude and zero
+phase; S-parameters are small-signal, 50 ohm. Chapter 13 of the manual lists every assumption and
+its consequence. It is a behavioural system-level simulator, not a circuit simulator.
+
+## Licence
+
+No licence has been chosen. Add one (for example MIT or GPL) before publishing the code.

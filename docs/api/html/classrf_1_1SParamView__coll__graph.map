@@ -1,0 +1,25 @@
+<map id="rf::SParamView" name="rf::SParamView">
+<area shape="rect" id="Node000001" title="Network analyzer display: magnitude, phase or Smith chart." alt="" coords="240,1692,383,1837"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="172,133,243,199"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="206,212,206,223,206,281,190,958,187,1180,189,1380,196,1537,202,1592,210,1628,225,1661,245,1691,240,1693,220,1663,205,1630,197,1593,190,1537,183,1380,182,1180,184,958,201,281,201,223,201,212"/>
+<area shape="rect" id="Node000008" href="$classrf_1_1SpectrumPlot.html" title="Spectrum&#45;analyzer style plot with traces, bands, markers and zoom." alt="" coords="270,305,467,1191"/>
+<area shape="poly" id="edge8_Node000008_Node000002" title=" " alt="" coords="247,209,254,222,288,304,283,306,249,224,242,211"/>
+<area shape="rect" id="Node000009" href="$classrf_1_1SmithChart.html" title="Smith chart widget for reflection coefficients." alt="" coords="5,1215,161,1420"/>
+<area shape="poly" id="edge10_Node000009_Node000002" title=" " alt="" coords="172,212,166,224,143,289,123,356,92,495,73,635,63,773,59,904,61,1024,74,1214,69,1215,56,1024,54,904,57,773,68,635,87,494,117,355,137,287,161,222,167,209"/>
+<area shape="rect" id="Node000010" href="$classrf_1_1MarkerPanel.html" title="Marker table and buttons for a SpectrumPlot." alt="" coords="219,1444,403,1629"/>
+<area shape="poly" id="edge12_Node000010_Node000002" title=" " alt="" coords="211,212,222,614,237,899,261,1190,278,1323,297,1443,292,1444,272,1324,255,1191,232,899,217,614,205,213"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="517,1504,740,1569"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="595,1572,538,1619,472,1670,398,1717,396,1713,468,1666,535,1615,592,1567"/>
+<area shape="rect" id="Node000004" href="$structrf_1_1SParamSweep.html" title="S&#45;parameters of one analyzer versus (input) frequency." alt="" coords="567,705,691,791"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="631,791,631,1487,626,1487,626,791"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="481,133,638,199"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="566,199,624,689,619,690,560,199"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="662,133,833,199"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="743,199,643,690,638,689,738,198"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="698,5,797,71"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="750,71,750,117,745,117,745,71"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="458,1191,463,1300,460,1412,445,1523,418,1630,393,1680,388,1677,413,1628,440,1522,455,1412,458,1300,453,1191"/>
+<area shape="poly" id="edge13_Node000010_Node000008" title=" " alt="" coords="339,1191,322,1428,317,1428,334,1191"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="74,1420,74,1471,79,1525,91,1578,112,1628,135,1659,163,1686,194,1708,226,1726,224,1731,191,1712,159,1690,131,1662,108,1631,86,1580,74,1525,69,1471,69,1420"/>
+<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="314,1630,314,1676,309,1676,309,1630"/>
+</map>

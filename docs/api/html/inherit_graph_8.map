@@ -1,0 +1,17 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,153,84,179"/>
+<area shape="rect" id="Node000001" href="$classrf_1_1CascadePanel.html" title="Table of the cascade budget of every scope path." alt="" coords="133,5,263,31"/>
+<area shape="poly" id="edge9_Node000000_Node000001" title=" " alt="" coords="55,140,85,90,106,63,130,40,150,28,153,33,134,44,110,67,89,93,60,142"/>
+<area shape="rect" id="Node000002" href="$classrf_1_1ChannelPanel.html" title="Table of channel power and ACLR measurements." alt="" coords="135,55,261,80"/>
+<area shape="poly" id="edge10_Node000000_Node000002" title=" " alt="" coords="66,142,95,115,131,89,154,78,157,82,133,94,98,119,69,146"/>
+<area shape="rect" id="Node000003" href="$classrf_1_1MarkerPanel.html" title="Marker table and buttons for a SpectrumPlot." alt="" coords="139,104,257,129"/>
+<area shape="poly" id="edge11_Node000000_Node000003" title=" " alt="" coords="96,147,157,127,158,132,98,152"/>
+<area shape="rect" id="Node000004" href="$classrf_1_1PropertyEditor.html" title="Form that edits the selected block (generated from its parameters)." alt="" coords="132,153,264,179"/>
+<area shape="poly" id="edge12_Node000000_Node000004" title=" " alt="" coords="97,163,132,163,132,169,97,169"/>
+<area shape="rect" id="Node000005" href="$classrf_1_1SParamView.html" title="Network analyzer display: magnitude, phase or Smith chart." alt="" coords="138,203,258,228"/>
+<area shape="poly" id="edge13_Node000000_Node000005" title=" " alt="" coords="98,180,158,200,157,205,96,185"/>
+<area shape="rect" id="Node000006" href="$classrf_1_1SmithChart.html" title="Smith chart widget for reflection coefficients." alt="" coords="142,252,254,277"/>
+<area shape="poly" id="edge14_Node000000_Node000006" title=" " alt="" coords="70,186,99,212,133,237,159,250,157,254,131,242,96,217,66,190"/>
+<area shape="rect" id="Node000007" href="$classrf_1_1SpectrumPlot.html" title="Spectrum&#45;analyzer style plot with traces, bands, markers and zoom." alt="" coords="135,301,261,327"/>
+<area shape="poly" id="edge15_Node000000_Node000007" title=" " alt="" coords="60,190,90,239,110,264,134,287,155,299,152,304,130,291,106,268,85,242,56,192"/>
+</map>

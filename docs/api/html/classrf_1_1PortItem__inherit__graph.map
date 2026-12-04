@@ -1,0 +1,5 @@
+<map id="rf::PortItem" name="rf::PortItem">
+<area shape="rect" id="Node000001" title="Small circle at the block edge; wires start/end here." alt="" coords="35,119,130,324"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,160,71"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="85,84,85,119,80,119,80,84"/>
+</map>

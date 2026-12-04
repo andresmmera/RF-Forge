@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1. Getting started - RF Spectrum Simulator</title><style>
+:root { --fg:#1f2933; --muted:#52606d; --bg:#ffffff; --side:#f3f6f9; --accent:#1f6feb; --line:#d9e2ec;
+        --key:#e8f1ff; --try:#e9f8ee; --warn:#fff4e0; --code:#f4f6f8; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--fg); background:var(--bg); }
+nav { position:fixed; top:0; left:0; bottom:0; width:270px; overflow:auto; background:var(--side); border-right:1px solid var(--line); padding:18px 14px; font-size:14px; }
+nav h1 { font-size:16px; margin:0 0 4px; } nav .sub { color:var(--muted); font-size:12px; margin-bottom:12px; }
+nav .group { margin:14px 0 4px; font-weight:600; color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.06em; }
+nav a { display:block; padding:3px 8px; color:var(--fg); text-decoration:none; border-radius:4px; }
+nav a:hover { background:#e4ebf2; } nav a.current { background:var(--accent); color:#fff; }
+main { margin-left:270px; max-width:960px; padding:28px 40px 80px; }
+h1.title { font-size:32px; margin:0 0 6px; } p.lead { font-size:18px; color:var(--muted); margin-top:0; }
+h2 { margin-top:38px; padding-top:8px; border-top:1px solid var(--line); font-size:24px; }
+h3 { margin-top:26px; font-size:19px; } h4 { margin-bottom:4px; }
+code, pre, kbd { font-family: "SFMono-Regular", Consolas, Menlo, monospace; font-size:.9em; }
+code { background:var(--code); padding:1px 5px; border-radius:4px; }
+pre { background:var(--code); padding:12px 14px; border-radius:6px; overflow:auto; border:1px solid var(--line); }
+kbd { background:#fff; border:1px solid #bbb; border-bottom-width:2px; border-radius:4px; padding:0 5px; }
+table { border-collapse:collapse; margin:14px 0; font-size:14.5px; width:100%; }
+th, td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; }
+th { background:var(--side); } td.num, th.num { text-align:right; }
+.callout { border-left:5px solid var(--accent); background:var(--key); padding:10px 16px; border-radius:0 6px 6px 0; margin:18px 0; }
+.callout.try { border-color:#2da44e; background:var(--try); } .callout.warn { border-color:#d98a00; background:var(--warn); }
+.callout .t { font-weight:700; display:block; margin-bottom:2px; }
+figure { margin:20px 0; text-align:center; } figure img, figure svg { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figcaption { font-size:14px; color:var(--muted); margin-top:6px; }
+.eq { text-align:center; margin:14px 0; font-family:"Cambria Math","STIX Two Math",Georgia,serif; font-size:19px; }
+.pager { display:flex; justify-content:space-between; margin-top:50px; padding-top:14px; border-top:1px solid var(--line); }
+.calc { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:18px 0; background:#fafcff; }
+.calc label { display:inline-block; min-width:210px; } .calc input, .calc select { width:110px; padding:3px 6px; margin:2px 0; }
+.calc .out { font-weight:700; color:#0b5; } .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width: 900px) { nav { position:static; width:auto; border:0; } main { margin:0; padding:20px; } .grid2 { grid-template-columns:1fr; } }
+@media print { nav, .pager { display:none; } main { margin:0; max-width:none; } }
+</style></head><body><nav><h1>RF Spectrum Simulator</h1><div class="sub">Learn communication systems by simulating them</div><div class="group">Start</div><a href="index.html">Welcome</a><div class="group">Using the program</div><a href="01-getting-started.html" class="current">1. Getting started</a><div class="group">Fundamentals</div><a href="02-units-and-conventions.html">2. Units and conventions</a><a href="03-signals-and-spectrum.html">3. Signals and spectrum</a><a href="04-modulation-ofdm.html">4. Modulation, OFDM, ACLR</a><div class="group">Building blocks</div><a href="05-amplifiers-nonlinearity.html">5. Amplifiers and nonlinearity</a><a href="06-noise.html">6. Noise and sensitivity</a><a href="07-filters-and-passives.html">7. Filters and passives</a><a href="08-frequency-conversion.html">8. Frequency conversion</a><div class="group">Systems</div><a href="09-antennas-propagation.html">9. Antennas and propagation</a><a href="10-s-parameters.html">10. S-parameters and the VNA</a><div class="group">Practice</div><a href="11-examples.html">11. Guided examples</a><div class="group">Reference</div><a href="12-block-reference.html">12. Block reference</a><a href="13-internals-and-limits.html">13. Internals, limits, extending</a><a href="14-glossary.html">14. Glossary and reading</a></nav><main><h1 class="title">1. Getting started</h1><p class="lead">A guided tour of the window, and how to build, run, save and report your first system.</p>
+<h2>The window</h2>
+<figure><img src="img/ui_5g_receiver_cascade.png" alt="Receiver example"><figcaption>The 5G receiver example after pressing Run, with the Cascade tab open.</figcaption></figure>
+<table><tr><th>Area</th><th>What it is</th></tr><tr><td><b>Ribbon</b> (top)</td><td>Tabs <i>Sources &amp; Gain</i>, <i>Passive</i>, <i>Radio</i>, <i>Instruments</i> with the block symbols. Click a symbol to place the block in the middle of the view. Hover for a description.</td></tr><tr><td><b>Cell tabs</b></td><td>A project contains several <i>cells</i>, each with its own schematic sheet. <b>+</b> adds one; right-click a tab to rename, edit the title block, duplicate or delete. Typical use: one cell for the transmit chain, one for an S-parameter test bench.</td></tr><tr><td><b>Schematic sheet</b></td><td>An engineering drawing: double border with zone references (1, 2, 3 &hellip; and A, B, C &hellip;), a 5 mm dot grid (20 px) with a cross every 25 mm, and a <b>title block</b> at the bottom right (title, company, author, date, revision, sheet number, comment). Double-click the title block or press <kbd>F4</kbd> to edit it.</td></tr><tr><td><b>Properties</b> (right)</td><td>Edits the selected block: name, parameters, and the S-parameter source (built-in model or Touchstone file).</td></tr><tr><td><b>Spectrum analyzer</b></td><td>One trace per Scope; tabs <i>Markers</i>, <i>Channel / ACLR</i>, <i>Cascade</i>, <i>Log</i>.</td></tr><tr><td><b>Network analyzer</b></td><td>S11/S21/S12/S22 as magnitude, phase or Smith chart.</td></tr></table><h2>Building your first system</h2>
+<ol>
+<li><b>New project</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). An empty cell appears.</li>
+<li>Click <b>Source</b> in the ribbon, then <b>Amplifier</b>, then <b>Filter</b>. Drag the blocks to arrange them; they snap to the grid.</li>
+<li><b>Wire</b> them: drag from the green <i>output</i> port of one block to the blue <i>input</i> port of the next.</li>
+<li>Click <b>Scope</b> in the ribbon and wire its input to the amplifier output. A scope is transparent: it only looks. An output can feed any number of scopes.</li>
+<li>Select the source and set <i>Waveform</i> to <i>LTE 20 MHz</i>, <i>Channel power</i> to &minus;10 dBm.</li>
+<li>Select the scope and set <i>Channel / ACLR</i> to <i>LTE 20 MHz</i>.</li>
+<li>Press <kbd>F5</kbd>. Read the spectrum and the table.</li>
+<li>Save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (<code>.rfproj</code> file).</li>
+</ol>
+<h3>Wiring rules</h3>
+<ul><li>An <b>output</b> may drive several inputs (a lossless junction). An <b>input</b> accepts exactly one wire.</li>
+<li>Blocks with several ports (splitter, combiner, coupler, diplexer) show port numbers. Changing the number of splitter outputs adds or removes ports; wires on removed ports disappear.</li>
+<li>Delete: select blocks or wires and press <kbd>Delete</kbd> while the schematic has the focus.</li></ul>
+<h2>Instruments</h2>
+<ul>
+<li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer.</li>
+<li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size. <b>Range</b> sets the vertical span.</li>
+<li><b>Markers</b>: click the plot to place one, drag to move, type a frequency in the table, or use <i>Peak</i>, <i>Min</i>, <i>&#9664; Peak</i>, <i>Peak &#9654;</i>. The table also shows the band power between marker 1 and 2.</li>
+<li><b>Zoom</b> the spectrum with the mouse wheel, double-click to reset. In the schematic use <kbd>Ctrl</kbd>+wheel, or <b>View</b> menu (<kbd>Ctrl</kbd>+<kbd>9</kbd> zoom to content, <kbd>Ctrl</kbd>+<kbd>0</kbd> whole sheet).</li>
+</ul>
+<h2>Projects, examples, reports</h2>
+<ul>
+<li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) and the FFT/range settings in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
+<li><b>File &#9656; Open example</b> lists the eight shipped examples (chapter 11). They are embedded in the program.</li>
+<li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table) and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
+</ul>
+<figure><img src="img/report_schematic-02.png" alt="PDF schematic page"><figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>
+<div class="callout"><span class="t">Command line</span>The program can also write a report without opening a window: <pre>RfSpectrumSim --export-pdf report.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for automated documentation of design variants.</div>
+<h2>Keyboard shortcuts</h2>
+<table><tr><th>Key</th><th>Action</th></tr><tr><td>F5</td><td>Run spectrum (time domain)</td></tr><tr><td>F6</td><td>Run network analysis</td></tr><tr><td>F1</td><td>Open this documentation</td></tr><tr><td>F2</td><td>Rename cell</td></tr><tr><td>F4</td><td>Sheet properties (title block)</td></tr><tr><td>Ctrl+N / O / S</td><td>New / open / save project</td></tr><tr><td>Ctrl+P</td><td>Export PDF report</td></tr><tr><td>Ctrl+9 / Ctrl+0</td><td>Zoom to content / whole sheet</td></tr><tr><td>Delete</td><td>Delete the selection in the schematic</td></tr></table><div class="pager"><span>&larr; <a href="index.html">Welcome</a></span><span><a href="02-units-and-conventions.html">2. Units and conventions</a> &rarr;</span></div></main></body></html>

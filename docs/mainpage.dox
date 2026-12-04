@@ -1,0 +1,145 @@
+/**
+@mainpage RF Spectrum Simulator - API documentation
+
+Block-diagram simulator for RF and communication systems: spectra, noise, nonlinearity,
+S-parameters, link budgets. This is the **developer documentation** generated from the source
+code. The user manual (with theory, examples and tutorials) is in `docs/html/index.html`.
+
+@section arch Architecture
+
+The program has three layers. The lower two depend only on QtCore, so the whole simulation
+engine can be unit tested and run from the command line.
+
+| Layer | Namespace content | Main classes |
+|-------|-------------------|--------------|
+| @ref gui "GUI" | Qt Widgets | rf::MainWindow, rf::Ribbon, rf::SchematicScene, rf::BlockItem, rf::SpectrumPlot, rf::MarkerPanel, rf::SParamView, rf::ReportExporter |
+| @ref core "Core" | data model and analyses | rf::Project, rf::Circuit, rf::Block, rf::BlockFactory, rf::runSimulation(), rf::runNetworkAnalysis(), rf::analyzeCascades() |
+| @ref dsp "DSP" | signal processing | rf::Signal, rf::computeSpectrum(), rf::AmplifierModel, rf::Touchstone, rf::generateOfdm(), rf::addThermalNoise() |
+| @ref blocks "Blocks" | one class per element | rf::SourceBlock, rf::AmplifierBlock, rf::MixerBlock, rf::PathLossBlock, ... |
+
+@section concepts Key concepts
+
+- **Project, cell, circuit.** A rf::Project holds several cells; each rf::Project::Cell has a
+  rf::SheetInfo (paper size and title block) and a rf::Circuit (blocks and wires).
+- **Block.** Every element derives from rf::Block. It declares its parameters
+  (rf::Parameter), its ports (`inputCount()`, `outputCount()`), its time-domain behaviour
+  (`process()` / `processPorts()`), and optionally an S-parameter model (`modelTwoPort()`),
+  a noise figure (`noiseFigureDb()`) and cascade data (`stageSpec()`).
+- **Signal.** rf::Signal is a block of complex samples with a sample rate and a centre frequency
+  (complex baseband), or a real RF waveform (`isReal`, wideband mode). `|x|^2` is power in watts.
+- **Simulation.** rf::runSimulation() executes blocks in dependency order through
+  rf::Block::run(), which adds noise, applies Touchstone files and calls the block.
+- **Analyses without simulation.** rf::runNetworkAnalysis() cascades two-port S-parameters;
+  rf::analyzeCascades() computes gain, noise figure and intercept points (Friis).
+
+@section extend Adding a block
+
+@ref adding_blocks "Adding a new block" shows a complete example.
+
+@section more Further documentation
+
+- @ref models "Mathematical models" used by the blocks
+- @ref fileformats "File formats"
+- @ref testing "Testing"
+*/
+
+/**
+@page adding_blocks Adding a new block type
+
+1. Derive from rf::Block in `src/blocks`. Declare parameters in the constructor with
+   `addParameter()`, using rf::Parameter::number(), rf::Parameter::choice() or
+   rf::Parameter::filePath().
+2. Implement `kind()`, `typeName()`, `summary()` and `process()` (or `processPorts()` and the
+   port counts for multi-port blocks). Copy the incoming rf::Signal and modify the copy so the
+   sample rate, centre frequency and flags are preserved.
+3. Optional: `modelTwoPort()` for the network analyzer, `noiseFigureDb()` for noise and the
+   cascade table, `stageSpec()` for intercept points, `translatedFrequency()` for frequency
+   converters, `isParameterVisible()` to hide parameters that do not apply.
+4. Register the class in `core/BlockFactory.cpp` (ribbon tab, group, tooltip) and add the
+   source file to `CMakeLists.txt`. If the block needs a new symbol add an entry to
+   rf::Block::Kind and draw it in rf::BlockSymbols::drawSymbol().
+
+@code{.cpp}
+class GainBlock : public rf::Block {
+public:
+    static inline const QString kTypeName = QStringLiteral("Gain");
+    explicit GainBlock(int id) : Block(id) {
+        addParameter(rf::Parameter::number("gainDb", "Gain", "dB", 6.0, -60.0, 60.0));
+    }
+    Kind kind() const override { return Kind::Amplifier; }
+    QString typeName() const override { return kTypeName; }
+    QString summary() const override { return QString("%1 dB").arg(number("gainDb")); }
+    rf::Signal process(const rf::Signal* input, QStringList&) const override {
+        rf::Signal out = *input;
+        const double a = rf::dbToAmplitudeRatio(number("gainDb"));
+        for (rf::Sample& x : out.samples) x *= a;
+        return out;
+    }
+};
+@endcode
+
+The property editor, the project file, the Touchstone option, the PDF report and the simulator
+need no further changes.
+*/
+
+/**
+@page models Mathematical models
+
+@section m_units Conventions
+Samples are scaled so that `|x|^2` is power in watts. A complex baseband sample `x` represents
+the RF waveform `sqrt(2) Re{x exp(j 2 pi fc t)}`; a real passband signal is the RF waveform itself.
+
+@section m_amp Amplifier (rf::AmplifierModel)
+Complex baseband: `y = G x (1 + c3 P + c5 P^2)`, `P = |x|^2`, `c3 = -1/IIP3`, `c5` chosen for 1 dB
+compression at P1dB; the output saturates at the polynomial's maximum. Second order:
+`w = G a2 |x|^2`, `a2 = 1/sqrt(2 IIP2)`, a real term around 0 Hz.
+Real passband: `y = G (v + b2 v^2 + b3 v^3 + b5 v^5)` with `b2 = a2`, `b3 = 2/3 c3`,
+`b5 = 2/5 c5`. The factors convert between the envelope and the real waveform
+(`cos^3` has fundamental 3/4, `cos^5` has 5/8).
+
+@section m_noise Noise (dsp/Noise.h, rf::Block::run())
+Source noise: white, `kT0 fs` over the complex window (`kT0 fs / 2` for real signals). A block
+with noise figure F adds, referred to its input, density `kT0 (F - 1)`. Passive blocks have
+`F = loss`. Antennas add `k T_ant B` at their terminals (independent of gain).
+
+@section m_cascade Cascade (rf::analyzeCascades())
+`F = F1 + (F2-1)/G1 + (F3-1)/(G1 G2) + ...`; output intercepts `1/P_k = 1/P_stage + 1/(P_prev G_k)`.
+
+@section m_sparam S-parameters (dsp/TwoPort.h)
+Cascade of A then B: `S21 = A21 B21 / D`, `S11 = A11 + A12 A21 B11 / D`,
+`S22 = B22 + B12 B21 A22 / D`, `S12 = A12 B12 / D`, `D = 1 - A22 B11`.
+
+@section m_prop Propagation (rf::PathLossBlock)
+Free space `20 log10(4 pi d f / c)`; two-ray `40 log d - 20 log(ht hr)` beyond `4 pi ht hr / lambda`;
+log-distance, Okumura-Hata, COST 231-Hata and 3GPP TR 38.901 UMa/UMi/InH formulas as in the
+standards (see the source for the exact expressions).
+
+@section m_spec Spectrum (rf::computeSpectrum())
+Hann window, 50 % overlap, averaged `|FFT|^2` scaled so the sum of all bins equals the total
+power; real signals are folded to a single-sided 0..fs/2 spectrum.
+*/
+
+/**
+@page fileformats File formats
+
+- **Project** (`.rfproj`, JSON): see rf::Project::toJson(), rf::Circuit::toJson(), rf::SheetInfo::toJson().
+  Parameters are stored by key; unknown keys are ignored and missing keys keep their defaults.
+  Version 1 single-circuit files (`.rfsim`) load as a one-cell project.
+- **Touchstone** (`.s1p` .. `.snp`): see rf::Touchstone.
+- **IQ file**: interleaved little-endian float32 I/Q (`cf32_le`), see rf::SourceBlock.
+*/
+
+/**
+@page testing Testing
+
+`tests/test_models.cpp` is a plain C++ test (no framework) of the engine: FFT, spectrum
+calibration, amplifier P1dB and IM3 against closed-form values, OFDM power, channel power and
+ACLR, noise (`kT0`, Friis), Touchstone parsing, propagation formulas, ADC SQNR, splitter /
+combiner / coupler, mixer frequency translation, network analysis, projects, and every shipped
+example. Run it with `ctest --test-dir build --output-on-failure`.
+*/
+
+/** @defgroup core Core: project, circuit, block, simulation, analyses */
+/** @defgroup dsp DSP: signal processing building blocks */
+/** @defgroup blocks Blocks: the schematic elements */
+/** @defgroup gui GUI: Qt Widgets user interface */

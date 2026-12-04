@@ -1,0 +1,5 @@
+<map id="rf::CascadeStage" name="rf::CascadeStage">
+<area shape="rect" id="Node000001" title="One row of the budget table." alt="" coords="5,193,157,379"/>
+<area shape="rect" id="Node000002" href="$structrf_1_1StageSpec.html" title="Small&#45;signal and nonlinear data of one stage, for cascade analysis." alt="" coords="21,5,142,131"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="84,131,84,177,79,177,79,131"/>
+</map>

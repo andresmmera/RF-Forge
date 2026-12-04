@@ -1,0 +1,617 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "gNB signal",
+                        "parameters": {
+                            "centerMHz": 3500,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "NR 100 MHz (30 kHz SCS)",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 30,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "PA",
+                        "parameters": {
+                            "gainDb": 40,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 55,
+                            "op1dBDbm": 43,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "n78 filter",
+                        "parameters": {
+                            "bandwidthMHz": 500,
+                            "centerMHz": 3550,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "gNB array",
+                        "parameters": {
+                            "antennaTemperatureK": 290,
+                            "gainDbi": 17,
+                            "lossDb": 0,
+                            "returnLossDb": 15,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Antenna",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Radio channel (UMa NLOS)",
+                        "parameters": {
+                            "distanceM": 300,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 0,
+                            "los": "NLOS",
+                            "model": "3GPP 38.901 UMa",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "Handset",
+                        "parameters": {
+                            "antennaTemperatureK": 290,
+                            "gainDbi": 0,
+                            "lossDb": 3,
+                            "returnLossDb": 15,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Antenna",
+                        "x": 1060,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "Handset LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 2,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 15,
+                            "op1dBDbm": 5,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "Scope: transmitted",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 630,
+                        "y": 420
+                    },
+                    {
+                        "id": 9,
+                        "name": "Scope: received",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1030,
+                        "y": 420
+                    },
+                    {
+                        "id": 10,
+                        "name": "Scope: LNA out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1230,
+                        "y": 600
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Downlink",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F5. Transmitter (PA, filter, 17 dBi array), 3GPP UMa NLOS channel at 300 m, handset antenna (3 dB body loss) and LNA. Read the received power and noise floor in the scopes and the Cascade tab. Try: change the distance, switch the channel to LOS, or change the propagation model; compare the received channel power in the Channel / ACLR tab.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-11-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "5G NR n78 downlink: base station to handset"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "TX signal",
+                        "parameters": {
+                            "centerMHz": 3500,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": 0,
+                            "preset": "NR 100 MHz (30 kHz SCS)",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 20,
+                            "thermalNoise": "Off",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 540
+                    },
+                    {
+                        "id": 2,
+                        "name": "Free space",
+                        "parameters": {
+                            "distanceM": 200,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 0,
+                            "los": "NLOS",
+                            "model": "Free space (Friis)",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 360,
+                        "y": 120
+                    },
+                    {
+                        "id": 3,
+                        "name": "Scope: Free space",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 600,
+                        "y": 120
+                    },
+                    {
+                        "id": 4,
+                        "name": "Two-ray ground",
+                        "parameters": {
+                            "distanceM": 200,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 0,
+                            "los": "NLOS",
+                            "model": "Two-ray ground",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 360,
+                        "y": 270
+                    },
+                    {
+                        "id": 5,
+                        "name": "Scope: Two-ray ground",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 600,
+                        "y": 270
+                    },
+                    {
+                        "id": 6,
+                        "name": "Log-distance n=3.2",
+                        "parameters": {
+                            "distanceM": 200,
+                            "environment": "Urban small/medium",
+                            "exponent": 3.2,
+                            "extraLossDb": 0,
+                            "los": "NLOS",
+                            "model": "Log-distance",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 360,
+                        "y": 420
+                    },
+                    {
+                        "id": 7,
+                        "name": "Scope: Log-distance n=3.2",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 600,
+                        "y": 420
+                    },
+                    {
+                        "id": 8,
+                        "name": "3GPP UMa LOS",
+                        "parameters": {
+                            "distanceM": 200,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 0,
+                            "los": "LOS",
+                            "model": "3GPP 38.901 UMa",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 360,
+                        "y": 570
+                    },
+                    {
+                        "id": 9,
+                        "name": "Scope: 3GPP UMa LOS",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 600,
+                        "y": 570
+                    },
+                    {
+                        "id": 10,
+                        "name": "3GPP UMa NLOS",
+                        "parameters": {
+                            "distanceM": 200,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 0,
+                            "los": "NLOS",
+                            "model": "3GPP 38.901 UMa",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 360,
+                        "y": 720
+                    },
+                    {
+                        "id": 11,
+                        "name": "Scope: 3GPP UMa NLOS",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 600,
+                        "y": 720
+                    },
+                    {
+                        "id": 12,
+                        "name": "3GPP UMi NLOS",
+                        "parameters": {
+                            "distanceM": 200,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 0,
+                            "los": "NLOS",
+                            "model": "3GPP 38.901 UMi street canyon",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 10
+                        },
+                        "type": "Path Loss",
+                        "x": 360,
+                        "y": 870
+                    },
+                    {
+                        "id": 13,
+                        "name": "Scope: 3GPP UMi NLOS",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 600,
+                        "y": 870
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Propagation models",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F5 and read the received channel power of each scope (Channel / ACLR tab): free space is the optimistic bound, two-ray and log-distance add ground and clutter effects, and the 3GPP 38.901 models give the LOS / NLOS urban numbers used in 5G planning. Change the distance or the heights of any block.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-11-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Path-loss models compared at 200 m, 3.5 GHz"
+            }
+        }
+    ],
+    "name": "5G NR downlink link budget",
+    "settings": {
+        "fftSize": 8192,
+        "rangeDb": 160
+    },
+    "version": 2
+}

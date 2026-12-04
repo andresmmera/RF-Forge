@@ -1,0 +1,28 @@
+var searchData=
+[
+  ['name_0',['name',['../classrf_1_1Project.html#abfa7a9c76d1a8c32d8ca83bb7559519f',1,'rf::Project::name()'],['../classrf_1_1Block.html#a15caa93ea21d3b833fd1e53bd8c46251',1,'rf::Block::name()'],['../structrf_1_1CascadeStage.html#ac8fd15133ce3e3bde9d855f1166e6f9a',1,'rf::CascadeStage::name'],['../structrf_1_1Project_1_1Cell.html#adaef3ddf81af777b76a4c24850c74625',1,'rf::Project::Cell::name']]],
+  ['name_5f_1',['name_',['../classrf_1_1Project.html#ae82d2d59286b7b83eca3cab5c35ce702',1,'rf::Project::name_'],['../classrf_1_1Block.html#ad99d79031717094cbea199ca39a63296',1,'rf::Block::name_']]],
+  ['names_2',['names',['../namespacerf_1_1ChannelPresets.html#a8333d162ee9e8d50d5a6cf203f1ca032',1,'rf::ChannelPresets::names()'],['../namespacerf_1_1OfdmPresets.html#a38216141dbf52712d3899358f2880051',1,'rf::OfdmPresets::names()']]],
+  ['nearestbin_3',['nearestBin',['../namespacerf.html#a0f50309dfbdd426761273a2f5aed674e',1,'rf']]],
+  ['needsfit_4',['needsFit',['../structrf_1_1MainWindow_1_1CellView.html#a4a1fbad292a12ae18171d8505101392a',1,'rf::MainWindow::CellView']]],
+  ['network_5',['network',['../structrf_1_1MainWindow_1_1CellView.html#ad2996a71dbb729764883a27fb011fc2a',1,'rf::MainWindow::CellView::network'],['../structrf_1_1ReportCellData.html#a92ae0dd30a11cfd95ac8850d008685ee',1,'rf::ReportCellData::network']]],
+  ['networkanalysis_2ecpp_6',['NetworkAnalysis.cpp',['../NetworkAnalysis_8cpp.html',1,'']]],
+  ['networkanalysis_2eh_7',['NetworkAnalysis.h',['../NetworkAnalysis_8h.html',1,'']]],
+  ['networkanalysisresult_8',['NetworkAnalysisResult',['../structrf_1_1NetworkAnalysisResult.html',1,'rf']]],
+  ['networkanalyzerblock_9',['networkanalyzerblock',['../classrf_1_1NetworkAnalyzerBlock.html',1,'rf::NetworkAnalyzerBlock'],['../classrf_1_1NetworkAnalyzerBlock.html#acde5f50cc9fb982f8dd4b1c77b1f2bfc',1,'rf::NetworkAnalyzerBlock::NetworkAnalyzerBlock()']]],
+  ['networkanalyzerblock_2ecpp_10',['NetworkAnalyzerBlock.cpp',['../NetworkAnalyzerBlock_8cpp.html',1,'']]],
+  ['networkanalyzerblock_2eh_11',['NetworkAnalyzerBlock.h',['../NetworkAnalyzerBlock_8h.html',1,'']]],
+  ['new_20block_20type_12',['new block type',['../adding_blocks.html',1,'Adding a new block type'],['../Block_8h.html#autotoc_md0',1,'Adding a new block type']]],
+  ['newcell_13',['newCell',['../classrf_1_1MainWindow.html#a0d53763ea5398c3816378844bbc35a6f',1,'rf::MainWindow']]],
+  ['newproject_14',['newProject',['../classrf_1_1MainWindow.html#a5a0e06e08a9e63094844d5f8b38f4db2',1,'rf::MainWindow']]],
+  ['nextblockid_5f_15',['nextBlockId_',['../classrf_1_1Circuit.html#a01a4fe3ec6676168e1654f4fd21effed',1,'rf::Circuit']]],
+  ['nextconnectionid_5f_16',['nextConnectionId_',['../classrf_1_1Circuit.html#a4aa90055bf43b0734bb8e3198c5c460d',1,'rf::Circuit']]],
+  ['nextpeakbin_17',['nextPeakBin',['../namespacerf.html#a51535ee23ba265a46e871670912bd04f',1,'rf']]],
+  ['nextpoweroftwo_18',['nextPowerOfTwo',['../namespacerf.html#aa775c6528df6e12dc88a963dba631542',1,'rf']]],
+  ['noise_20dsp_20noise_20h_20rf_3a_3ablock_3a_3arun_19',['Noise (dsp/Noise.h, rf::Block::run())',['../models.html#m_noise',1,'']]],
+  ['noise_2ecpp_20',['Noise.cpp',['../Noise_8cpp.html',1,'']]],
+  ['noise_2eh_21',['Noise.h',['../Noise_8h.html',1,'']]],
+  ['noiseenabled_22',['noiseEnabled',['../structrf_1_1Signal.html#a309b601acbd949bccf331d72e34dd6ab',1,'rf::Signal']]],
+  ['noisefiguredb_23',['noisefiguredb',['../classrf_1_1LineBlock.html#adf373f99d3469575a3517ae7e3773877',1,'rf::LineBlock::noiseFigureDb()'],['../structrf_1_1StageSpec.html#a59df40f6069ae5398cd57f961f492b6f',1,'rf::StageSpec::noiseFigureDb'],['../classrf_1_1AmplifierBlock.html#a0a43cb5521d3e6711fd5cf439f01bc99',1,'rf::AmplifierBlock::noiseFigureDb()'],['../classrf_1_1AntennaBlock.html#a882882e6d341b0a88d93946ad0fc837f',1,'rf::AntennaBlock::noiseFigureDb()'],['../classrf_1_1AttenuatorBlock.html#a5eabc3554c112d2783d213f78f5e7276',1,'rf::AttenuatorBlock::noiseFigureDb()'],['../classrf_1_1FilterBlock.html#afefb5cca77a561ac594b23f6613a8b5d',1,'rf::FilterBlock::noiseFigureDb()'],['../classrf_1_1Block.html#adbac984cef07fffa22a38d44d4fb6708',1,'rf::Block::noiseFigureDb()'],['../classrf_1_1TiltBlock.html#aea0f3a7a089615ceb3473193a9328126',1,'rf::TiltBlock::noiseFigureDb()'],['../classrf_1_1PathLossBlock.html#af66035321f19d44e6f27d6722ede0691',1,'rf::PathLossBlock::noiseFigureDb()'],['../classrf_1_1MixerBlock.html#ad5081039bba5a21212c88ea07180ab5e',1,'rf::MixerBlock::noiseFigureDb()'],['../classrf_1_1IsolatorBlock.html#a38d2e4ffbb4bb1398f7d3ff8f5dfe21f',1,'rf::IsolatorBlock::noiseFigureDb()']]],
+  ['number_24',['number',['../structrf_1_1Parameter.html#a4dd42e64e4d53170825cf463751a691f',1,'rf::Parameter::number()'],['../classrf_1_1Block.html#ada6e28c97ddbc4a5541724b4d3941380',1,'rf::Block::number()'],['../structrf_1_1Parameter.html#a1f6c95fc25df43525cdff82f7f1e27cdab2ee912b91d69b435159c7c3f6df7f5f',1,'rf::Parameter::Number']]]
+];

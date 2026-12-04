@@ -1,0 +1,411 @@
+// Generates the example projects shipped in examples/ (and embedded in the program).
+//
+// Usage: make_examples <examples-dir>
+//
+// Each project is built with the same C++ API the GUI uses, then every cell is
+// simulated once as a sanity check; the program fails if a block reports an error.
+// Re-run it after changing block parameters or adding blocks.
+
+#include <cstdio>
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+
+#include "core/NetworkAnalysis.h"
+#include "core/Project.h"
+#include "core/Simulator.h"
+
+using namespace rf;
+using Params = std::vector<std::pair<QString, QVariant>>;
+
+namespace {
+
+const char* const kLte = "LTE 20 MHz";
+const char* const kNr100 = "NR 100 MHz (30 kHz SCS)";
+const char* const kTouchstoneDir = ":/examples/touchstone/";
+
+/// Adds a block with parameters at (x, y) on the sheet (multiples of the 20 px grid).
+Block* add(Project::Cell& cell, const QString& type, double x, double y, const QString& name, const Params& params = {}) {
+    Block* b = cell.circuit.addBlock(type, QPointF(x, y));
+    if (!b) throw std::runtime_error("unknown block type " + type.toStdString());
+    b->setName(name);
+    for (const auto& [key, value] : params) {
+        if (!b->setParameter(key, value)) throw std::runtime_error("unknown parameter " + key.toStdString() + " on " + type.toStdString());
+    }
+    return b;
+}
+
+void wire(Project::Cell& cell, Block* from, int fromPort, Block* to, int toPort) {
+    if (!cell.circuit.connect(from->id(), fromPort, to->id(), toPort)) {
+        throw std::runtime_error("cannot connect " + from->name().toStdString() + " -> " + to->name().toStdString());
+    }
+}
+void wire(Project::Cell& cell, Block* from, Block* to) { wire(cell, from, 0, to, 0); }
+
+/// A scope tapping an output, optionally with a channel-power / ACLR preset.
+Block* scope(Project::Cell& cell, Block* from, int fromPort, double x, double y, const QString& name,
+             const QString& preset = "Off", const Params& extra = {}) {
+    Params p = {{"channelPreset", preset}};
+    p.insert(p.end(), extra.begin(), extra.end());
+    Block* s = add(cell, "Scope", x, y, name, p);
+    wire(cell, from, fromPort, s, 0);
+    return s;
+}
+
+Project::Cell& newCell(Project& project, const QString& name, const QString& title, const QString& comment, const QString& size = "A3") {
+    Project::Cell& cell = project.addCell(name);
+    cell.sheet.size = size;
+    cell.sheet.title = title;
+    cell.sheet.company = "RF Spectrum Simulator - examples";
+    cell.sheet.author = "RF Spectrum Simulator";
+    cell.sheet.revision = "1.0";
+    cell.sheet.comment = comment;
+    return cell;
+}
+
+Params lteSource(double centerMHz, double powerDbm, bool noise = false) {
+    return {{"mode", "LTE/NR-like OFDM"}, {"preset", kLte}, {"centerMHz", centerMHz}, {"powerDbm", powerDbm},
+            {"thermalNoise", noise ? "On" : "Off"}};
+}
+Params bandpass(double centerMHz, double bandwidthMHz, int order, double ilDb) {
+    return {{"response", "Band-pass"}, {"centerMHz", centerMHz}, {"bandwidthMHz", bandwidthMHz}, {"order", order}, {"insertionLossDb", ilDb}};
+}
+Params amp(double gain, double nf, double op1db, double oip3) {
+    return {{"gainDb", gain}, {"noiseFigureDb", nf}, {"op1dBDbm", op1db}, {"oip3Dbm", oip3}};
+}
+
+// ---------------------------------------------------------------------------------------------------
+
+Project lteTransmitter() {
+    Project p;
+    p.setName("LTE transmitter linearity (ACLR)");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 100}};
+
+    auto& tx = newCell(p, "Transmitter", "LTE 20 MHz transmitter chain",
+        "Press F5. An LTE 20 MHz signal (-10 dBm) is amplified by 20 dB into compression. Compare the three scopes: the "
+        "Channel / ACLR tab shows how the amplifier degrades ACLR, and the band-pass filter removes the far-out regrowth. "
+        "Try: lower the source power by 6 dB and watch ACLR improve; raise OIP3 and watch the intermodulation shrink.");
+    Block* src = add(tx, "Source", 60, 200, "LTE source", lteSource(2140, -10));
+    Block* pa = add(tx, "Amplifier", 260, 200, "Power amplifier", amp(20, 5, 20, 31));
+    Block* bpf = add(tx, "Filter", 460, 200, "Band-pass filter", bandpass(2140, 40, 4, 1));
+    Block* att = add(tx, "Attenuator", 660, 200, "Pad", {{"lossDb", 10}});
+    wire(tx, src, pa); wire(tx, pa, bpf); wire(tx, bpf, att);
+    scope(tx, src, 0, 230, 400, "Scope: source out", kLte);
+    scope(tx, pa, 0, 430, 400, "Scope: PA out", kLte);
+    scope(tx, bpf, 0, 630, 400, "Scope: filter out", kLte);
+
+    auto& vna = newCell(p, "S-parameters", "Network analyzer bench of the transmit chain",
+        "Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. "
+        "Use the Smith chart display and the markers on S21 to read the passband gain and the 3 dB bandwidth.");
+    Block* v = add(vna, "Network Analyzer", 60, 520, "VNA", {{"startMHz", 2000}, {"stopMHz", 2300}, {"points", 401}});
+    Block* a = add(vna, "Amplifier", 260, 200, "Power amplifier", amp(20, 5, 20, 31));
+    Block* l = add(vna, "Line", 460, 200, "Cable", {{"delayNs", 4}, {"lossDb", 0.3}});
+    Block* f = add(vna, "Filter", 660, 200, "Band-pass filter", bandpass(2140, 40, 4, 1));
+    Block* t = add(vna, "Attenuator", 860, 200, "Pad", {{"lossDb", 10}});
+    wire(vna, v, a); wire(vna, a, l); wire(vna, l, f); wire(vna, f, t); wire(vna, t, v);
+    return p;
+}
+
+Project nrReceiver() {
+    Project p;
+    p.setName("5G NR n78 receiver front-end");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 120}};
+
+    auto& rx = newCell(p, "Receiver", "5G NR n78 receiver: RF front-end, down-conversion and ADC",
+        "Press F5. A -70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and the LNA (both from Touchstone "
+        "files), an image-reject filter, a mixer (LO 3.0 GHz, IF 500 MHz), an IF filter, an IF amplifier and a 12-bit ADC. "
+        "The Cascade tab shows the Friis noise figure and the intercept points; the Channel / ACLR tab shows the signal "
+        "power, and compare the noise floor at each scope. Try: change the ADC resolution or its full scale.");
+    Block* src = add(rx, "Source", 60, 200, "Antenna signal",
+                     {{"mode", "LTE/NR-like OFDM"}, {"preset", kNr100}, {"centerMHz", 3500}, {"powerDbm", -70}, {"thermalNoise", "On"},
+                      {"symbols", 30}});
+    Block* bpf = add(rx, "Filter", 260, 200, "n78 band filter",
+                     {{"insertionLossDb", 1.2}, {"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "n78_bandpass_filter.s2p"}});
+    Block* lna = add(rx, "Amplifier", 460, 200, "LNA",
+                     {{"gainDb", 18}, {"noiseFigureDb", 1.4}, {"op1dBDbm", 12}, {"oip3Dbm", 24},
+                      {"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "lna_3p5ghz.s2p"}});
+    Block* img = add(rx, "Filter", 660, 200, "Image reject filter", bandpass(3500, 200, 4, 1.5));
+    Block* mix = add(rx, "Mixer", 860, 200, "Mixer (LO 3 GHz)",
+                     {{"loMHz", 3000}, {"conversionGainDb", -7}, {"noiseFigureDb", 8}, {"ip1dBDbm", 0}, {"iip3Dbm", 10}});
+    Block* iff = add(rx, "Filter", 1060, 200, "IF filter", bandpass(500, 120, 5, 2));
+    Block* ifa = add(rx, "Amplifier", 1260, 200, "IF amplifier", amp(25, 4, 15, 28));
+    Block* adc = add(rx, "ADC", 1460, 200, "ADC", {{"bits", 12}, {"fullScaleDbm", -5}});
+    wire(rx, src, bpf); wire(rx, bpf, lna); wire(rx, lna, img); wire(rx, img, mix); wire(rx, mix, iff); wire(rx, iff, ifa); wire(rx, ifa, adc);
+    scope(rx, src, 0, 230, 420, "Scope: antenna", kNr100);
+    scope(rx, lna, 0, 630, 420, "Scope: LNA out", kNr100);
+    scope(rx, iff, 0, 1230, 420, "Scope: IF filter out", kNr100);
+    scope(rx, adc, 0, 1430, 600, "Scope: ADC out", kNr100);
+
+    auto& sp = newCell(p, "Front-end S-parameters", "Receiver front-end: S-parameters from Touchstone files",
+        "Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF "
+        "filter at 500 MHz is evaluated at the right frequency for every RF sweep point (the x axis is the RF frequency). "
+        "Compare S21 with the n78 band 3300 - 3800 MHz.");
+    Block* v = add(sp, "Network Analyzer", 60, 520, "VNA", {{"startMHz", 3000}, {"stopMHz", 4000}, {"points", 401}});
+    Block* f1 = add(sp, "Filter", 260, 200, "n78 band filter",
+                    {{"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "n78_bandpass_filter.s2p"}});
+    Block* l1 = add(sp, "Amplifier", 460, 200, "LNA",
+                    {{"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "lna_3p5ghz.s2p"}});
+    Block* f2 = add(sp, "Filter", 660, 200, "Image reject filter", bandpass(3500, 200, 4, 1.5));
+    Block* m = add(sp, "Mixer", 860, 200, "Mixer (LO 3 GHz)", {{"loMHz", 3000}});
+    Block* f3 = add(sp, "Filter", 1060, 200, "IF filter", bandpass(500, 120, 5, 2));
+    wire(sp, v, f1); wire(sp, f1, l1); wire(sp, l1, f2); wire(sp, f2, m); wire(sp, m, f3); wire(sp, f3, v);
+    return p;
+}
+
+Project nrLink() {
+    Project p;
+    p.setName("5G NR downlink link budget");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 160}};
+
+    auto& link = newCell(p, "Downlink", "5G NR n78 downlink: base station to handset",
+        "Press F5. Transmitter (PA, filter, 17 dBi array), 3GPP UMa NLOS channel at 300 m, handset antenna (3 dB body loss) and LNA. "
+        "Read the received power and noise floor in the scopes and the Cascade tab. Try: change the distance, switch the "
+        "channel to LOS, or change the propagation model; compare the received channel power in the Channel / ACLR tab.");
+    Block* src = add(link, "Source", 60, 200, "gNB signal",
+                     {{"mode", "LTE/NR-like OFDM"}, {"preset", kNr100}, {"centerMHz", 3500}, {"powerDbm", -10}, {"thermalNoise", "On"}, {"symbols", 30}});
+    Block* pa = add(link, "Amplifier", 260, 200, "PA", amp(40, 5, 43, 55));
+    Block* bpf = add(link, "Filter", 460, 200, "n78 filter", bandpass(3550, 500, 5, 1));
+    Block* ant1 = add(link, "Antenna", 660, 200, "gNB array", {{"gainDbi", 17}});
+    Block* ch = add(link, "Path Loss", 860, 200, "Radio channel (UMa NLOS)",
+                    {{"model", "3GPP 38.901 UMa"}, {"los", "NLOS"}, {"distanceM", 300}, {"txHeightM", 25}, {"rxHeightM", 1.5}});
+    Block* ant2 = add(link, "Antenna", 1060, 200, "Handset", {{"gainDbi", 0}, {"lossDb", 3}});
+    Block* lna = add(link, "Amplifier", 1260, 200, "Handset LNA", amp(18, 2, 5, 15));
+    wire(link, src, pa); wire(link, pa, bpf); wire(link, bpf, ant1); wire(link, ant1, ch); wire(link, ch, ant2); wire(link, ant2, lna);
+    scope(link, bpf, 0, 630, 420, "Scope: transmitted", kNr100);
+    scope(link, ant2, 0, 1030, 420, "Scope: received", kNr100);
+    scope(link, lna, 0, 1230, 600, "Scope: LNA out", kNr100);
+
+    auto& models = newCell(p, "Propagation models", "Path-loss models compared at 200 m, 3.5 GHz",
+        "Press F5 and read the received channel power of each scope (Channel / ACLR tab): free space is the optimistic bound, "
+        "two-ray and log-distance add ground and clutter effects, and the 3GPP 38.901 models give the LOS / NLOS urban "
+        "numbers used in 5G planning. Change the distance or the heights of any block.");
+    Block* s2 = add(models, "Source", 60, 540, "TX signal",
+                    {{"mode", "LTE/NR-like OFDM"}, {"preset", kNr100}, {"centerMHz", 3500}, {"powerDbm", 0}, {"symbols", 20}});
+    struct M { const char* name; Params params; };
+    const std::vector<M> list = {
+        {"Free space", {{"model", "Free space (Friis)"}}},
+        {"Two-ray ground", {{"model", "Two-ray ground"}, {"txHeightM", 25}, {"rxHeightM", 1.5}}},
+        {"Log-distance n=3.2", {{"model", "Log-distance"}, {"exponent", 3.2}}},
+        {"3GPP UMa LOS", {{"model", "3GPP 38.901 UMa"}, {"los", "LOS"}, {"txHeightM", 25}, {"rxHeightM", 1.5}}},
+        {"3GPP UMa NLOS", {{"model", "3GPP 38.901 UMa"}, {"los", "NLOS"}, {"txHeightM", 25}, {"rxHeightM", 1.5}}},
+        {"3GPP UMi NLOS", {{"model", "3GPP 38.901 UMi street canyon"}, {"los", "NLOS"}, {"txHeightM", 10}, {"rxHeightM", 1.5}}},
+    };
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        const double y = 120 + 150.0 * i;
+        Params params = list[i].params;
+        params.push_back({"distanceM", 200});
+        Block* pl = add(models, "Path Loss", 360, y, list[i].name, params);
+        wire(models, s2, pl);
+        scope(models, pl, 0, 600, y, QString("Scope: ") + list[i].name, kNr100);
+    }
+    return p;
+}
+
+Project nrTransmitter() {
+    Project p;
+    p.setName("5G NR n78 transmitter (up-conversion and PA ACLR)");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 100}};
+    auto& tx = newCell(p, "Transmitter", "5G NR n78 transmitter: IF to RF with a compressed PA",
+        "Press F5. A 500 MHz IF signal is up-converted with a 3.0 GHz LO (sum), filtered, amplified by a driver and a PA that "
+        "is driven into compression. The Channel / ACLR tab shows the ACLR at the PA output, and the antenna scope shows the "
+        "effect of the output filter. Try: reduce the driver gain by 6 dB (back-off) and compare ACLR; the regulation "
+        "limit for 5G NR base stations is about 45 dB.");
+    Block* src = add(tx, "Source", 60, 200, "IF signal",
+                     {{"mode", "LTE/NR-like OFDM"}, {"preset", kNr100}, {"centerMHz", 500}, {"powerDbm", -20}, {"symbols", 30}});
+    Block* mix = add(tx, "Mixer", 260, 200, "Up-converter",
+                     {{"loMHz", 3000}, {"mode", "Sum (up: RF + LO)"}, {"conversionGainDb", -7}, {"noiseFigureDb", 8}});
+    Block* bpf = add(tx, "Filter", 460, 200, "RF band filter", bandpass(3550, 500, 4, 1.5));
+    Block* drv = add(tx, "Amplifier", 660, 200, "Driver", amp(20, 4, 15, 27));
+    Block* pa = add(tx, "Amplifier", 860, 200, "Power amplifier", amp(25, 6, 22, 33));
+    Block* out = add(tx, "Filter", 1060, 200, "Output filter", bandpass(3550, 500, 5, 1));
+    wire(tx, src, mix); wire(tx, mix, bpf); wire(tx, bpf, drv); wire(tx, drv, pa); wire(tx, pa, out);
+    scope(tx, src, 0, 230, 400, "Scope: IF", kNr100);
+    scope(tx, pa, 0, 1030, 400, "Scope: PA out", kNr100, {{"adjCount", 2}});
+    scope(tx, out, 0, 1230, 560, "Scope: antenna", kNr100, {{"adjCount", 2}});
+    return p;
+}
+
+Project wifiLink() {
+    Project p;
+    p.setName("Wi-Fi 6 (802.11ax, 80 MHz) indoor link");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 120}};
+    auto& c = newCell(p, "Indoor link", "Wi-Fi 6 access point to laptop at 5.5 GHz",
+        "Press F5. An 80 MHz 802.11ax signal (78.125 kHz subcarriers) is amplified by a PA, filtered, radiated (3 dBi), "
+        "attenuated by the 3GPP InH office channel at 15 m (NLOS) and received. Check the ACLR at the PA output against the "
+        "Wi-Fi spectral mask needs, and the received signal versus the noise floor. Try: increase the distance until the "
+        "received signal approaches the noise floor.");
+    Block* src = add(c, "Source", 60, 200, "AP signal",
+                     {{"mode", "LTE/NR-like OFDM"}, {"preset", "Wi-Fi 6 80 MHz (802.11ax)"}, {"centerMHz", 5530}, {"powerDbm", -15},
+                      {"thermalNoise", "On"}, {"symbols", 30}});
+    Block* pa = add(c, "Amplifier", 260, 200, "PA", amp(28, 5, 24, 36));
+    Block* bpf = add(c, "Filter", 460, 200, "5 GHz band filter", bandpass(5500, 700, 4, 1));
+    Block* a1 = add(c, "Antenna", 660, 200, "AP antenna", {{"gainDbi", 3}});
+    Block* ch = add(c, "Path Loss", 860, 200, "Indoor channel (InH NLOS)",
+                    {{"model", "3GPP 38.901 InH office"}, {"los", "NLOS"}, {"distanceM", 15}, {"txHeightM", 3}, {"rxHeightM", 1}});
+    Block* a2 = add(c, "Antenna", 1060, 200, "Laptop antenna", {{"gainDbi", 3}});
+    Block* lna = add(c, "Amplifier", 1260, 200, "LNA", amp(15, 3, 5, 15));
+    wire(c, src, pa); wire(c, pa, bpf); wire(c, bpf, a1); wire(c, a1, ch); wire(c, ch, a2); wire(c, a2, lna);
+    scope(c, pa, 0, 430, 400, "Scope: PA out", "Wi-Fi 6 80 MHz (802.11ax)");
+    scope(c, a2, 0, 1030, 400, "Scope: received", "Wi-Fi 6 80 MHz (802.11ax)");
+    scope(c, lna, 0, 1230, 560, "Scope: LNA out", "Wi-Fi 6 80 MHz (802.11ax)");
+    return p;
+}
+
+Project satellite() {
+    Project p;
+    p.setName("Satellite Ku-band downlink with LNB");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 140}};
+    auto& c = newCell(p, "Downlink", "Geostationary satellite downlink at 11.7 GHz",
+        "Press F5. A 44 dBm carrier and a 38 dBi satellite antenna give 52 dBW EIRP; the free-space path of 35 786 km costs "
+        "205 dB (plus 2 dB rain margin). The 1.2 m dish (41 dBi) feeds the LNB: a low-noise amplifier, an image filter and a "
+        "mixer with a 10.75 GHz LO that brings the signal to the 950 MHz IF. A 20 MHz wide OFDM carrier stands in for the "
+        "transponder signal. Read the carrier-to-noise ratio from the scopes and the Cascade tab. The dish noise temperature is set to 100 K (cold sky plus spillover).");
+    Block* src = add(c, "Source", 60, 200, "Satellite carrier", {{"preset", kLte}, {"centerMHz", 11700}, {"powerDbm", 44}, {"thermalNoise", "On"}});
+    Block* a1 = add(c, "Antenna", 260, 200, "Satellite antenna", {{"gainDbi", 38}});
+    Block* ch = add(c, "Path Loss", 460, 200, "Free space (GEO)", {{"model", "Free space (Friis)"}, {"distanceM", 35786000}, {"extraLossDb", 2}});
+    Block* a2 = add(c, "Antenna", 660, 200, "Dish 1.2 m", {{"gainDbi", 41}, {"antennaTemperatureK", 100}});
+    Block* lna = add(c, "Amplifier", 860, 200, "LNB amplifier", amp(50, 0.7, 10, 20));
+    Block* img = add(c, "Filter", 1060, 200, "Image filter", bandpass(11700, 500, 4, 1.5));
+    Block* mix = add(c, "Mixer", 1260, 200, "LNB mixer (LO 10.75 GHz)", {{"loMHz", 10750}, {"conversionGainDb", -8}, {"noiseFigureDb", 9}});
+    Block* ifa = add(c, "Amplifier", 1460, 200, "IF amplifier", amp(30, 3, 15, 28));
+    wire(c, src, a1); wire(c, a1, ch); wire(c, ch, a2); wire(c, a2, lna); wire(c, lna, img); wire(c, img, mix); wire(c, mix, ifa);
+    scope(c, a2, 0, 830, 420, "Scope: dish output", kLte);
+    scope(c, ifa, 0, 1430, 420, "Scope: IF output", kLte);
+    return p;
+}
+
+Project catv() {
+    Project p;
+    p.setName("CATV wideband downstream (real passband)");
+    p.settings = QJsonObject{{"fftSize", 16384}, {"rangeDb", 120}};
+    auto& c = newCell(p, "Downstream", "CATV: 159 carriers, cable, equalizer, line amplifier and splitter",
+        "Press F5. 159 carriers (54 - 1002 MHz, 6 MHz grid) with the channel at 528 MHz left empty travel through 20 dB (at 1 GHz) of "
+        "coax, an equalizer, a line amplifier and a 2-way splitter. The simulation uses the real passband representation, so "
+        "second-order (CSO) and third-order (CTB) products are exact. Look at the power in the empty channel (Channel / ACLR "
+        "tab: its power relative to the neighbouring carriers is the beat level). Try: change the amplifier OIP2 / OIP3.");
+    Block* src = add(c, "Source", 60, 200, "Headend carriers",
+                     {{"mode", "Multitone"}, {"representation", "Real passband (wideband)"}, {"centerMHz", 528}, {"sampleRateMHz", 2100},
+                      {"toneCount", 159}, {"toneSpacingMHz", 6}, {"tonePowerDbm", -10}, {"notchTone", 80}});
+    Block* cable = add(c, "Line", 260, 200, "Coax", {{"lossLaw", "Coax (sqrt f)"}, {"lossDb", 20}, {"refFreqMHz", 1000}, {"delayNs", 100}});
+    Block* eq = add(c, "Tilt", 460, 200, "Equalizer", {{"startMHz", 54}, {"gainStartDb", -15}, {"stopMHz", 1002}, {"gainStopDb", 0}});
+    Block* lla = add(c, "Amplifier", 660, 200, "Line amplifier", {{"gainDb", 20}, {"noiseFigureDb", 8}, {"op1dBDbm", 30}, {"oip3Dbm", 41}, {"oip2Dbm", 60}});
+    Block* spl = add(c, "Splitter", 860, 200, "2-way splitter", {{"ways", 2}});
+    wire(c, src, cable); wire(c, cable, eq); wire(c, eq, lla); wire(c, lla, spl);
+    scope(c, src, 0, 230, 420, "Scope: headend");
+    scope(c, lla, 0, 630, 420, "Scope: amplifier out", "Custom",
+          {{"channelOffsetMHz", 528}, {"channelBwMHz", 4.5}, {"adjSpacingMHz", 6}, {"adjBwMHz", 4.5}, {"adjCount", 1}});
+    scope(c, spl, 0, 1080, 140, "Scope: home 1");
+    scope(c, spl, 1, 1080, 300, "Scope: home 2");
+
+    auto& sp = newCell(p, "Cable S-parameters", "Coax: model versus Touchstone file",
+        "Press F6. Two analyzers measure a cable: VNA 1 uses the built-in coax model, VNA 2 uses the file coax_25m.s2p. "
+        "Any block can take a Touchstone file instead of its model (Properties: S-parameters).");
+    Block* v1 = add(sp, "Network Analyzer", 60, 520, "VNA 1 (model)", {{"startMHz", 5}, {"stopMHz", 1002}, {"points", 401}});
+    Block* l1 = add(sp, "Line", 360, 520, "Coax model", {{"lossLaw", "Coax (sqrt f)"}, {"lossDb", 6.7}, {"refFreqMHz", 1000}, {"delayNs", 125}});
+    wire(sp, v1, l1); wire(sp, l1, v1);
+    Block* v2 = add(sp, "Network Analyzer", 60, 760, "VNA 2 (file)", {{"startMHz", 5}, {"stopMHz", 1002}, {"points", 401}});
+    Block* l2 = add(sp, "Line", 360, 760, "Coax file",
+                    {{"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "coax_25m.s2p"}});
+    wire(sp, v2, l2); wire(sp, l2, v2);
+    return p;
+}
+
+Project buildingBlocks() {
+    Project p;
+    p.setName("RF building blocks lab");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 120}};
+
+    auto& sc = newCell(p, "Splitter, combiner, coupler", "Splitting and combining signals",
+        "Press F5. A 20 dB coupler samples the signal for a monitor scope. A 2-way splitter divides it; one leg is 6 dB weaker; "
+        "the combiner adds them again (coherently: amplitudes add, 1/sqrt(2) each). Compare the power at each scope: "
+        "splitting costs 3 dB per output, and combining equal signals does not recover it for uncorrelated signals.");
+    Block* src = add(sc, "Source", 60, 200, "Source", lteSource(2140, -10));
+    Block* cpl = add(sc, "Coupler", 260, 200, "20 dB coupler", {{"couplingDb", 20}});
+    Block* spl = add(sc, "Splitter", 460, 200, "Splitter", {{"ways", 2}});
+    Block* att = add(sc, "Attenuator", 660, 380, "Leg B: 6 dB", {{"lossDb", 6}});
+    Block* com = add(sc, "Combiner", 860, 200, "Combiner", {{"ways", 2}});
+    wire(sc, src, cpl); wire(sc, cpl, 0, spl, 0); wire(sc, spl, 0, com, 0); wire(sc, spl, 1, att, 0); wire(sc, att, 0, com, 1);
+    scope(sc, cpl, 1, 440, 440, "Scope: coupled monitor");
+    scope(sc, att, 0, 850, 420, "Scope: leg B");
+    scope(sc, com, 0, 1060, 200, "Scope: combined");
+
+    auto& mx = newCell(p, "Mixer products (real passband)", "A mixer creates sum and difference products",
+        "Press F5. Two tones at 990 and 1010 MHz are mixed with a 900 MHz LO. In the real-passband representation the mixer is an "
+        "ideal multiplier: the scope after the mixer shows the difference products (90 and 110 MHz) and the sum products "
+        "(1890 and 1910 MHz) with the same level. The IF filter keeps the wanted one. Try: change the LO frequency.");
+    Block* ms = add(mx, "Source", 60, 200, "Two tones",
+                    {{"mode", "Multitone"}, {"representation", "Real passband (wideband)"}, {"centerMHz", 1000}, {"sampleRateMHz", 4000},
+                     {"toneCount", 2}, {"toneSpacingMHz", 20}, {"tonePowerDbm", -30}});
+    Block* mm = add(mx, "Mixer", 260, 200, "Mixer", {{"loMHz", 900}, {"conversionGainDb", -7}});
+    Block* mf = add(mx, "Filter", 460, 200, "IF filter", bandpass(100, 60, 4, 1));
+    wire(mx, ms, mm); wire(mx, mm, mf);
+    scope(mx, ms, 0, 230, 400, "Scope: RF");
+    scope(mx, mm, 0, 430, 400, "Scope: mixer out");
+    scope(mx, mf, 0, 630, 400, "Scope: IF filter out");
+
+    auto& dp = newCell(p, "Diplexer and isolator", "Splitting a wideband signal into two bands",
+        "Press F5. 40 carriers from 25 to 1000 MHz go through an isolator and a diplexer with a 450 MHz crossover. The low "
+        "output carries the carriers below the crossover, the high output those above; around 450 MHz both are 3 dB down.");
+    Block* ds = add(dp, "Source", 60, 200, "40 carriers",
+                    {{"mode", "Multitone"}, {"representation", "Real passband (wideband)"}, {"centerMHz", 512.5}, {"sampleRateMHz", 2400},
+                     {"toneCount", 40}, {"toneSpacingMHz", 25}, {"tonePowerDbm", -20}});
+    Block* iso = add(dp, "Isolator", 260, 200, "Isolator", {});
+    Block* dip = add(dp, "Diplexer", 460, 200, "Diplexer", {{"crossoverMHz", 450}});
+    wire(dp, ds, iso); wire(dp, iso, dip);
+    scope(dp, ds, 0, 230, 400, "Scope: input");
+    scope(dp, dip, 0, 700, 140, "Scope: low band");
+    scope(dp, dip, 1, 700, 300, "Scope: high band");
+    return p;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    if (argc < 2) {
+        std::fprintf(stderr, "usage: make_examples <examples-dir>\n");
+        return 2;
+    }
+    const QString dir = argv[1];
+    QDir().mkpath(dir);
+
+    const std::vector<std::pair<QString, Project>> examples = [] {
+        std::vector<std::pair<QString, Project>> v;
+        v.emplace_back("01_lte_transmitter_linearity", lteTransmitter());
+        v.emplace_back("02_5g_nr_n78_receiver_frontend", nrReceiver());
+        v.emplace_back("03_5g_nr_downlink_link_budget", nrLink());
+        v.emplace_back("04_5g_nr_n78_transmitter_aclr", nrTransmitter());
+        v.emplace_back("05_wifi6_80mhz_indoor_link", wifiLink());
+        v.emplace_back("06_satellite_ku_downlink_lnb", satellite());
+        v.emplace_back("07_catv_wideband_downstream", catv());
+        v.emplace_back("08_rf_building_blocks_lab", buildingBlocks());
+        return v;
+    }();
+
+    int errors = 0;
+    for (const auto& [name, project] : examples) {
+        const QByteArray json = QJsonDocument(project.toJson()).toJson();
+        QFile out(dir + "/" + name + ".rfproj");
+        if (!out.open(QIODevice::WriteOnly)) { std::fprintf(stderr, "cannot write %s\n", qPrintable(out.fileName())); return 1; }
+        out.write(json);
+        out.close();
+
+        // Validate: reload with resource paths pointing at the real folder, then simulate every cell.
+        QByteArray resolved = json;
+        resolved.replace(":/examples", dir.toUtf8());
+        Project check;
+        QString error;
+        if (!check.fromJson(QJsonDocument::fromJson(resolved).object(), &error)) { std::fprintf(stderr, "%s: reload failed: %s\n", qPrintable(name), qPrintable(error)); return 1; }
+        for (int i = 0; i < check.cellCount(); ++i) {
+            const SimulationResult sim = runSimulation(check.cell(i).circuit);
+            const NetworkAnalysisResult net = runNetworkAnalysis(check.cell(i).circuit);
+            for (const QString& line : sim.log + net.log) {
+                if (line.contains("ERROR")) { std::fprintf(stderr, "%s / %s: %s\n", qPrintable(name), qPrintable(check.cell(i).name), qPrintable(line)); ++errors; }
+            }
+        }
+        std::printf("wrote %s (%d cells)\n", qPrintable(out.fileName()), project.cellCount());
+    }
+    return errors ? 1 : 0;
+}

@@ -1,0 +1,17 @@
+<map id="rf::AmplifierBlock" name="rf::AmplifierBlock">
+<area shape="rect" id="Node000001" title="Nonlinear amplifier: gain, noise figure, OP1dB, OIP3, OIP2 (see AmplifierModel)." alt="" coords="26,1389,214,1615"/>
+<area shape="rect" id="Node000002" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="26,815,214,1340"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,1354,123,1389,117,1389,117,1354"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="39,672,201,752"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="123,752,123,798,117,798,117,752"/>
+<area shape="rect" id="Node000004" href="$classrf_1_1Touchstone.html" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="51,404,189,609"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="123,610,123,655,117,655,117,610"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,269,163,334"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="92,334,102,387,96,388,87,335"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="187,261,354,341"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="244,343,202,400,197,397,239,340"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="185,133,356,199"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="273,199,273,245,268,245,268,199"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="221,5,320,71"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="273,71,273,117,268,117,268,71"/>
+</map>

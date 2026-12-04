@@ -1,0 +1,13 @@
+<map id="rf::NetworkAnalysisResult" name="rf::NetworkAnalysisResult">
+<area shape="rect" id="Node000001" title="Sweeps and log produced by runNetworkAnalysis()." alt="" coords="62,581,245,647"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="42,453,265,519"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="156,519,156,565,151,565,151,519"/>
+<area shape="rect" id="Node000003" href="$structrf_1_1SParamSweep.html" title="S&#45;parameters of one analyzer versus (input) frequency." alt="" coords="91,305,215,391"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="156,391,156,437,151,437,151,391"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,133,163,199"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="99,198,134,289,129,291,94,200"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="187,133,357,199"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="253,200,192,293,187,290,249,198"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="223,5,321,71"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="275,71,275,117,269,117,269,71"/>
+</map>

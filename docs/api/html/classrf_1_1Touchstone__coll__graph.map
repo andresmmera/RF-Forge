@@ -1,0 +1,11 @@
+<map id="rf::Touchstone" name="rf::Touchstone">
+<area shape="rect" id="Node000001" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="51,404,189,609"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,269,163,334"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,334,102,387,96,388,87,335"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="187,261,354,341"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="244,343,202,400,197,397,239,340"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="185,133,356,199"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="273,199,273,245,268,245,268,199"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="221,5,320,71"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="273,71,273,117,268,117,268,71"/>
+</map>

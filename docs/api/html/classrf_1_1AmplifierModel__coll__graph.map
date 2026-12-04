@@ -1,0 +1,5 @@
+<map id="rf::AmplifierModel" name="rf::AmplifierModel">
+<area shape="rect" id="Node000001" title="Memoryless amplifier nonlinearity driven by datasheet numbers." alt="" coords="5,208,197,613"/>
+<area shape="rect" id="Node000002" href="$structrf_1_1AmplifierModel_1_1Specs.html" title="Output&#45;referred datasheet values of an amplifier." alt="" coords="34,5,169,145"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,146,104,191,99,191,99,146"/>
+</map>

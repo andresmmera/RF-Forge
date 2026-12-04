@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/examples">
+        <file alias="01_lte_transmitter_linearity.rfproj">examples/01_lte_transmitter_linearity.rfproj</file>
+        <file alias="02_5g_nr_n78_receiver_frontend.rfproj">examples/02_5g_nr_n78_receiver_frontend.rfproj</file>
+        <file alias="03_5g_nr_downlink_link_budget.rfproj">examples/03_5g_nr_downlink_link_budget.rfproj</file>
+        <file alias="04_5g_nr_n78_transmitter_aclr.rfproj">examples/04_5g_nr_n78_transmitter_aclr.rfproj</file>
+        <file alias="05_wifi6_80mhz_indoor_link.rfproj">examples/05_wifi6_80mhz_indoor_link.rfproj</file>
+        <file alias="06_satellite_ku_downlink_lnb.rfproj">examples/06_satellite_ku_downlink_lnb.rfproj</file>
+        <file alias="07_catv_wideband_downstream.rfproj">examples/07_catv_wideband_downstream.rfproj</file>
+        <file alias="08_rf_building_blocks_lab.rfproj">examples/08_rf_building_blocks_lab.rfproj</file>
+        <file alias="touchstone/n78_bandpass_filter.s2p">examples/touchstone/n78_bandpass_filter.s2p</file>
+        <file alias="touchstone/lna_3p5ghz.s2p">examples/touchstone/lna_3p5ghz.s2p</file>
+        <file alias="touchstone/coax_25m.s2p">examples/touchstone/coax_25m.s2p</file>
+    </qresource>
+</RCC>

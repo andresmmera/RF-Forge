@@ -1,0 +1,1372 @@
+[
+    {
+        "group": "Sources",
+        "inputs": 0,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "LTE/NR-like OFDM",
+                    "Two-tone",
+                    "Multitone",
+                    "IQ file (cf32)"
+                ],
+                "default": "LTE/NR-like OFDM",
+                "key": "mode",
+                "label": "Signal type",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 2140,
+                "key": "centerMHz",
+                "label": "Center frequency",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "choices": [
+                    "Off",
+                    "On"
+                ],
+                "default": "Off",
+                "key": "thermalNoise",
+                "label": "Source thermal noise (290 K)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "LTE 5 MHz",
+                    "LTE 10 MHz",
+                    "LTE 20 MHz",
+                    "NR 20 MHz (15 kHz SCS)",
+                    "NR 50 MHz (30 kHz SCS)",
+                    "NR 100 MHz (30 kHz SCS)",
+                    "NR 400 MHz (120 kHz SCS, FR2)",
+                    "Wi-Fi 20 MHz (802.11a/g/n)",
+                    "Wi-Fi 80 MHz (802.11ac)",
+                    "Wi-Fi 6 80 MHz (802.11ax)",
+                    "Wi-Fi 6 160 MHz (802.11ax)"
+                ],
+                "default": "LTE 20 MHz",
+                "key": "preset",
+                "label": "Waveform",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "4",
+                    "16",
+                    "64",
+                    "256"
+                ],
+                "default": "64",
+                "key": "qam",
+                "label": "Modulation",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "1",
+                    "2",
+                    "4",
+                    "8"
+                ],
+                "default": "4",
+                "key": "oversampling",
+                "label": "Oversampling",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 50,
+                "key": "symbols",
+                "label": "OFDM symbols",
+                "max": 2000,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": -10,
+                "key": "powerDbm",
+                "label": "Channel power",
+                "max": 60,
+                "min": -150,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": -20,
+                "key": "tonePowerDbm",
+                "label": "Power per tone",
+                "max": 60,
+                "min": -150,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 1,
+                "key": "toneSpacingMHz",
+                "label": "Tone spacing",
+                "max": 1000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 30.72,
+                "key": "sampleRateMHz",
+                "label": "Sample rate",
+                "max": 10000,
+                "min": 0.01,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 262144,
+                "key": "numSamples",
+                "label": "Samples",
+                "max": 8000000,
+                "min": 1024,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 8,
+                "key": "toneCount",
+                "label": "Number of tones",
+                "max": 1024,
+                "min": 2,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "Random",
+                    "Aligned"
+                ],
+                "default": "Random",
+                "key": "phases",
+                "label": "Tone phases",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 0,
+                "key": "notchTone",
+                "label": "Notched tone (0 = none)",
+                "max": 1024,
+                "min": 0,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "Complex baseband",
+                    "Real passband (wideband)"
+                ],
+                "default": "Complex baseband",
+                "key": "representation",
+                "label": "Signal representation",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "file",
+                "label": "IQ file (float32 I/Q)",
+                "type": "file",
+                "unit": ""
+            },
+            {
+                "default": 30.72,
+                "key": "fileSampleRateMHz",
+                "label": "File sample rate",
+                "max": 2000,
+                "min": 0.01,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 1000000,
+                "key": "maxSamples",
+                "label": "Max samples",
+                "max": 50000000,
+                "min": 1024,
+                "type": "number",
+                "unit": ""
+            }
+        ],
+        "tab": "Sources & Gain",
+        "tooltip": "Signal generator: LTE/NR/Wi-Fi OFDM, two-tone, multitone (CATV), IQ file",
+        "type": "Source"
+    },
+    {
+        "group": "Gain",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 20,
+                "key": "gainDb",
+                "label": "Gain",
+                "max": 100,
+                "min": -60,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "op1dBDbm",
+                "label": "OP1dB",
+                "max": 80,
+                "min": -50,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 31,
+                "key": "oip3Dbm",
+                "label": "OIP3",
+                "max": 100,
+                "min": -50,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 55,
+                "key": "oip2Dbm",
+                "label": "OIP2",
+                "max": 150,
+                "min": -50,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 3,
+                "key": "noiseFigureDb",
+                "label": "Noise figure",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 15,
+                "key": "inputReturnLossDb",
+                "label": "Input return loss (S11)",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 15,
+                "key": "outputReturnLossDb",
+                "label": "Output return loss (S22)",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 40,
+                "key": "reverseIsolationDb",
+                "label": "Reverse isolation (S12)",
+                "max": 100,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Sources & Gain",
+        "tooltip": "Amplifier / LNA / PA with gain, noise figure, P1dB, IP3, IP2",
+        "type": "Amplifier"
+    },
+    {
+        "group": "Gain",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 54,
+                "key": "startMHz",
+                "label": "Start frequency",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": -15,
+                "key": "gainStartDb",
+                "label": "Gain at start",
+                "max": 100,
+                "min": -100,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 1002,
+                "key": "stopMHz",
+                "label": "Stop frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 0,
+                "key": "gainStopDb",
+                "label": "Gain at stop",
+                "max": 100,
+                "min": -100,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Cable (sqrt f)",
+                    "Linear in frequency"
+                ],
+                "default": "Cable (sqrt f)",
+                "key": "shape",
+                "label": "Slope shape",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Sources & Gain",
+        "tooltip": "Gain slope / equalizer across a band",
+        "type": "Tilt"
+    },
+    {
+        "group": "Digital",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 10,
+                "key": "bits",
+                "label": "Resolution",
+                "max": 24,
+                "min": 2,
+                "type": "number",
+                "unit": "bit"
+            },
+            {
+                "default": 0,
+                "key": "fullScaleDbm",
+                "label": "Full scale (CW power at clipping)",
+                "max": 40,
+                "min": -100,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Sources & Gain",
+        "tooltip": "Analog-to-digital converter: quantization noise and clipping",
+        "type": "ADC"
+    },
+    {
+        "group": "Loss & lines",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 10,
+                "key": "lossDb",
+                "label": "Attenuation",
+                "max": 120,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 40,
+                "key": "returnLossDb",
+                "label": "Return loss (S11, S22)",
+                "max": 80,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "Matched attenuator (pad)",
+        "type": "Attenuator"
+    },
+    {
+        "group": "Loss & lines",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 2,
+                "key": "delayNs",
+                "label": "Electrical delay",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "ns"
+            },
+            {
+                "choices": [
+                    "Flat",
+                    "Coax (sqrt f)"
+                ],
+                "default": "Flat",
+                "key": "lossLaw",
+                "label": "Loss versus frequency",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 0.2,
+                "key": "lossDb",
+                "label": "Loss (at reference frequency)",
+                "max": 200,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 1000,
+                "key": "refFreqMHz",
+                "label": "Reference frequency",
+                "max": 100000,
+                "min": 1,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 10,
+                "key": "dielectricPercent",
+                "label": "Dielectric share (linear in f)",
+                "max": 100,
+                "min": 0,
+                "type": "number",
+                "unit": "%"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "Transmission line / coax cable with delay and frequency-dependent loss",
+        "type": "Line"
+    },
+    {
+        "group": "Loss & lines",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 0.5,
+                "key": "insertionLossDb",
+                "label": "Forward insertion loss",
+                "max": 20,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "isolationDb",
+                "label": "Reverse isolation",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "returnLossDb",
+                "label": "Port return loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "Isolator: low forward loss, high reverse isolation",
+        "type": "Isolator"
+    },
+    {
+        "group": "Filters",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "Band-pass",
+                    "Low-pass",
+                    "High-pass",
+                    "Band-stop"
+                ],
+                "default": "Band-pass",
+                "key": "response",
+                "label": "Response",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 2140,
+                "key": "centerMHz",
+                "label": "Center / cutoff",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 40,
+                "key": "bandwidthMHz",
+                "label": "3 dB bandwidth",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 4,
+                "key": "order",
+                "label": "Order",
+                "max": 20,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 1,
+                "key": "insertionLossDb",
+                "label": "Insertion loss",
+                "max": 100,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "passbandReturnLossDb",
+                "label": "Passband return loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "Low-pass, high-pass, band-pass or band-stop filter",
+        "type": "Filter"
+    },
+    {
+        "group": "Filters",
+        "inputs": 1,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 1000,
+                "key": "crossoverMHz",
+                "label": "Crossover frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 5,
+                "key": "order",
+                "label": "Filter order",
+                "max": 12,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 0.5,
+                "key": "insertionLossDb",
+                "label": "Insertion loss",
+                "max": 30,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "returnLossDb",
+                "label": "Passband return loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "Diplexer: splits a signal into a low band and a high band",
+        "type": "Diplexer"
+    },
+    {
+        "group": "Splitting",
+        "inputs": 1,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 2,
+                "key": "ways",
+                "label": "Number of outputs",
+                "max": 8,
+                "min": 2,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 0.3,
+                "key": "excessLossDb",
+                "label": "Excess loss (beyond 10 log N)",
+                "max": 20,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "returnLossDb",
+                "label": "Port return loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "N-way power splitter",
+        "type": "Splitter"
+    },
+    {
+        "group": "Splitting",
+        "inputs": 2,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 2,
+                "key": "ways",
+                "label": "Number of inputs",
+                "max": 8,
+                "min": 2,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 0.3,
+                "key": "excessLossDb",
+                "label": "Excess loss (beyond 10 log N)",
+                "max": 20,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 20,
+                "key": "returnLossDb",
+                "label": "Port return loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "N-way power combiner",
+        "type": "Combiner"
+    },
+    {
+        "group": "Splitting",
+        "inputs": 1,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 20,
+                "key": "couplingDb",
+                "label": "Coupling",
+                "max": 60,
+                "min": 3,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 0.2,
+                "key": "excessLossDb",
+                "label": "Excess (insertion) loss",
+                "max": 20,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 25,
+                "key": "returnLossDb",
+                "label": "Port return loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Passive",
+        "tooltip": "Directional coupler: through and coupled outputs",
+        "type": "Coupler"
+    },
+    {
+        "group": "Frequency conversion",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 3000,
+                "key": "loMHz",
+                "label": "LO frequency",
+                "max": 200000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "choices": [
+                    "Difference (down: |RF - LO|)",
+                    "Sum (up: RF + LO)"
+                ],
+                "default": "Difference (down: |RF - LO|)",
+                "key": "mode",
+                "label": "Conversion",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": -7,
+                "key": "conversionGainDb",
+                "label": "Conversion gain",
+                "max": 40,
+                "min": -40,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 7.5,
+                "key": "noiseFigureDb",
+                "label": "Noise figure",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 0,
+                "key": "ip1dBDbm",
+                "label": "Input P1dB",
+                "max": 60,
+                "min": -40,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 10,
+                "key": "iip3Dbm",
+                "label": "Input IP3",
+                "max": 80,
+                "min": -40,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 12,
+                "key": "rfReturnLossDb",
+                "label": "RF port return loss",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 12,
+                "key": "ifReturnLossDb",
+                "label": "IF port return loss",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Radio",
+        "tooltip": "Mixer with local oscillator: down- or up-conversion",
+        "type": "Mixer"
+    },
+    {
+        "group": "Antennas",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 5,
+                "key": "gainDbi",
+                "label": "Gain",
+                "max": 80,
+                "min": -20,
+                "type": "number",
+                "unit": "dBi"
+            },
+            {
+                "default": 0,
+                "key": "lossDb",
+                "label": "Pointing / polarization loss",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 15,
+                "key": "returnLossDb",
+                "label": "Return loss (VSWR)",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 290,
+                "key": "antennaTemperatureK",
+                "label": "Antenna noise temperature",
+                "max": 2000,
+                "min": 3,
+                "type": "number",
+                "unit": "K"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Radio",
+        "tooltip": "Antenna with gain (transmit or receive)",
+        "type": "Antenna"
+    },
+    {
+        "group": "Propagation",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "Free space (Friis)",
+                    "Two-ray ground",
+                    "Log-distance",
+                    "Okumura-Hata",
+                    "COST 231-Hata",
+                    "3GPP 38.901 UMa",
+                    "3GPP 38.901 UMi street canyon",
+                    "3GPP 38.901 InH office"
+                ],
+                "default": "Free space (Friis)",
+                "key": "model",
+                "label": "Propagation model",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 100,
+                "key": "distanceM",
+                "label": "Distance",
+                "max": 1000000000,
+                "min": 1,
+                "type": "number",
+                "unit": "m"
+            },
+            {
+                "default": 25,
+                "key": "txHeightM",
+                "label": "Base station / Tx height",
+                "max": 5000,
+                "min": 0.5,
+                "type": "number",
+                "unit": "m"
+            },
+            {
+                "default": 1.5,
+                "key": "rxHeightM",
+                "label": "Terminal / Rx height",
+                "max": 5000,
+                "min": 0.5,
+                "type": "number",
+                "unit": "m"
+            },
+            {
+                "choices": [
+                    "Urban small/medium",
+                    "Urban large/metropolitan",
+                    "Suburban",
+                    "Open"
+                ],
+                "default": "Urban small/medium",
+                "key": "environment",
+                "label": "Environment",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "LOS",
+                    "NLOS"
+                ],
+                "default": "NLOS",
+                "key": "los",
+                "label": "Link condition",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 3,
+                "key": "exponent",
+                "label": "Path-loss exponent n",
+                "max": 8,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 1,
+                "key": "referenceDistanceM",
+                "label": "Reference distance d0",
+                "max": 1000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "m"
+            },
+            {
+                "default": 0,
+                "key": "extraLossDb",
+                "label": "Extra loss (rain, foliage, body, margin)",
+                "max": 200,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Radio",
+        "tooltip": "Radio channel: free space, two-ray, log-distance, Hata, COST 231, 3GPP 38.901",
+        "type": "Path Loss"
+    },
+    {
+        "group": "Analyzers",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "Yes",
+                    "No"
+                ],
+                "default": "Yes",
+                "key": "visible",
+                "label": "Show trace",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "Off",
+                    "LTE 5 MHz",
+                    "LTE 10 MHz",
+                    "LTE 20 MHz",
+                    "NR 20 MHz (15 kHz SCS)",
+                    "NR 50 MHz (30 kHz SCS)",
+                    "NR 100 MHz (30 kHz SCS)",
+                    "NR 400 MHz (120 kHz SCS, FR2)",
+                    "Wi-Fi 20 MHz (802.11a/g/n)",
+                    "Wi-Fi 80 MHz (802.11ac)",
+                    "Wi-Fi 6 80 MHz (802.11ax)",
+                    "Wi-Fi 6 160 MHz (802.11ax)",
+                    "Custom"
+                ],
+                "default": "Off",
+                "key": "channelPreset",
+                "label": "Channel / ACLR",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 0,
+                "key": "channelOffsetMHz",
+                "label": "Channel offset (absolute freq. if real)",
+                "max": 5000,
+                "min": -5000,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 1,
+                "key": "adjCount",
+                "label": "Adjacent channels per side",
+                "max": 3,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 18,
+                "key": "channelBwMHz",
+                "label": "Channel bandwidth",
+                "max": 5000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 20,
+                "key": "adjSpacingMHz",
+                "label": "Adjacent channel spacing",
+                "max": 5000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 18,
+                "key": "adjBwMHz",
+                "label": "Adjacent channel bandwidth",
+                "max": 5000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Instruments",
+        "tooltip": "Spectrum probe: connect to any output; channel power, ACLR, markers",
+        "type": "Scope"
+    },
+    {
+        "group": "Analyzers",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 2000,
+                "key": "startMHz",
+                "label": "Start frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 2300,
+                "key": "stopMHz",
+                "label": "Stop frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 401,
+                "key": "points",
+                "label": "Sweep points",
+                "max": 20001,
+                "min": 2,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Instruments",
+        "tooltip": "Network analyzer: S-parameters of the device between its two ports",
+        "type": "Network Analyzer"
+    }
+]

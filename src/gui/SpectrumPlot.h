@@ -1,0 +1,135 @@
+#pragma once
+/// \file SpectrumPlot.h
+/// Spectrum-analyser style plot: several traces (one per scope) on a common
+/// dBm-vs-MHz axis, with markers, a hover cursor and wheel zoom.
+///
+/// Mouse:
+///   * click        place the selected marker (creates one if none exists)
+///   * click+drag   on a marker grabs it; elsewhere moves the selected marker
+///   * wheel        zoom the frequency axis around the pointer
+///   * double-click reset zoom
+///
+/// Pure QPainter, no extra Qt modules required.
+
+#include <QColor>
+#include <QVector>
+#include <QWidget>
+
+#include "dsp/Spectrum.h"
+
+namespace rf {
+
+/// \brief Spectrum-analyzer style plot with traces, bands, markers and zoom.
+class SpectrumPlot : public QWidget {
+    Q_OBJECT
+public:
+    static constexpr int kMaxMarkers = 8;
+
+    /// Shaded frequency band (a measured channel) drawn behind a trace.
+    struct Band {
+        double lowHz = 0.0;
+        double highHz = 0.0;
+        bool main = false;  ///< Wanted channel (darker) vs adjacent channel.
+        QString label;
+    };
+    /// \brief One curve of the plot (a scope trace or an S-parameter).
+    struct Trace {
+        int id = -1;  ///< Stable identity (the scope's block id); markers refer to it.
+        QString label;
+        Spectrum spectrum;
+        QColor color;
+        QVector<Band> bands;
+    };
+    /// A marker sits on one trace and always snaps to that trace's bins.
+    struct Marker {
+        int traceId = -1;
+        double freqHz = 0.0;
+    };
+    /// What a marker currently reads from its trace.
+    struct Reading {
+        bool valid = false;
+        double freqHz = 0.0;
+        double levelDbm = 0.0;
+        QColor color;
+    };
+
+    explicit SpectrumPlot(QWidget* parent = nullptr);
+
+    // ---- Traces ----------------------------------------------------------
+    /// Replaces the traces. Markers and zoom are kept.
+    void setTraces(const QVector<Trace>& traces);
+    const QVector<Trace>& traces() const { return traces_; }
+    /// Vertical span below the highest peak, in dB (when not fitting to data).
+    void setDynamicRangeDb(double db);
+    /// Configures the Y axis. `unit` is "dBm" for spectra, "dB" / "deg" for
+    /// S-parameters. With `fitToData` the axis spans the data instead of a
+    /// fixed range below the peak. `note` replaces the footer text.
+    void setYAxis(const QString& unit, const QString& note = QString(), bool fitToData = false);
+    QString yUnit() const { return yUnit_; }
+    /// Text shown while there are no traces.
+    void setPlaceholderText(const QString& text) { placeholder_ = text; update(); }
+
+    // ---- Markers ---------------------------------------------------------
+    int markerCount() const { return static_cast<int>(markers_.size()); }
+    int selectedMarker() const { return selected_; }
+    Reading reading(int marker) const;
+    /// Trace a marker reads from (the first trace if its own has vanished).
+    const Trace* traceForMarker(int marker) const;
+
+    void addMarker();  ///< New marker on the highest peak of the first trace.
+    void removeMarker(int marker);
+    void clearMarkers();
+    void selectMarker(int marker);
+    void setMarkerFrequency(int marker, double freqHz);  ///< Snaps to a bin.
+    void setMarkerTrace(int marker, int traceId);
+    void markerToPeak(int marker);
+    void markerToMin(int marker);
+    void markerToNextPeak(int marker, bool toRight);
+
+signals:
+    /// Markers, their readings or the traces they read have changed.
+    void markersChanged();
+
+protected:
+    void paintEvent(QPaintEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
+    void mouseDoubleClickEvent(QMouseEvent* event) override;
+    void wheelEvent(QWheelEvent* event) override;
+    void leaveEvent(QEvent* event) override;
+
+private:
+    const Trace* traceById(int id) const;
+    QRect plotRect() const;
+    double xToPixel(double freqHz) const;
+    double yToPixel(double dbm) const;
+    double pixelToFreq(double x) const;
+    int markerNear(int pixelX) const;
+    void updateRanges();
+    void resetZoom();
+
+    void drawAxes(QPainter& p) const;
+    void drawTraces(QPainter& p) const;
+    void drawLegend(QPainter& p) const;
+    void drawMarkers(QPainter& p) const;
+    void drawCursor(QPainter& p) const;
+
+    QVector<Trace> traces_;
+    QVector<Marker> markers_;
+    int selected_ = -1;
+    bool dragging_ = false;
+
+    double dynamicRangeDb_ = 100.0;
+    double dataMin_ = 0.0, dataMax_ = 1.0;  ///< Frequency extent of all traces, Hz.
+    double viewMin_ = 0.0, viewMax_ = 1.0;  ///< Visible frequency range, Hz.
+    bool zoomed_ = false;
+    double yMin_ = -100.0, yMax_ = 0.0;  ///< dBm
+    QString yUnit_ = "dBm";
+    QString placeholder_ = tr("Add Scope blocks, connect them to any output, then press Run (F5).");
+    QString axisNote_;  ///< Footer text; empty = default (resolution bandwidth).
+    bool fitY_ = false;
+    int cursorX_ = -1;  ///< Hover cursor pixel column, -1 = hidden.
+};
+
+}  // namespace rf

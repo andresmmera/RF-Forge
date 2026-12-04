@@ -1,0 +1,474 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Antenna signal",
+                        "parameters": {
+                            "centerMHz": 3500,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -70,
+                            "preset": "NR 100 MHz (30 kHz SCS)",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 30,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "n78 band filter",
+                        "parameters": {
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1.2,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": ":/examples/touchstone/n78_bandpass_filter.s2p",
+                            "sparamSource": "Touchstone file"
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 1.4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 24,
+                            "op1dBDbm": 12,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": ":/examples/touchstone/lna_3p5ghz.s2p",
+                            "sparamSource": "Touchstone file"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Image reject filter",
+                        "parameters": {
+                            "bandwidthMHz": 200,
+                            "centerMHz": 3500,
+                            "insertionLossDb": 1.5,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Mixer (LO 3 GHz)",
+                        "parameters": {
+                            "conversionGainDb": -7,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 10,
+                            "ip1dBDbm": 0,
+                            "loMHz": 3000,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 8,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "IF filter",
+                        "parameters": {
+                            "bandwidthMHz": 120,
+                            "centerMHz": 500,
+                            "insertionLossDb": 2,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "IF amplifier",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": -5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 200
+                    },
+                    {
+                        "id": 9,
+                        "name": "Scope: antenna",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 230,
+                        "y": 420
+                    },
+                    {
+                        "id": 10,
+                        "name": "Scope: LNA out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 630,
+                        "y": 420
+                    },
+                    {
+                        "id": 11,
+                        "name": "Scope: IF filter out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1230,
+                        "y": 420
+                    },
+                    {
+                        "id": 12,
+                        "name": "Scope: ADC out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1430,
+                        "y": 600
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Receiver",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F5. A -70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and the LNA (both from Touchstone files), an image-reject filter, a mixer (LO 3.0 GHz, IF 500 MHz), an IF filter, an IF amplifier and a 12-bit ADC. The Cascade tab shows the Friis noise figure and the intercept points; the Channel / ACLR tab shows the signal power, and compare the noise floor at each scope. Try: change the ADC resolution or its full scale.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-11-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "5G NR n78 receiver: RF front-end, down-conversion and ADC"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "VNA",
+                        "parameters": {
+                            "points": 401,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "startMHz": 3000,
+                            "stopMHz": 4000
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 520
+                    },
+                    {
+                        "id": 2,
+                        "name": "n78 band filter",
+                        "parameters": {
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": ":/examples/touchstone/n78_bandpass_filter.s2p",
+                            "sparamSource": "Touchstone file"
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 3,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 31,
+                            "op1dBDbm": 20,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": ":/examples/touchstone/lna_3p5ghz.s2p",
+                            "sparamSource": "Touchstone file"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Image reject filter",
+                        "parameters": {
+                            "bandwidthMHz": 200,
+                            "centerMHz": 3500,
+                            "insertionLossDb": 1.5,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Mixer (LO 3 GHz)",
+                        "parameters": {
+                            "conversionGainDb": -7,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 10,
+                            "ip1dBDbm": 0,
+                            "loMHz": 3000,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7.5,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "IF filter",
+                        "parameters": {
+                            "bandwidthMHz": 120,
+                            "centerMHz": 500,
+                            "insertionLossDb": 2,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Front-end S-parameters",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF filter at 500 MHz is evaluated at the right frequency for every RF sweep point (the x axis is the RF frequency). Compare S21 with the n78 band 3300 - 3800 MHz.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-11-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Receiver front-end: S-parameters from Touchstone files"
+            }
+        }
+    ],
+    "name": "5G NR n78 receiver front-end",
+    "settings": {
+        "fftSize": 8192,
+        "rangeDb": 120
+    },
+    "version": 2
+}

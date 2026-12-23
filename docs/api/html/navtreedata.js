@@ -45,7 +45,8 @@ var NAVTREE =
         [ "All", "namespacemembers.html", null ],
         [ "Functions", "namespacemembers_func.html", null ],
         [ "Variables", "namespacemembers_vars.html", null ],
-        [ "Typedefs", "namespacemembers_type.html", null ]
+        [ "Typedefs", "namespacemembers_type.html", null ],
+        [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
     ] ],
     [ "Classes", "annotated.html", [
@@ -76,13 +77,14 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AdcBlock_8cpp.html",
-"classrf_1_1AmplifierBlock.html#a0a43cb5521d3e6711fd5cf439f01bc99",
-"classrf_1_1BlockItem.html#a20b514e7f7a1cddd0899f375e652d375",
-"classrf_1_1MainWindow.html#a47fcb1a9c3ee741e297f9ba95eff21b6",
-"classrf_1_1SParamView.html#a23a903073d2dddd39089dd4f0d76506a",
-"classrf_1_1SpectrumPlot.html#a7780f89412c6925faed5cffc7d589154",
-"functions_vars_r.html",
-"structrf_1_1Parameter.html#a7a2aeb4e2d59d42c2e137d6e44d27754"
+"classrf_1_1AdcBlock.html#ac9590a1d79a5a96c93292fd387b98fb7",
+"classrf_1_1BlockItem.html#a016b203bfd800690801fe3375026ffcb",
+"classrf_1_1LineBlock.html#a6649f254712109c6eac9c88c0b50124d",
+"classrf_1_1PortItem.html#a5c611560f9fc8273f06d353dc025a4d6",
+"classrf_1_1SourceBlock.html#a40c34aa17f09d0563806529015c637ed",
+"classrf_1_1WireItem.html#a9d7a39128f34c21165b2f6de07c99d64",
+"structrf_1_1ChannelPlan.html#a4e359e305831eccea9e79361d36b6334",
+"structrf_1_1SpectrumPlot_1_1Trace.html#abe0a835b30f3b5b9592771a326af930d"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

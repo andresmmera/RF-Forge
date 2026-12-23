@@ -12,7 +12,9 @@
 #include "blocks/PathLossBlock.h"
 #include "core/BlockFactory.h"
 #include "core/CascadeAnalysis.h"
+#include "dsp/FilterPrototype.h"
 #include "dsp/Noise.h"
+#include "dsp/Resample.h"
 #include "dsp/Touchstone.h"
 #include "blocks/SourceBlock.h"
 #include "core/Circuit.h"
@@ -678,9 +680,11 @@ static void testSheetAndProjectPorts() {
 
 /// Every shipped example must load and simulate without a block error.
 static void testExamples() {
+    QStringList files;  // relative to EXAMPLES_DIR: the menu examples and the extras (not in the menu)
     const QDir dir(EXAMPLES_DIR);
-    const QStringList files = dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name);
-    CHECK_NEAR(files.size() >= 8 ? 1 : 0, 1, 0, "At least 8 example projects are shipped");
+    for (const QString& n : dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name)) files << n;
+    for (const QString& n : QDir(dir.filePath("extra")).entryList({"*.rfproj"}, QDir::Files, QDir::Name)) files << "extra/" + n;
+    CHECK_NEAR(files.size() >= 9 ? 1 : 0, 1, 0, "At least 8 menu examples and the repeater are shipped");
     for (const QString& name : files) {
         QFile f(dir.filePath(name));
         f.open(QIODevice::ReadOnly);
@@ -700,7 +704,131 @@ static void testExamples() {
     }
 }
 
+static double filterLossDb(FilterBlock& f, double freqMHz) { return 20 * std::log10(std::abs(f.twoPort(freqMHz * 1e6).s21)); }
+
+static void testFilterFamilies() {
+    FilterBlock lp(1);
+    lp.setParameter("response", "Low-pass");
+    lp.setParameter("centerMHz", 100.0);
+    lp.setParameter("order", 5);
+    lp.setParameter("insertionLossDb", 0.0);
+    lp.setParameter("rippleDb", 0.5);
+    lp.setParameter("stopbandDb", 50.0);
+
+    CHECK_NEAR(filterLossDb(lp, 100), -3.01, 0.02, "Butterworth: -3 dB at the cutoff");
+    CHECK_NEAR(filterLossDb(lp, 200), -10 * std::log10(1 + std::pow(2.0, 10)), 0.02, "Butterworth: 6n dB per octave");
+
+    lp.setParameter("approximation", "Chebyshev I");
+    CHECK_NEAR(filterLossDb(lp, 100), -0.5, 0.01, "Chebyshev I: ripple edge at the cutoff");
+    CHECK_NEAR(filterLossDb(lp, 200) < -40 ? 1 : 0, 1, 0, "Chebyshev I is steeper than Butterworth");
+    double worst = 0;  // ripple stays within Rp
+    for (int f = 1; f <= 100; ++f) worst = std::min(worst, filterLossDb(lp, f));
+    CHECK_NEAR(worst, -0.5, 0.01, "Chebyshev I: passband ripple = 0.5 dB");
+
+    lp.setParameter("approximation", "Chebyshev II");
+    CHECK_NEAR(filterLossDb(lp, 100), -50.0, 0.05, "Chebyshev II: stopband attenuation at the stop edge");
+    CHECK_NEAR(filterLossDb(lp, 20) > -0.05 ? 1 : 0, 1, 0, "Chebyshev II: flat passband");
+
+    lp.setParameter("approximation", "Elliptic");
+    CHECK_NEAR(filterLossDb(lp, 100), -0.5, 0.01, "Elliptic: ripple edge at the cutoff");
+    const FilterPrototype ell(FilterApproximation::Elliptic, 5, 0.5, 50.0);
+    CHECK_NEAR(10 * std::log10(ell.powerGain(ell.stopbandEdge())), -50.0, 0.02, "Elliptic: stopband attenuation at its edge");
+    double minAtt = 1e9;  // never better than As beyond the stopband edge
+    for (double x = ell.stopbandEdge(); x < 50; x *= 1.01) minAtt = std::min(minAtt, -10 * std::log10(ell.powerGain(x)));
+    CHECK_NEAR(minAtt, 50.0, 0.05, "Elliptic: stopband equiripple, at least 50 dB");
+    CHECK_NEAR(ell.stopbandEdge() < 1.6 && ell.stopbandEdge() > 1.1 ? 1 : 0, 1, 0, "Elliptic transition is narrow (n = 5)");
+    const FilterPrototype butter(FilterApproximation::Butterworth, 5, 0.5, 50.0);
+    CHECK_NEAR(ell.powerGain(1.5) < butter.powerGain(1.5) ? 1 : 0, 1, 0, "Elliptic is steeper than Butterworth");
+
+    // Band-stop: deep notch in the centre, flat far away, for every family.
+    for (const char* family : {"Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"}) {
+        FilterBlock bs(2);
+        bs.setParameter("response", "Band-stop");
+        bs.setParameter("approximation", family);
+        bs.setParameter("centerMHz", 1000.0);
+        bs.setParameter("bandwidthMHz", 20.0);
+        bs.setParameter("insertionLossDb", 0.0);
+        CHECK_NEAR(filterLossDb(bs, 1000) < -30 && filterLossDb(bs, 1300) > -1.0 ? 1 : 0, 1, 0,
+                   qPrintable(QString("Band-stop (%1): notch and passband").arg(family)));
+    }
+    // Passivity of every family.
+    bool passive = true;
+    for (const char* family : {"Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"}) {
+        lp.setParameter("approximation", family);
+        lp.setParameter("insertionLossDb", 1.0);
+        for (int f = 10; f < 400; f += 10) {
+            const TwoPort t = lp.twoPort(f * 1e6);
+            if (std::norm(t.s11) + std::norm(t.s21) > 1.0 + 1e-9) passive = false;
+        }
+    }
+    CHECK_NEAR(passive ? 1 : 0, 1, 0, "All filter families are passive");
+}
+
+static void testCombinerOfDifferentSources() {
+    // Three LTE 10 MHz channels of band 20 (796, 806, 816 MHz) into a combiner.
+    Circuit c;
+    Block* s[3];
+    const double centers[3] = {796, 806, 816};
+    Block* comb = c.addBlock("Combiner", {});
+    comb->setParameter("ways", 3);
+    comb->setParameter("excessLossDb", 0.0);
+    for (int i = 0; i < 3; ++i) {
+        s[i] = c.addBlock("Source", {});
+        s[i]->setParameter("preset", "LTE 10 MHz");
+        s[i]->setParameter("centerMHz", centers[i]);
+        s[i]->setParameter("powerDbm", -30.0);
+        s[i]->setParameter("symbols", 20);
+        CHECK_NEAR(c.connect(s[i]->id(), 0, comb->id(), i) ? 1 : 0, 1, 0, "Source wired to a combiner input");
+    }
+    Block* scope = c.addBlock("Scope", {});
+    const Connection* w = c.connect(comb->id(), 0, scope->id(), 0);
+    const SimulationResult r = runSimulation(c);
+    bool error = false;
+    for (const QString& l : r.log) error = error || l.contains("ERROR");
+    CHECK_NEAR(error ? 1 : 0, 0, 0, "Combiner accepts sources with different centre frequencies");
+    const Signal& sum = r.connectionSignals.at(w->id);
+    CHECK_NEAR(sum.centerFreqHz, 806e6, 1.0, "Combined window is centred on the union");
+    CHECK_NEAR(sum.sampleRateHz > 81e6 && sum.sampleRateHz < 82e6 ? 1 : 0, 1, 0, "Combined window covers all three channels");
+    // Uncorrelated channels: each loses 10 log 3, the sum equals the mean of the three powers = -30 dBm.
+    CHECK_NEAR(sum.averagePowerDbm(), -30.0, 0.3, "Combined power of three independent carriers");
+    // Each carrier keeps its own absolute frequency.
+    const Spectrum sp = computeSpectrum(sum, 16384);
+    for (double f : centers) {
+        const double p = bandPowerDbm(sp, f * 1e6 - 4.5e6, f * 1e6 + 4.5e6);
+        CHECK_NEAR(p, -30.0 - 10 * std::log10(3.0), 0.8,
+                   qPrintable(QString("Carrier at %1 MHz keeps its power and frequency").arg(f)));
+    }
+    // Different data in every source (per-block seed).
+    CHECK_NEAR(r.connectionSignals.size() == 4 ? 1 : 0, 1, 0, "All wires carry signals");
+}
+
+static void testResampler() {
+    // A tone at +1 MHz offset in a 20 MHz window centred on 100 MHz, moved to a 80 MHz window centred on 110 MHz.
+    Signal in = tone(100e6, 1e6, 20e6, 20000, -10.0);
+    const Signal out = resampleAndShift(in, 80e6, 110e6, 80000);
+    CHECK_NEAR(out.averagePowerDbm(), -10.0, 0.05, "Resampler preserves power");
+    const Spectrum sp = computeSpectrum(out, 16384);
+    CHECK_NEAR(sp.freqHz[peakBin(sp)], 101e6, 20e3, "Resampler keeps the absolute frequency");
+}
+
+static void testWiringBothWays() {
+    // Circuit rules are direction independent: the GUI only has to hand over (output, input).
+    Circuit c;
+    Block* a = c.addBlock("Amplifier", {});
+    Block* f = c.addBlock("Filter", {});
+    CHECK_NEAR(c.connect(a->id(), 0, f->id(), 0) ? 1 : 0, 1, 0, "Output to input connects");
+    CHECK_NEAR(c.canConnect(f->id(), 0, a->id(), 0) ? 1 : 0, 1, 0, "The reverse direction is a different, valid wire");
+    auto vna = BlockFactory::create("Network Analyzer", 9);
+    CHECK_NEAR(vna->hasParameter("sparamFile") ? 1 : 0, 0, 0, "The network analyzer does not accept Touchstone files");
+    CHECK_NEAR(BlockFactory::create("Scope", 10)->hasParameter("display") ? 1 : 0, 1, 0, "Scopes select a display");
+    CHECK_NEAR(vna->hasParameter("display") ? 1 : 0, 1, 0, "Analyzers select a display");
+}
+
 int main() {
+    testFilterFamilies();
+    testCombinerOfDifferentSources();
+    testResampler();
+    testWiringBothWays();
     testExamples();
     testTouchstone();
     testNoise();

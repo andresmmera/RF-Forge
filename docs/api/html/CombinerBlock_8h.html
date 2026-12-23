@@ -116,7 +116,8 @@ Namespaces</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>N-way power combiner. </p>
-<p>Adds its inputs. Each input is attenuated by 10 log N dB plus an excess loss, so N equal uncorrelated signals give the power of one of them (the classic 3 dB loss of a two-way combiner). All inputs must share sample rate, centre frequency and representation. </p>
+<p>Adds its inputs. Each input is attenuated by 10 log N dB plus an excess loss, so N equal uncorrelated signals give the power of one of them (the classic 3 dB loss of a two-way combiner).</p>
+<p>The inputs may come from different sources with different sample rates, centre frequencies and lengths (e.g. several LTE carriers of a band): they are resampled onto a common window that covers all of them (see resampleAndShift()). Real and complex signals cannot be mixed. </p>
 
 <p class="definition">Definition in file <a class="el" href="CombinerBlock_8h_source.html">CombinerBlock.h</a>.</p>
 </div></div><!-- contents -->

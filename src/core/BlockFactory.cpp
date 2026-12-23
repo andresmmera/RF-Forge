@@ -95,7 +95,9 @@ std::unique_ptr<Block> create(const QString& typeName, int id) {
         if (e.info.typeName == typeName) {
             auto block = e.make(id);
             block->setName(QString("%1 %2").arg(typeName).arg(id));
-            if (block->hasInput()) block->enableSParameterFile();  // every block with an input accepts a Touchstone file
+            // Every block with an input accepts a Touchstone file, except the analyzer: it is the instrument that
+            // measures the S-parameters, so it has none of its own.
+            if (block->hasInput() && block->kind() != Block::Kind::Analyzer) block->enableSParameterFile();
             return block;
         }
     }

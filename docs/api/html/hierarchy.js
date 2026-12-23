@@ -32,6 +32,7 @@ var hierarchy =
     [ "rf::Circuit", "classrf_1_1Circuit.html", null ],
     [ "rf::Connection", "structrf_1_1Connection.html", null ],
     [ "rf::SmithChart::Curve", "structrf_1_1SmithChart_1_1Curve.html", null ],
+    [ "rf::FilterPrototype", "classrf_1_1FilterPrototype.html", null ],
     [ "rf::SpectrumPlot::Marker", "structrf_1_1SpectrumPlot_1_1Marker.html", null ],
     [ "rf::NetworkAnalysisResult", "structrf_1_1NetworkAnalysisResult.html", null ],
     [ "rf::OfdmConfig", "structrf_1_1OfdmConfig.html", null ],
@@ -68,6 +69,7 @@ var hierarchy =
       [ "rf::PropertyEditor", "classrf_1_1PropertyEditor.html", null ],
       [ "rf::SParamView", "classrf_1_1SParamView.html", null ],
       [ "rf::SmithChart", "classrf_1_1SmithChart.html", null ],
+      [ "rf::SpectrumDisplay", "classrf_1_1SpectrumDisplay.html", null ],
       [ "rf::SpectrumPlot", "classrf_1_1SpectrumPlot.html", null ]
     ] ],
     [ "rf::SpectrumPlot::Reading", "structrf_1_1SpectrumPlot_1_1Reading.html", null ],

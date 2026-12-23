@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['isolator_0',['Isolator',['../classrf_1_1Block.html#a3d7fb133018220455bfab19ea25d6957a32835f35c123c823c48929319b4ac8a8',1,'rf::Block']]]
+  ['elliptic_0',['Elliptic',['../namespacerf.html#acea5ac750eaac48a7626844fa9c6512aab3646a20af2f6016ec87595ab216ebc0',1,'rf']]]
 ];

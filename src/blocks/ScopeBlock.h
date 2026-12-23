@@ -31,6 +31,8 @@ public:
 
     /// Whether the trace is drawn in the plot (parameter "Show trace").
     bool isShown() const { return text("visible") == "Yes"; }
+    /// Name of the spectrum display ("Spectrum 1" ...) in which the trace appears.
+    QString displayName() const { return text("display"); }
 };
 
 }  // namespace rf

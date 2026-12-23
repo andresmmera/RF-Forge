@@ -114,6 +114,7 @@ Signal SourceBlock::makeOfdm() const {
     cfg.qamOrder = text("qam").toInt();
     cfg.oversampling = text("oversampling").toInt();
     cfg.symbolCount = static_cast<int>(number("symbols"));
+    cfg.seed = static_cast<unsigned>(id());  // every source carries different data
     return generateOfdm(cfg, number("centerMHz") * 1e6, number("powerDbm"));
 }
 
@@ -181,7 +182,7 @@ Signal SourceBlock::makeMultitone() const {
     }
 
     const double amplitude = std::sqrt(dbmToWatts(number("tonePowerDbm")));  // sqrt(power) of one tone
-    std::mt19937 rng(1);  // fixed seed: reproducible phases
+    std::mt19937 rng(static_cast<unsigned>(id()));  // per-block seed: reproducible, different for each source
     std::uniform_real_distribution<double> randomPhase(0.0, 2.0 * kPi);
     std::set<long> usedBins;
     std::vector<Sample> bins(n);

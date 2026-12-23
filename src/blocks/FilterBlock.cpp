@@ -10,49 +10,83 @@ const char* const kHighPass = "High-pass";
 const char* const kBandStop = "Band-stop";
 }  // namespace
 
+namespace {
+const char* const kButterworth = "Butterworth";
+const char* const kChebyshev1 = "Chebyshev I";
+const char* const kChebyshev2 = "Chebyshev II";
+const char* const kElliptic = "Elliptic";
+
+FilterApproximation toApproximation(const QString& name) {
+    if (name == kChebyshev1) return FilterApproximation::Chebyshev1;
+    if (name == kChebyshev2) return FilterApproximation::Chebyshev2;
+    if (name == kElliptic) return FilterApproximation::Elliptic;
+    return FilterApproximation::Butterworth;
+}
+}  // namespace
+
 FilterBlock::FilterBlock(int id) : Block(id) {
     addParameter(Parameter::choice("response", "Response",
                                    {kBandPass, kLowPass, kHighPass, kBandStop}, kBandPass));
-    addParameter(Parameter::number("centerMHz", "Center / cutoff", "MHz", 2140.0, 0.001, 100000.0));
-    addParameter(Parameter::number("bandwidthMHz", "3 dB bandwidth", "MHz", 40.0, 0.001, 100000.0));
+    addParameter(Parameter::choice("approximation", "Approximation (mask)",
+                                   {kButterworth, kChebyshev1, kChebyshev2, kElliptic}, kButterworth));
+    addParameter(Parameter::number("centerMHz", "Center / cutoff (edge)", "MHz", 2140.0, 0.001, 100000.0));
+    addParameter(Parameter::number("bandwidthMHz", "Bandwidth (-3 dB / ripple edge / stop edge)", "MHz", 40.0, 0.001, 100000.0));
     addParameter(Parameter::number("order", "Order", "", 4, 1, 20, 0));
+    addParameter(Parameter::number("rippleDb", "Passband ripple", "dB", 0.5, 0.01, 3.0, 2));
+    addParameter(Parameter::number("stopbandDb", "Stopband attenuation", "dB", 40.0, 10.0, 120.0, 1));
     addParameter(Parameter::number("insertionLossDb", "Insertion loss", "dB", 1.0, 0.0, 100.0));
     // Network analyzer only.
     addParameter(Parameter::number("passbandReturnLossDb", "Passband return loss", "dB", 20.0, 0.0, 60.0));
 }
 
 bool FilterBlock::isParameterVisible(const QString& key) const {
-    if (key != "bandwidthMHz") return true;
-    const QString r = text("response");
-    return r == kBandPass || r == kBandStop;
+    const QString approx = text("approximation");
+    if (key == "bandwidthMHz") {
+        const QString r = text("response");
+        return r == kBandPass || r == kBandStop;
+    }
+    if (key == "rippleDb") return approx == kChebyshev1 || approx == kElliptic;
+    if (key == "stopbandDb") return approx == kChebyshev2 || approx == kElliptic;
+    return true;
 }
 
 QString FilterBlock::summary() const {
     const QString r = text("response");
     const bool hasBandwidth = (r == kBandPass || r == kBandStop);
-    return QString("%1, order %2\n%3 MHz%4, IL %5 dB")
-        .arg(r)
+    return QString("%1 %2, order %3\n%4 MHz%5, IL %6 dB")
+        .arg(text("approximation"), r)
         .arg(static_cast<int>(number("order")))
         .arg(number("centerMHz"), 0, 'f', 1)
         .arg(hasBandwidth ? QString(" / BW %1").arg(number("bandwidthMHz"), 0, 'f', 1) : QString())
         .arg(number("insertionLossDb"), 0, 'f', 1);
 }
 
+const FilterPrototype& FilterBlock::prototype() const {
+    const QString key = QString("%1|%2|%3|%4").arg(text("approximation")).arg(number("order")).arg(number("rippleDb")).arg(number("stopbandDb"));
+    if (!prototype_ || key != prototypeKey_) {
+        prototype_ = std::make_shared<FilterPrototype>(toApproximation(text("approximation")), static_cast<int>(number("order")),
+                                                       number("rippleDb"), number("stopbandDb"));
+        prototypeKey_ = key;
+    }
+    return *prototype_;
+}
+
+/// Maps the frequency onto the normalised low-pass prototype and returns |H|^2:
+///   low-pass x = f/f0;  high-pass x = f0/f;
+///   band-pass x = |f-f0|/(BW/2);  band-stop x = (BW/2)/|f-f0|.
 double FilterBlock::powerResponse(double f) const {
     const QString r = text("response");
     const double f0 = number("centerMHz") * 1e6;
-    const double order2 = 2.0 * number("order");
+    const FilterPrototype& proto = prototype();
+    const double huge = 1e30;
     f = std::abs(f);  // real filter: symmetric response
 
-    if (r == kLowPass) return 1.0 / (1.0 + std::pow(f / f0, order2));
-    if (r == kHighPass) {
-        if (f <= 0.0) return 0.0;
-        return 1.0 / (1.0 + std::pow(f0 / f, order2));
-    }
-    // Band-pass / band-stop: Butterworth low-pass prototype mapped to |f - f0| / (BW/2).
-    const double x = std::abs(f - f0) / (number("bandwidthMHz") * 1e6 / 2.0);
-    const double bandPass = 1.0 / (1.0 + std::pow(x, order2));
-    return (r == kBandStop) ? 1.0 - bandPass : bandPass;
+    if (r == kLowPass) return proto.powerGain(f / f0);
+    if (r == kHighPass) return f <= 0.0 ? 0.0 : proto.powerGain(f0 / f);
+    const double halfBandwidth = number("bandwidthMHz") * 1e6 / 2.0;
+    const double distance = std::abs(f - f0);
+    if (r == kBandStop) return proto.powerGain(distance > 0.0 ? halfBandwidth / distance : huge);
+    return proto.powerGain(distance / halfBandwidth);  // band-pass
 }
 
 /// Reflective (lossless-style) filter: what is not transmitted is reflected.

@@ -623,9 +623,22 @@
                 "unit": ""
             },
             {
+                "choices": [
+                    "Butterworth",
+                    "Chebyshev I",
+                    "Chebyshev II",
+                    "Elliptic"
+                ],
+                "default": "Butterworth",
+                "key": "approximation",
+                "label": "Approximation (mask)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
                 "default": 2140,
                 "key": "centerMHz",
-                "label": "Center / cutoff",
+                "label": "Center / cutoff (edge)",
                 "max": 100000,
                 "min": 0.001,
                 "type": "number",
@@ -634,7 +647,7 @@
             {
                 "default": 40,
                 "key": "bandwidthMHz",
-                "label": "3 dB bandwidth",
+                "label": "Bandwidth (-3 dB / ripple edge / stop edge)",
                 "max": 100000,
                 "min": 0.001,
                 "type": "number",
@@ -648,6 +661,24 @@
                 "min": 1,
                 "type": "number",
                 "unit": ""
+            },
+            {
+                "default": 0.5,
+                "key": "rippleDb",
+                "label": "Passband ripple",
+                "max": 3,
+                "min": 0.01,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 40,
+                "key": "stopbandDb",
+                "label": "Stopband attenuation",
+                "max": 120,
+                "min": 10,
+                "type": "number",
+                "unit": "dB"
             },
             {
                 "default": 1,
@@ -1215,6 +1246,21 @@
         "parameters": [
             {
                 "choices": [
+                    "Spectrum 1",
+                    "Spectrum 2",
+                    "Spectrum 3",
+                    "Spectrum 4",
+                    "Spectrum 5",
+                    "Spectrum 6"
+                ],
+                "default": "Spectrum 1",
+                "key": "display",
+                "label": "Display (window)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "choices": [
                     "Yes",
                     "No"
                 ],
@@ -1320,6 +1366,19 @@
         "outputs": 1,
         "parameters": [
             {
+                "choices": [
+                    "Network 1",
+                    "Network 2",
+                    "Network 3",
+                    "Network 4"
+                ],
+                "default": "Network 1",
+                "key": "display",
+                "label": "Display (window)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
                 "default": 2000,
                 "key": "startMHz",
                 "label": "Start frequency",
@@ -1344,24 +1403,6 @@
                 "max": 20001,
                 "min": 2,
                 "type": "number",
-                "unit": ""
-            },
-            {
-                "choices": [
-                    "Built-in model",
-                    "Touchstone file"
-                ],
-                "default": "Built-in model",
-                "key": "sparamSource",
-                "label": "S-parameters",
-                "type": "choice",
-                "unit": ""
-            },
-            {
-                "default": "",
-                "key": "sparamFile",
-                "label": "Touchstone file (.sNp)",
-                "type": "file",
                 "unit": ""
             }
         ],

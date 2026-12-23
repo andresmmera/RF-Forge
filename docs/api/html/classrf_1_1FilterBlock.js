@@ -9,5 +9,8 @@ var classrf_1_1FilterBlock =
     [ "noiseFigureDb", "classrf_1_1FilterBlock.html#afefb5cca77a561ac594b23f6613a8b5d", null ],
     [ "isParameterVisible", "classrf_1_1FilterBlock.html#a4376582df6a900b52406d616cab67956", null ],
     [ "powerResponse", "classrf_1_1FilterBlock.html#a73383fc5e52dd780a78c6f7230df0e59", null ],
-    [ "kTypeName", "classrf_1_1FilterBlock.html#a7372b734af4ebdf234bb28bd4efba25d", null ]
+    [ "prototype", "classrf_1_1FilterBlock.html#acac0827793d558e271a7a3fdbb105fba", null ],
+    [ "kTypeName", "classrf_1_1FilterBlock.html#a7372b734af4ebdf234bb28bd4efba25d", null ],
+    [ "prototype_", "classrf_1_1FilterBlock.html#ab74453e4319a321ae0886fd55edf9ae2", null ],
+    [ "prototypeKey_", "classrf_1_1FilterBlock.html#a67c77960c85eb3ada1ebd6626dceb382", null ]
 ];

@@ -20,6 +20,8 @@ add_library(rfcore STATIC
     src/dsp/ChannelMeasurement.cpp
     src/dsp/FrequencyResponse.cpp
     src/dsp/Noise.cpp
+    src/dsp/FilterPrototype.cpp
+    src/dsp/Resample.cpp
     src/dsp/Touchstone.cpp
     src/core/Block.cpp
     src/core/BlockFactory.cpp
@@ -69,6 +71,7 @@ add_executable(RfSpectrumSim
     src/gui/SchematicView.cpp
     src/gui/SheetDialog.cpp
     src/gui/CascadePanel.cpp
+    src/gui/SpectrumDisplay.cpp
     src/gui/ReportExporter.cpp
     resources.qrc
 )

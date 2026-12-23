@@ -35,14 +35,17 @@
                         "id": 2,
                         "name": "n78 band filter",
                         "parameters": {
+                            "approximation": "Butterworth",
                             "bandwidthMHz": 40,
                             "centerMHz": 2140,
                             "insertionLossDb": 1.2,
                             "order": 4,
                             "passbandReturnLossDb": 20,
                             "response": "Band-pass",
+                            "rippleDb": 0.5,
                             "sparamFile": ":/examples/touchstone/n78_bandpass_filter.s2p",
-                            "sparamSource": "Touchstone file"
+                            "sparamSource": "Touchstone file",
+                            "stopbandDb": 40
                         },
                         "type": "Filter",
                         "x": 260,
@@ -71,14 +74,17 @@
                         "id": 4,
                         "name": "Image reject filter",
                         "parameters": {
+                            "approximation": "Butterworth",
                             "bandwidthMHz": 200,
                             "centerMHz": 3500,
                             "insertionLossDb": 1.5,
                             "order": 4,
                             "passbandReturnLossDb": 20,
                             "response": "Band-pass",
+                            "rippleDb": 0.5,
                             "sparamFile": "",
-                            "sparamSource": "Built-in model"
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
                         },
                         "type": "Filter",
                         "x": 660,
@@ -107,14 +113,17 @@
                         "id": 6,
                         "name": "IF filter",
                         "parameters": {
+                            "approximation": "Butterworth",
                             "bandwidthMHz": 120,
                             "centerMHz": 500,
                             "insertionLossDb": 2,
                             "order": 5,
                             "passbandReturnLossDb": 20,
                             "response": "Band-pass",
+                            "rippleDb": 0.5,
                             "sparamFile": "",
-                            "sparamSource": "Built-in model"
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
                         },
                         "type": "Filter",
                         "x": 1060,
@@ -162,6 +171,7 @@
                             "channelBwMHz": 18,
                             "channelOffsetMHz": 0,
                             "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "display": "Spectrum 1",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -180,6 +190,7 @@
                             "channelBwMHz": 18,
                             "channelOffsetMHz": 0,
                             "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "display": "Spectrum 1",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -198,6 +209,7 @@
                             "channelBwMHz": 18,
                             "channelOffsetMHz": 0,
                             "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "display": "Spectrum 2",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -216,6 +228,7 @@
                             "channelBwMHz": 18,
                             "channelOffsetMHz": 0,
                             "channelPreset": "NR 100 MHz (30 kHz SCS)",
+                            "display": "Spectrum 2",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -300,7 +313,7 @@
                 "author": "RF Spectrum Simulator",
                 "comment": "Press F5. A -70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and the LNA (both from Touchstone files), an image-reject filter, a mixer (LO 3.0 GHz, IF 500 MHz), an IF filter, an IF amplifier and a 12-bit ADC. The Cascade tab shows the Friis noise figure and the intercept points; the Channel / ACLR tab shows the signal power, and compare the noise floor at each scope. Try: change the ADC resolution or its full scale.",
                 "company": "RF Spectrum Simulator - examples",
-                "date": "2026-11-30",
+                "date": "2026-12-09",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "5G NR n78 receiver: RF front-end, down-conversion and ADC"
@@ -313,9 +326,8 @@
                         "id": 1,
                         "name": "VNA",
                         "parameters": {
+                            "display": "Network 1",
                             "points": 401,
-                            "sparamFile": "",
-                            "sparamSource": "Built-in model",
                             "startMHz": 3000,
                             "stopMHz": 4000
                         },
@@ -327,14 +339,17 @@
                         "id": 2,
                         "name": "n78 band filter",
                         "parameters": {
+                            "approximation": "Butterworth",
                             "bandwidthMHz": 40,
                             "centerMHz": 2140,
                             "insertionLossDb": 1,
                             "order": 4,
                             "passbandReturnLossDb": 20,
                             "response": "Band-pass",
+                            "rippleDb": 0.5,
                             "sparamFile": ":/examples/touchstone/n78_bandpass_filter.s2p",
-                            "sparamSource": "Touchstone file"
+                            "sparamSource": "Touchstone file",
+                            "stopbandDb": 40
                         },
                         "type": "Filter",
                         "x": 260,
@@ -363,14 +378,17 @@
                         "id": 4,
                         "name": "Image reject filter",
                         "parameters": {
+                            "approximation": "Butterworth",
                             "bandwidthMHz": 200,
                             "centerMHz": 3500,
                             "insertionLossDb": 1.5,
                             "order": 4,
                             "passbandReturnLossDb": 20,
                             "response": "Band-pass",
+                            "rippleDb": 0.5,
                             "sparamFile": "",
-                            "sparamSource": "Built-in model"
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
                         },
                         "type": "Filter",
                         "x": 660,
@@ -399,14 +417,17 @@
                         "id": 6,
                         "name": "IF filter",
                         "parameters": {
+                            "approximation": "Butterworth",
                             "bandwidthMHz": 120,
                             "centerMHz": 500,
                             "insertionLossDb": 2,
                             "order": 5,
                             "passbandReturnLossDb": 20,
                             "response": "Band-pass",
+                            "rippleDb": 0.5,
                             "sparamFile": "",
-                            "sparamSource": "Built-in model"
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
                         },
                         "type": "Filter",
                         "x": 1060,
@@ -458,7 +479,7 @@
                 "author": "RF Spectrum Simulator",
                 "comment": "Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF filter at 500 MHz is evaluated at the right frequency for every RF sweep point (the x axis is the RF frequency). Compare S21 with the n78 band 3300 - 3800 MHz.",
                 "company": "RF Spectrum Simulator - examples",
-                "date": "2026-11-30",
+                "date": "2026-12-09",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "Receiver front-end: S-parameters from Touchstone files"

@@ -245,6 +245,46 @@ void writeCascades(Report& r, const ReportCellData& d, int number) {
     }
 }
 
+/// Same trace colours as the main window (chosen by block id).
+QColor traceColorFor(int blockId) {
+    static const QList<QColor> colors = {"#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#8c564b", "#e377c2", "#17becf"};
+    return colors[blockId % colors.size()];
+}
+
+/// One overview page per spectrum display that shows more than one scope: all its traces on one plot,
+/// followed by the channel measurements of those scopes (the display is chosen in each Scope's properties).
+void writeDisplays(Report& r, const ReportCellData& d, int number) {
+    std::map<QString, std::vector<const ScopeBlock*>> groups;
+    for (const auto& block : d.cell->circuit.blocks()) {
+        const auto* scope = dynamic_cast<const ScopeBlock*>(block.get());
+        if (scope && scope->isShown() && d.spectra.count(block->id())) groups[scope->displayName()].push_back(scope);
+    }
+    for (const auto& [display, scopes] : groups) {
+        if (scopes.size() < 2) continue;
+        r.newPage();
+        r.heading(QString("%1. %2 — %3 (all traces)").arg(number).arg(d.cell->name, display), 30);
+        QVector<SpectrumPlot::Trace> traces;
+        std::vector<QStringList> rows;
+        for (const ScopeBlock* scope : scopes) {
+            const Spectrum& spectrum = d.spectra.at(scope->id());
+            traces.append({scope->id(), scope->name(), spectrum, traceColorFor(scope->id()), {}});
+            const ChannelPlan plan = scope->channelPlan();
+            if (!plan.enabled) continue;
+            for (const ChannelResult& c : measureChannels(spectrum, plan).channels) {
+                rows.push_back({scope->name(), c.label, QString::number(c.centerHz / 1e6, 'f', 3), db(c.powerDbm), c.isMain ? QString("—") : db(c.aclrDb)});
+            }
+        }
+        SpectrumPlot plot;
+        plot.setTraces(traces);
+        const int height = std::min(r.remaining() - (rows.empty() ? 40 : 330), 660);
+        r.widget(plot, QSize(1100, 480), QRect(r.content().left(), r.y(), r.content().width(), std::max(300, height)));
+        r.gap(std::max(300, height) + 12);
+        if (!rows.empty()) {
+            r.table({"Scope", "Channel", "Center (MHz)", "Power (dBm)", "ACLR (dB)"}, {520, 220, 240, 220, 200}, rows, 17, {false, false, true, true, true});
+        }
+    }
+}
+
 void writeScopes(Report& r, const ReportCellData& d, int number) {
     static const QList<QColor> colors = {"#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#8c564b", "#e377c2", "#17becf"};
     for (const auto& block : d.cell->circuit.blocks()) {
@@ -254,7 +294,7 @@ void writeScopes(Report& r, const ReportCellData& d, int number) {
         if (it == d.spectra.end()) continue;
 
         r.newPage();
-        r.heading(QString("%1. %2 — %3").arg(number).arg(d.cell->name, block->name()), 30);
+        r.heading(QString("%1. %2 — %3  [%4]").arg(number).arg(d.cell->name, block->name(), scope->displayName()), 30);
 
         SpectrumPlot::Trace trace{block->id(), block->name(), it->second, colors[block->id() % colors.size()], {}};
         const ChannelPlan plan = scope->channelPlan();
@@ -369,6 +409,7 @@ bool exportPdfReport(const QString& path, const QString& projectName, const std:
         writeSchematic(report, d, number);
         writeBlocks(report, d, number);
         writeCascades(report, d, number);
+        writeDisplays(report, d, number);
         writeScopes(report, d, number);
         writeNetwork(report, d, number);
         ++number;

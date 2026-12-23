@@ -102,6 +102,7 @@ $(document).ready(function(){initNavTree('MainWindow_8h.html',''); initResizable
 <div class="textblock"><code>#include &lt;map&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;QMainWindow&gt;</code><br />
+<code>#include &lt;QString&gt;</code><br />
 <code>#include &quot;<a class="el" href="CascadeAnalysis_8h_source.html">core/CascadeAnalysis.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="NetworkAnalysis_8h_source.html">core/NetworkAnalysis.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Project_8h_source.html">core/Project.h</a>&quot;</code><br />
@@ -126,9 +127,10 @@ Namespaces</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Application window. </p>
-<p>A ribbon with the block symbols sits above the schematic. A project is a set of cells, shown as tabs above the schematic sheet. For the current cell the bottom area has two analyzers:</p><ul>
-<li>Spectrum analyzer: scope traces, markers, channel power / ACLR, cascade budget, log;</li>
-<li>Network analyzer: S-parameters (magnitude, phase, Smith chart). </li>
+<p>A ribbon with the block symbols sits above the schematic. A project is a set of cells, shown as tabs above the schematic sheet. The instruments are <b>display windows</b> (dock widgets at the bottom, tabbed by default; drag a tab out to get a separate window):</p><ul>
+<li>"Spectrum 1..6": scope traces, markers, channel power / ACLR. Every Scope chooses its display in its properties;</li>
+<li>"Network 1..4": S-parameters (magnitude, phase, Smith chart); every Network Analyzer chooses its display;</li>
+<li>"Cascade" (gain / noise figure budget) and "Log". The last simulation type that was run (spectrum or S-parameters) is repeated automatically after every change (Simulation &gt; Auto re-run). </li>
 </ul>
 
 <p class="definition">Definition in file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['type_0',['Type',['../structrf_1_1Parameter.html#a1f6c95fc25df43525cdff82f7f1e27cd',1,'rf::Parameter']]]
+  ['mode_0',['Mode',['../classrf_1_1SourceBlock.html#a7e34ef1386236b6b5ce3d674c3737bbb',1,'rf::SourceBlock']]]
 ];

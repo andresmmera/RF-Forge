@@ -9,5 +9,6 @@ var group__gui =
     [ "SchematicScene.h", "SchematicScene_8h.html", null ],
     [ "SchematicView.h", "SchematicView_8h.html", null ],
     [ "SheetDialog.h", "SheetDialog_8h.html", null ],
+    [ "SpectrumDisplay.h", "SpectrumDisplay_8h.html", null ],
     [ "Style.h", "Style_8h.html", null ]
 ];

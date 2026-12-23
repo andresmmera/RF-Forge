@@ -93,6 +93,7 @@ $(document).ready(function(){initNavTree('classrf_1_1MainWindow.html',''); initR
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pri-types">Private Types</a> &#124;
 <a href="#pri-methods">Private Member Functions</a> &#124;
 <a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="classrf_1_1MainWindow-members.html">List of all members</a>  </div>
@@ -116,7 +117,7 @@ $(document).ready(function(){initNavTree('classrf_1_1MainWindow.html',''); initR
 <div id="dynsection-1-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-1-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classrf_1_1MainWindow__coll__graph.svg" width="2362" height="5287"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="classrf_1_1MainWindow__coll__graph.svg" width="2371" height="5716"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -135,6 +136,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:afc3f1323130b7017fae71b9b52c718aa" id="r_afc3f1323130b7017fae71b9b52c718aa"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#afc3f1323130b7017fae71b9b52c718aa">exportReportTo</a> (const QString &amp;path, QString *error=nullptr)</td></tr>
 <tr class="memdesc:afc3f1323130b7017fae71b9b52c718aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simulates what is needed and writes the PDF report (no dialogs).  <br /></td></tr>
 <tr class="separator:afc3f1323130b7017fae71b9b52c718aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-types" name="pri-types"></a>
+Private Types</h2></td></tr>
+<tr class="memitem:ab8eeb71af7e0611a21960aedd18a3fcf" id="r_ab8eeb71af7e0611a21960aedd18a3fcf"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ab8eeb71af7e0611a21960aedd18a3fcf">RunKind</a> { <a class="el" href="classrf_1_1MainWindow.html#ab8eeb71af7e0611a21960aedd18a3fcfa6adf97f83acf6453d4a6a4b1070f3754">None</a>
+, <a class="el" href="classrf_1_1MainWindow.html#ab8eeb71af7e0611a21960aedd18a3fcfac0d49cbee3b571a77b483aaceb20270f">Spectrum</a>
+, <a class="el" href="classrf_1_1MainWindow.html#ab8eeb71af7e0611a21960aedd18a3fcfaeec89088ee408b80387155272b113256">Network</a>
+ }</td></tr>
+<tr class="memdesc:ab8eeb71af7e0611a21960aedd18a3fcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which analysis was run last in a cell; it is repeated automatically after changes.  <a href="classrf_1_1MainWindow.html#ab8eeb71af7e0611a21960aedd18a3fcf">More...</a><br /></td></tr>
+<tr class="separator:ab8eeb71af7e0611a21960aedd18a3fcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -167,9 +177,13 @@ Private Member Functions</h2></td></tr>
 <tr class="memdesc:a2b2085b4c326bd62125139a8d7f608e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">S-parameter sweep of the current cell (F6).  <br /></td></tr>
 <tr class="separator:a2b2085b4c326bd62125139a8d7f608e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:add0fa7d468bcc406e55e9cf6d3f545f3" id="r_add0fa7d468bcc406e55e9cf6d3f545f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#add0fa7d468bcc406e55e9cf6d3f545f3">onCircuitEdited</a> ()</td></tr>
+<tr class="memdesc:add0fa7d468bcc406e55e9cf6d3f545f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">A structural edit (block added/removed, wire made/removed).  <br /></td></tr>
 <tr class="separator:add0fa7d468bcc406e55e9cf6d3f545f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae12b0bcf45ee5bba73a5d9037c12e5c7" id="r_ae12b0bcf45ee5bba73a5d9037c12e5c7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ae12b0bcf45ee5bba73a5d9037c12e5c7">onParameterChanged</a> (const QString &amp;key)</td></tr>
+<tr class="memdesc:ae12b0bcf45ee5bba73a5d9037c12e5c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">A block name or parameter changed; <code>key</code> says which ("name" for the name).  <br /></td></tr>
+<tr class="separator:ae12b0bcf45ee5bba73a5d9037c12e5c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8efb0ed0ba06eb64f6c1d0bbcdefe171" id="r_a8efb0ed0ba06eb64f6c1d0bbcdefe171"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a8efb0ed0ba06eb64f6c1d0bbcdefe171">updatePlot</a> ()</td></tr>
-<tr class="memdesc:a8efb0ed0ba06eb64f6c1d0bbcdefe171"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuilds the spectrum traces, measurements and budgets from cached data (cheap, no FFT).  <br /></td></tr>
+<tr class="memdesc:a8efb0ed0ba06eb64f6c1d0bbcdefe171"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rebuilds the spectrum displays and the cascade table from cached data (cheap, no FFT).  <br /></td></tr>
 <tr class="separator:a8efb0ed0ba06eb64f6c1d0bbcdefe171"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1f69e32213369f5a8412913fd42721f1" id="r_a1f69e32213369f5a8412913fd42721f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a1f69e32213369f5a8412913fd42721f1">recomputeSpectra</a> ()</td></tr>
 <tr class="memdesc:a1f69e32213369f5a8412913fd42721f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recomputes the cached spectrum of every scope (after Run or an FFT size change).  <br /></td></tr>
@@ -185,6 +199,19 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a83aeecb35998e4f1a89d3f530ab18460" id="r_a83aeecb35998e4f1a89d3f530ab18460"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a83aeecb35998e4f1a89d3f530ab18460">populateExamplesMenu</a> ()</td></tr>
 <tr class="memdesc:a83aeecb35998e4f1a89d3f530ab18460"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lists the example projects embedded in the executable (":/examples").  <br /></td></tr>
 <tr class="separator:a83aeecb35998e4f1a89d3f530ab18460"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ee1dfe81c7e9884ff0111da35ee19d6" id="r_a1ee1dfe81c7e9884ff0111da35ee19d6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1SpectrumDisplay.html">SpectrumDisplay</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a1ee1dfe81c7e9884ff0111da35ee19d6">spectrumDisplay</a> (const QString &amp;name)</td></tr>
+<tr class="memdesc:a1ee1dfe81c7e9884ff0111da35ee19d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The spectrum display with this name; created (and docked) on first use.  <br /></td></tr>
+<tr class="separator:a1ee1dfe81c7e9884ff0111da35ee19d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac31c9b6d9f098941fa8bb34d08c36142" id="r_ac31c9b6d9f098941fa8bb34d08c36142"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1SParamView.html">SParamView</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ac31c9b6d9f098941fa8bb34d08c36142">networkDisplay</a> (const QString &amp;name)</td></tr>
+<tr class="separator:ac31c9b6d9f098941fa8bb34d08c36142"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa4073bc358a54ee075cf5f0bf1b76e8" id="r_aaa4073bc358a54ee075cf5f0bf1b76e8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#aaa4073bc358a54ee075cf5f0bf1b76e8">addBottomDock</a> (QDockWidget *dock)</td></tr>
+<tr class="memdesc:aaa4073bc358a54ee075cf5f0bf1b76e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">All bottom docks are tabbed with the first one; the user can drag a tab out into its own window.  <br /></td></tr>
+<tr class="separator:aaa4073bc358a54ee075cf5f0bf1b76e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa1ae0cce31bb1e337534a49443bf510c" id="r_aa1ae0cce31bb1e337534a49443bf510c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#aa1ae0cce31bb1e337534a49443bf510c">updateNetworkDisplays</a> ()</td></tr>
+<tr class="memdesc:aa1ae0cce31bb1e337534a49443bf510c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows each analyzer's sweep in the display it selected; unused displays (except "Network 1") are removed.  <br /></td></tr>
+<tr class="separator:aa1ae0cce31bb1e337534a49443bf510c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab13f6bf52624c53cf661d068a0eb7826" id="r_ab13f6bf52624c53cf661d068a0eb7826"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ab13f6bf52624c53cf661d068a0eb7826">clearDisplayMarkers</a> ()</td></tr>
+<tr class="separator:ab13f6bf52624c53cf661d068a0eb7826"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a68ce7ef93e3e99ea941f8195699897c2" id="r_a68ce7ef93e3e99ea941f8195699897c2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a68ce7ef93e3e99ea941f8195699897c2">addCellView</a> (<a class="el" href="structrf_1_1Project_1_1Cell.html">Project::Cell</a> &amp;cell, bool select)</td></tr>
 <tr class="separator:a68ce7ef93e3e99ea941f8195699897c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abc6566ec5df8de1ef93e4950d50f6b59" id="r_abc6566ec5df8de1ef93e4950d50f6b59"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#abc6566ec5df8de1ef93e4950d50f6b59">destroyCellViews</a> ()</td></tr>
@@ -204,6 +231,14 @@ Private Member Functions</h2></td></tr>
 <tr class="separator:a06b15a349ee214b28e9ded12f6f4a8e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5d36cea5e2c002cddc7060830939546e" id="r_a5d36cea5e2c002cddc7060830939546e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a5d36cea5e2c002cddc7060830939546e">computeSpectra</a> (<a class="el" href="structrf_1_1MainWindow_1_1CellView.html">CellView</a> &amp;view)</td></tr>
 <tr class="separator:a5d36cea5e2c002cddc7060830939546e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46bcbcfb6d90fc4798078f3057d95c2d" id="r_a46bcbcfb6d90fc4798078f3057d95c2d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a46bcbcfb6d90fc4798078f3057d95c2d">doSimulation</a> (bool interactive)</td></tr>
+<tr class="memdesc:a46bcbcfb6d90fc4798078f3057d95c2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time-domain run of the current cell.  <br /></td></tr>
+<tr class="separator:a46bcbcfb6d90fc4798078f3057d95c2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0503325ce30b8e006a7cc97a69086884" id="r_a0503325ce30b8e006a7cc97a69086884"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a0503325ce30b8e006a7cc97a69086884">doNetworkAnalysis</a> (bool interactive)</td></tr>
+<tr class="separator:a0503325ce30b8e006a7cc97a69086884"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8cb1de94389a8fce1d056b4428e156ac" id="r_a8cb1de94389a8fce1d056b4428e156ac"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a8cb1de94389a8fce1d056b4428e156ac">scheduleRerun</a> ()</td></tr>
+<tr class="memdesc:a8cb1de94389a8fce1d056b4428e156ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repeats the last analysis of the current cell shortly after a change (debounced).  <br /></td></tr>
+<tr class="separator:a8cb1de94389a8fce1d056b4428e156ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aba2048b9fe11666a823a3c3bb01d2fbb" id="r_aba2048b9fe11666a823a3c3bb01d2fbb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#aba2048b9fe11666a823a3c3bb01d2fbb">loadProjectFile</a> (const QString &amp;path, bool isExample)</td></tr>
 <tr class="memdesc:aba2048b9fe11666a823a3c3bb01d2fbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a project from a file or from the embedded resources.  <br /></td></tr>
 <tr class="separator:aba2048b9fe11666a823a3c3bb01d2fbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -220,40 +255,77 @@ Private Attributes</h2></td></tr>
 <tr class="separator:a5c2d98b1b7e23fe405a5955de93a2f45"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a891a98a1da8bb3172da5d54a71115002" id="r_a891a98a1da8bb3172da5d54a71115002"><td class="memItemLeft" align="right" valign="top">QString&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a891a98a1da8bb3172da5d54a71115002">currentFile_</a></td></tr>
 <tr class="separator:a891a98a1da8bb3172da5d54a71115002"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afdf42ab659f9f62311eff5a5ccd80459" id="r_afdf42ab659f9f62311eff5a5ccd80459"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1Ribbon.html">Ribbon</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#afdf42ab659f9f62311eff5a5ccd80459">ribbon_</a></td></tr>
+<tr class="memitem:afdf42ab659f9f62311eff5a5ccd80459" id="r_afdf42ab659f9f62311eff5a5ccd80459"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1Ribbon.html">Ribbon</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#afdf42ab659f9f62311eff5a5ccd80459">ribbon_</a> = nullptr</td></tr>
 <tr class="separator:afdf42ab659f9f62311eff5a5ccd80459"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a958ba694f1e2b904456c15259e935ad9" id="r_a958ba694f1e2b904456c15259e935ad9"><td class="memItemLeft" align="right" valign="top">QTabBar *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a958ba694f1e2b904456c15259e935ad9">cellTabs_</a></td></tr>
+<tr class="memitem:a958ba694f1e2b904456c15259e935ad9" id="r_a958ba694f1e2b904456c15259e935ad9"><td class="memItemLeft" align="right" valign="top">QTabBar *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a958ba694f1e2b904456c15259e935ad9">cellTabs_</a> = nullptr</td></tr>
 <tr class="separator:a958ba694f1e2b904456c15259e935ad9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad57d25fd471297e9b767814469b4df86" id="r_ad57d25fd471297e9b767814469b4df86"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1SchematicView.html">SchematicView</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ad57d25fd471297e9b767814469b4df86">view_</a></td></tr>
+<tr class="memitem:ad57d25fd471297e9b767814469b4df86" id="r_ad57d25fd471297e9b767814469b4df86"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1SchematicView.html">SchematicView</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ad57d25fd471297e9b767814469b4df86">view_</a> = nullptr</td></tr>
 <tr class="separator:ad57d25fd471297e9b767814469b4df86"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2898a66e837be9f02f1f283b552e2881" id="r_a2898a66e837be9f02f1f283b552e2881"><td class="memItemLeft" align="right" valign="top">QTabWidget *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a2898a66e837be9f02f1f283b552e2881">analyzerTabs_</a></td></tr>
-<tr class="separator:a2898a66e837be9f02f1f283b552e2881"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a75805ab2386bdbdac56e930b20282d23" id="r_a75805ab2386bdbdac56e930b20282d23"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1SpectrumPlot.html">SpectrumPlot</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a75805ab2386bdbdac56e930b20282d23">plot_</a></td></tr>
-<tr class="separator:a75805ab2386bdbdac56e930b20282d23"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a41daf97228afee8ce8a7cc16e9b50f9f" id="r_a41daf97228afee8ce8a7cc16e9b50f9f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1MarkerPanel.html">MarkerPanel</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a41daf97228afee8ce8a7cc16e9b50f9f">markerPanel_</a></td></tr>
-<tr class="separator:a41daf97228afee8ce8a7cc16e9b50f9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5013907941185154b03bf3572e5f51ae" id="r_a5013907941185154b03bf3572e5f51ae"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1ChannelPanel.html">ChannelPanel</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a5013907941185154b03bf3572e5f51ae">channelPanel_</a></td></tr>
-<tr class="separator:a5013907941185154b03bf3572e5f51ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8cd9d56fe38fa7336efa6915c48c2f73" id="r_a8cd9d56fe38fa7336efa6915c48c2f73"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1CascadePanel.html">CascadePanel</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a8cd9d56fe38fa7336efa6915c48c2f73">cascadePanel_</a></td></tr>
+<tr class="memitem:a8cd9d56fe38fa7336efa6915c48c2f73" id="r_a8cd9d56fe38fa7336efa6915c48c2f73"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1CascadePanel.html">CascadePanel</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a8cd9d56fe38fa7336efa6915c48c2f73">cascadePanel_</a> = nullptr</td></tr>
 <tr class="separator:a8cd9d56fe38fa7336efa6915c48c2f73"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac289f60d47b7ef70429f82f89e62522b" id="r_ac289f60d47b7ef70429f82f89e62522b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1SParamView.html">SParamView</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ac289f60d47b7ef70429f82f89e62522b">sparamView_</a></td></tr>
-<tr class="separator:ac289f60d47b7ef70429f82f89e62522b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac75081c1ffc38204b4cea9d889a8c4f5" id="r_ac75081c1ffc38204b4cea9d889a8c4f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1PropertyEditor.html">PropertyEditor</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ac75081c1ffc38204b4cea9d889a8c4f5">properties_</a></td></tr>
+<tr class="memitem:ac75081c1ffc38204b4cea9d889a8c4f5" id="r_ac75081c1ffc38204b4cea9d889a8c4f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classrf_1_1PropertyEditor.html">PropertyEditor</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ac75081c1ffc38204b4cea9d889a8c4f5">properties_</a> = nullptr</td></tr>
 <tr class="separator:ac75081c1ffc38204b4cea9d889a8c4f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adbcac2802e50b1808baf7e9bad72d7e1" id="r_adbcac2802e50b1808baf7e9bad72d7e1"><td class="memItemLeft" align="right" valign="top">QPlainTextEdit *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#adbcac2802e50b1808baf7e9bad72d7e1">logView_</a></td></tr>
+<tr class="memitem:adbcac2802e50b1808baf7e9bad72d7e1" id="r_adbcac2802e50b1808baf7e9bad72d7e1"><td class="memItemLeft" align="right" valign="top">QPlainTextEdit *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#adbcac2802e50b1808baf7e9bad72d7e1">logView_</a> = nullptr</td></tr>
 <tr class="separator:adbcac2802e50b1808baf7e9bad72d7e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab629c14f60ca12889dbd804dd84ea4d6" id="r_ab629c14f60ca12889dbd804dd84ea4d6"><td class="memItemLeft" align="right" valign="top">QComboBox *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ab629c14f60ca12889dbd804dd84ea4d6">fftSizeCombo_</a></td></tr>
+<tr class="memitem:ab629c14f60ca12889dbd804dd84ea4d6" id="r_ab629c14f60ca12889dbd804dd84ea4d6"><td class="memItemLeft" align="right" valign="top">QComboBox *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#ab629c14f60ca12889dbd804dd84ea4d6">fftSizeCombo_</a> = nullptr</td></tr>
 <tr class="separator:ab629c14f60ca12889dbd804dd84ea4d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a33945e5b77169023d6518860e3fedcf2" id="r_a33945e5b77169023d6518860e3fedcf2"><td class="memItemLeft" align="right" valign="top">QSpinBox *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a33945e5b77169023d6518860e3fedcf2">rangeSpin_</a></td></tr>
+<tr class="memitem:a33945e5b77169023d6518860e3fedcf2" id="r_a33945e5b77169023d6518860e3fedcf2"><td class="memItemLeft" align="right" valign="top">QSpinBox *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a33945e5b77169023d6518860e3fedcf2">rangeSpin_</a> = nullptr</td></tr>
 <tr class="separator:a33945e5b77169023d6518860e3fedcf2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a42ea1451219a5734e11d6f35c511a6f1" id="r_a42ea1451219a5734e11d6f35c511a6f1"><td class="memItemLeft" align="right" valign="top">QMenu *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a42ea1451219a5734e11d6f35c511a6f1">examplesMenu_</a> = nullptr</td></tr>
 <tr class="separator:a42ea1451219a5734e11d6f35c511a6f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:add4522666db23b2fa0a299a7a22207db" id="r_add4522666db23b2fa0a299a7a22207db"><td class="memItemLeft" align="right" valign="top">QAction *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#add4522666db23b2fa0a299a7a22207db">autoRunAction_</a> = nullptr</td></tr>
+<tr class="separator:add4522666db23b2fa0a299a7a22207db"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afc738820e32022f332f6f36a420cde20" id="r_afc738820e32022f332f6f36a420cde20"><td class="memItemLeft" align="right" valign="top">QTimer *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#afc738820e32022f332f6f36a420cde20">rerunTimer_</a> = nullptr</td></tr>
+<tr class="separator:afc738820e32022f332f6f36a420cde20"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2b9a5befb0410d52fd866ecb796c206a" id="r_a2b9a5befb0410d52fd866ecb796c206a"><td class="memItemLeft" align="right" valign="top">QDockWidget *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a2b9a5befb0410d52fd866ecb796c206a">bottomAnchor_</a> = nullptr</td></tr>
+<tr class="memdesc:a2b9a5befb0410d52fd866ecb796c206a"><td class="mdescLeft">&#160;</td><td class="mdescRight">First bottom dock; the others are tabbed with it.  <br /></td></tr>
+<tr class="separator:a2b9a5befb0410d52fd866ecb796c206a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d6958d1237a52d968df11ecb5be6fca" id="r_a7d6958d1237a52d968df11ecb5be6fca"><td class="memItemLeft" align="right" valign="top">std::map&lt; QString, QDockWidget * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a7d6958d1237a52d968df11ecb5be6fca">spectrumDocks_</a></td></tr>
+<tr class="separator:a7d6958d1237a52d968df11ecb5be6fca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a99c3bf24c1265a8dc30c2759c17cfcec" id="r_a99c3bf24c1265a8dc30c2759c17cfcec"><td class="memItemLeft" align="right" valign="top">std::map&lt; QString, <a class="el" href="classrf_1_1SpectrumDisplay.html">SpectrumDisplay</a> * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a99c3bf24c1265a8dc30c2759c17cfcec">spectrumDisplays_</a></td></tr>
+<tr class="separator:a99c3bf24c1265a8dc30c2759c17cfcec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a00d383e380c4cb26a52c16afa6fd7293" id="r_a00d383e380c4cb26a52c16afa6fd7293"><td class="memItemLeft" align="right" valign="top">std::map&lt; QString, QDockWidget * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a00d383e380c4cb26a52c16afa6fd7293">networkDocks_</a></td></tr>
+<tr class="separator:a00d383e380c4cb26a52c16afa6fd7293"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a4a5d31b0a9dff831fde203bf41e167" id="r_a3a4a5d31b0a9dff831fde203bf41e167"><td class="memItemLeft" align="right" valign="top">std::map&lt; QString, <a class="el" href="classrf_1_1SParamView.html">SParamView</a> * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1MainWindow.html#a3a4a5d31b0a9dff831fde203bf41e167">networkDisplays_</a></td></tr>
+<tr class="separator:a3a4a5d31b0a9dff831fde203bf41e167"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Main application window (see the file description). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00043">43</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00049">49</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="ab8eeb71af7e0611a21960aedd18a3fcf" name="ab8eeb71af7e0611a21960aedd18a3fcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8eeb71af7e0611a21960aedd18a3fcf">&#9670;&#160;</a></span>RunKind</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="classrf_1_1MainWindow.html#ab8eeb71af7e0611a21960aedd18a3fcf">rf::MainWindow::RunKind</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Which analysis was run last in a cell; it is repeated automatically after changes. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ab8eeb71af7e0611a21960aedd18a3fcfa6adf97f83acf6453d4a6a4b1070f3754" name="ab8eeb71af7e0611a21960aedd18a3fcfa6adf97f83acf6453d4a6a4b1070f3754"></a>None&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ab8eeb71af7e0611a21960aedd18a3fcfac0d49cbee3b571a77b483aaceb20270f" name="ab8eeb71af7e0611a21960aedd18a3fcfac0d49cbee3b571a77b483aaceb20270f"></a>Spectrum&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ab8eeb71af7e0611a21960aedd18a3fcfaeec89088ee408b80387155272b113256" name="ab8eeb71af7e0611a21960aedd18a3fcfaeec89088ee408b80387155272b113256"></a>Network&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00091">91</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5dc9686a603e0cfbc4ff6ed631c1bfff" name="a5dc9686a603e0cfbc4ff6ed631c1bfff"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5dc9686a603e0cfbc4ff6ed631c1bfff">&#9670;&#160;</a></span>MainWindow()</h2>
 
@@ -269,7 +341,7 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00064">64</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00065">65</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -292,7 +364,7 @@ Private Attributes</h2></td></tr>
 
 <p>Loads a project file (or ":/examples/..." resource). Returns false on failure. </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00599">599</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00712">712</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="main_8cpp_source.html#l00011">main()</a>.</p>
 
@@ -328,9 +400,9 @@ Private Attributes</h2></td></tr>
 <p>Simulates every cell that has scopes (or analyzers) but no results yet, then writes the PDF.</p>
 <p>Used by the "Export report" command and by the command-line mode. </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00611">611</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00724">724</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00601">exportPdf()</a>, and <a class="el" href="main_8cpp_source.html#l00011">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="main_8cpp_source.html#l00011">main()</a>.</p>
 
 </div>
 </div>
@@ -357,9 +429,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00526">526</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00639">639</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>.</p>
 
 </div>
 </div>
@@ -386,9 +458,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00567">567</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00680">680</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -415,9 +487,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00572">572</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00685">685</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -444,9 +516,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00574">574</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00687">687</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00572">saveProject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -473,9 +545,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00601">601</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00714">714</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -502,9 +574,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00360">360</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00356">356</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -531,9 +603,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00362">362</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00358">358</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -560,9 +632,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00368">368</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00364">364</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -589,9 +661,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00395">395</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00391">391</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -618,9 +690,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00383">383</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00379">379</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -648,9 +720,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00337">337</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00333">333</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00326">rebuildCellViews()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -679,9 +751,9 @@ Private Attributes</h2></td></tr>
 
 <p>Time-domain run of the current cell (F5). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00443">443</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00439">439</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -710,9 +782,9 @@ Private Attributes</h2></td></tr>
 
 <p>S-parameter sweep of the current cell (F6). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00456">456</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00440">440</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -739,9 +811,43 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00510">510</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p>A structural edit (block added/removed, wire made/removed). </p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00616">616</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>.</p>
+
+</div>
+</div>
+<a id="ae12b0bcf45ee5bba73a5d9037c12e5c7" name="ae12b0bcf45ee5bba73a5d9037c12e5c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae12b0bcf45ee5bba73a5d9037c12e5c7">&#9670;&#160;</a></span>onParameterChanged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::onParameterChanged </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>key</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A block name or parameter changed; <code>key</code> says which ("name" for the name). </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00622">622</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>.</p>
 
 </div>
 </div>
@@ -768,11 +874,12 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Rebuilds the spectrum traces, measurements and budgets from cached data (cheap, no FFT). </p>
+<p>Rebuilds the spectrum displays and the cascade table from cached data (cheap, no FFT). </p>
+<p>Distributes the scope traces over the spectrum displays the scopes selected, creates displays that are now in use and removes the ones that are not ("Spectrum 1" always stays). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00479">479</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00560">560</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00611">exportReportTo()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00510">onCircuitEdited()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00443">runSimulation()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -801,9 +908,9 @@ Private Attributes</h2></td></tr>
 
 <p>Recomputes the cached spectrum of every scope (after Run or an FFT size change). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00471">471</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00479">479</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -830,9 +937,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00641">641</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00754">754</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -859,9 +966,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00658">658</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00771">771</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -888,9 +995,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00079">79</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00077">77</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>.</p>
 
 </div>
 </div>
@@ -917,9 +1024,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00175">175</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00156">156</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>.</p>
 
 </div>
 </div>
@@ -948,9 +1055,161 @@ Private Attributes</h2></td></tr>
 
 <p>Lists the example projects embedded in the executable (":/examples"). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00258">258</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00255">255</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
+
+</div>
+</div>
+<a id="a1ee1dfe81c7e9884ff0111da35ee19d6" name="a1ee1dfe81c7e9884ff0111da35ee19d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ee1dfe81c7e9884ff0111da35ee19d6">&#9670;&#160;</a></span>spectrumDisplay()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classrf_1_1SpectrumDisplay.html">SpectrumDisplay</a> * rf::MainWindow::spectrumDisplay </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The spectrum display with this name; created (and docked) on first use. </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00500">500</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
+
+</div>
+</div>
+<a id="ac31c9b6d9f098941fa8bb34d08c36142" name="ac31c9b6d9f098941fa8bb34d08c36142"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac31c9b6d9f098941fa8bb34d08c36142">&#9670;&#160;</a></span>networkDisplay()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classrf_1_1SParamView.html">SParamView</a> * rf::MainWindow::networkDisplay </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00515">515</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
+
+</div>
+</div>
+<a id="aaa4073bc358a54ee075cf5f0bf1b76e8" name="aaa4073bc358a54ee075cf5f0bf1b76e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa4073bc358a54ee075cf5f0bf1b76e8">&#9670;&#160;</a></span>addBottomDock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::addBottomDock </td>
+          <td>(</td>
+          <td class="paramtype">QDockWidget *&#160;</td>
+          <td class="paramname"><em>dock</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>All bottom docks are tabbed with the first one; the user can drag a tab out into its own window. </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00490">490</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
+
+</div>
+</div>
+<a id="aa1ae0cce31bb1e337534a49443bf510c" name="aa1ae0cce31bb1e337534a49443bf510c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1ae0cce31bb1e337534a49443bf510c">&#9670;&#160;</a></span>updateNetworkDisplays()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::updateNetworkDisplays </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Shows each analyzer's sweep in the display it selected; unused displays (except "Network 1") are removed. </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00534">534</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+</div>
+</div>
+<a id="ab13f6bf52624c53cf661d068a0eb7826" name="ab13f6bf52624c53cf661d068a0eb7826"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab13f6bf52624c53cf661d068a0eb7826">&#9670;&#160;</a></span>clearDisplayMarkers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::clearDisplayMarkers </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00529">529</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00305">destroyCellViews()</a>.</p>
 
 </div>
 </div>
@@ -988,9 +1247,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00281">281</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00362">duplicateCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00360">newCell()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00326">rebuildCellViews()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00278">278</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1017,9 +1274,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00308">308</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00526">newProject()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00326">rebuildCellViews()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00305">305</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1049,9 +1304,7 @@ Private Attributes</h2></td></tr>
 
 <p>Creates scenes + tabs for every project cell (used after loading). </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00326">326</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00526">newProject()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00322">322</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1078,9 +1331,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00302">302</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00299">299</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00395">deleteCell()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00326">rebuildCellViews()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>.</p>
 
 </div>
 </div>
@@ -1107,9 +1360,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00271">271</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00268">268</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -1136,9 +1389,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00276">276</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00273">273</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00510">onCircuitEdited()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00471">recomputeSpectra()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00456">runNetworkAnalysis()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00443">runSimulation()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00479">updatePlot()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -1176,9 +1429,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00419">419</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00428">computeSpectra()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00415">415</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1206,9 +1457,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00437">437</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00611">exportReportTo()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00443">runSimulation()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00433">433</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1236,9 +1485,100 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00428">428</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00424">424</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00471">recomputeSpectra()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00437">simulateCell()</a>.</p>
+</div>
+</div>
+<a id="a46bcbcfb6d90fc4798078f3057d95c2d" name="a46bcbcfb6d90fc4798078f3057d95c2d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46bcbcfb6d90fc4798078f3057d95c2d">&#9670;&#160;</a></span>doSimulation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::doSimulation </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>interactive</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Time-domain run of the current cell. </p>
+<p><code>interactive</code> (user pressed Run) also brings the first spectrum display to the front; the automatic re-run leaves the window arrangement alone. </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00444">444</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
+
+</div>
+</div>
+<a id="a0503325ce30b8e006a7cc97a69086884" name="a0503325ce30b8e006a7cc97a69086884"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0503325ce30b8e006a7cc97a69086884">&#9670;&#160;</a></span>doNetworkAnalysis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::doNetworkAnalysis </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>interactive</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00458">458</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
+
+</div>
+</div>
+<a id="a8cb1de94389a8fce1d056b4428e156ac" name="a8cb1de94389a8fce1d056b4428e156ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8cb1de94389a8fce1d056b4428e156ac">&#9670;&#160;</a></span>scheduleRerun()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void rf::MainWindow::scheduleRerun </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Repeats the last analysis of the current cell shortly after a change (debounced). </p>
+<p>Repeats the last analysis of the current cell shortly after a change (debounced by a timer). </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00606">606</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1278,9 +1618,9 @@ Private Attributes</h2></td></tr>
 
 <p>Loads a project from a file or from the embedded resources. </p>
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00536">536</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00649">649</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00567">openProject()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00599">openProjectFile()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00258">populateExamplesMenu()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00255">populateExamplesMenu()</a>.</p>
 
 </div>
 </div>
@@ -1308,9 +1648,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00582">582</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00572">saveProject()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00574">saveProjectAs()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00695">695</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
 </div>
 </div>
@@ -1337,9 +1675,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00521">521</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8cpp_source.html#l00634">634</a> of file <a class="el" href="MainWindow_8cpp_source.html">MainWindow.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00526">newProject()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00582">saveTo()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>.</p>
 
 </div>
 </div>
@@ -1364,9 +1702,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00109">109</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00395">deleteCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00362">duplicateCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00383">editSheet()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00601">exportPdf()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00611">exportReportTo()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00360">newCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00526">newProject()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00326">rebuildCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00368">renameCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00574">saveProjectAs()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00582">saveTo()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00521">updateTitle()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00134">134</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
 </div>
 </div>
@@ -1390,9 +1726,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00110">110</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00135">135</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00271">currentScene()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00276">currentView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00395">deleteCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00383">editSheet()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00611">exportReportTo()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00368">renameCell()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00302">updateSheetNumbers()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00268">currentScene()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00273">currentView()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00299">updateSheetNumbers()</a>.</p>
 
 </div>
 </div>
@@ -1416,9 +1752,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00111">111</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00526">newProject()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00572">saveProject()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00582">saveTo()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00521">updateTitle()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00136">136</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
 </div>
 </div>
@@ -1432,7 +1766,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classrf_1_1Ribbon.html">Ribbon</a>* rf::MainWindow::ribbon_</td>
+          <td class="memname"><a class="el" href="classrf_1_1Ribbon.html">Ribbon</a>* rf::MainWindow::ribbon_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1442,9 +1776,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00113">113</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00138">138</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -1458,7 +1792,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">QTabBar* rf::MainWindow::cellTabs_</td>
+          <td class="memname">QTabBar* rf::MainWindow::cellTabs_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1468,9 +1802,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00114">114</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00139">139</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00271">currentScene()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00276">currentView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00395">deleteCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00362">duplicateCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00383">editSheet()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00326">rebuildCellViews()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00368">renameCell()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00268">currentScene()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00273">currentView()</a>.</p>
 
 </div>
 </div>
@@ -1484,7 +1818,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classrf_1_1SchematicView.html">SchematicView</a>* rf::MainWindow::view_</td>
+          <td class="memname"><a class="el" href="classrf_1_1SchematicView.html">SchematicView</a>* rf::MainWindow::view_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1494,113 +1828,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00115">115</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00140">140</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00395">deleteCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00383">editSheet()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>.</p>
-
-</div>
-</div>
-<a id="a2898a66e837be9f02f1f283b552e2881" name="a2898a66e837be9f02f1f283b552e2881"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2898a66e837be9f02f1f283b552e2881">&#9670;&#160;</a></span>analyzerTabs_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">QTabWidget* rf::MainWindow::analyzerTabs_</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00116">116</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00456">runNetworkAnalysis()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00443">runSimulation()</a>.</p>
-
-</div>
-</div>
-<a id="a75805ab2386bdbdac56e930b20282d23" name="a75805ab2386bdbdac56e930b20282d23"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a75805ab2386bdbdac56e930b20282d23">&#9670;&#160;</a></span>plot_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classrf_1_1SpectrumPlot.html">SpectrumPlot</a>* rf::MainWindow::plot_</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00117">117</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00479">updatePlot()</a>.</p>
-
-</div>
-</div>
-<a id="a41daf97228afee8ce8a7cc16e9b50f9f" name="a41daf97228afee8ce8a7cc16e9b50f9f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41daf97228afee8ce8a7cc16e9b50f9f">&#9670;&#160;</a></span>markerPanel_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classrf_1_1MarkerPanel.html">MarkerPanel</a>* rf::MainWindow::markerPanel_</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00118">118</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>.</p>
-
-</div>
-</div>
-<a id="a5013907941185154b03bf3572e5f51ae" name="a5013907941185154b03bf3572e5f51ae"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5013907941185154b03bf3572e5f51ae">&#9670;&#160;</a></span>channelPanel_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classrf_1_1ChannelPanel.html">ChannelPanel</a>* rf::MainWindow::channelPanel_</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00119">119</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00479">updatePlot()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00305">destroyCellViews()</a>.</p>
 
 </div>
 </div>
@@ -1614,7 +1844,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classrf_1_1CascadePanel.html">CascadePanel</a>* rf::MainWindow::cascadePanel_</td>
+          <td class="memname"><a class="el" href="classrf_1_1CascadePanel.html">CascadePanel</a>* rf::MainWindow::cascadePanel_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1624,35 +1854,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00120">120</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00141">141</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00479">updatePlot()</a>.</p>
-
-</div>
-</div>
-<a id="ac289f60d47b7ef70429f82f89e62522b" name="ac289f60d47b7ef70429f82f89e62522b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac289f60d47b7ef70429f82f89e62522b">&#9670;&#160;</a></span>sparamView_</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classrf_1_1SParamView.html">SParamView</a>* rf::MainWindow::sparamView_</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00121">121</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00456">runNetworkAnalysis()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -1666,7 +1870,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classrf_1_1PropertyEditor.html">PropertyEditor</a>* rf::MainWindow::properties_</td>
+          <td class="memname"><a class="el" href="classrf_1_1PropertyEditor.html">PropertyEditor</a>* rf::MainWindow::properties_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1676,9 +1880,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00122">122</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00142">142</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00281">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00395">deleteCell()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00308">destroyCellViews()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00064">MainWindow()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00278">addCellView()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00305">destroyCellViews()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00065">MainWindow()</a>.</p>
 
 </div>
 </div>
@@ -1692,7 +1896,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">QPlainTextEdit* rf::MainWindow::logView_</td>
+          <td class="memname">QPlainTextEdit* rf::MainWindow::logView_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1702,9 +1906,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00123">123</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00143">143</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00079">createLayout()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00337">onCellSelected()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00456">runNetworkAnalysis()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00443">runSimulation()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
 
 </div>
 </div>
@@ -1718,7 +1922,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">QComboBox* rf::MainWindow::fftSizeCombo_</td>
+          <td class="memname">QComboBox* rf::MainWindow::fftSizeCombo_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1728,9 +1932,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00124">124</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00144">144</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00428">computeSpectra()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00582">saveTo()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -1744,7 +1948,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">QSpinBox* rf::MainWindow::rangeSpin_</td>
+          <td class="memname">QSpinBox* rf::MainWindow::rangeSpin_ = nullptr</td>
         </tr>
       </table>
   </td>
@@ -1754,9 +1958,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00125">125</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00145">145</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00536">loadProjectFile()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00582">saveTo()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
 
 </div>
 </div>
@@ -1780,9 +1984,189 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00126">126</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00146">146</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00175">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00258">populateExamplesMenu()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00255">populateExamplesMenu()</a>.</p>
+
+</div>
+</div>
+<a id="add4522666db23b2fa0a299a7a22207db" name="add4522666db23b2fa0a299a7a22207db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add4522666db23b2fa0a299a7a22207db">&#9670;&#160;</a></span>autoRunAction_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QAction* rf::MainWindow::autoRunAction_ = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00147">147</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
+
+</div>
+</div>
+<a id="afc738820e32022f332f6f36a420cde20" name="afc738820e32022f332f6f36a420cde20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc738820e32022f332f6f36a420cde20">&#9670;&#160;</a></span>rerunTimer_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QTimer* rf::MainWindow::rerunTimer_ = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00148">148</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>.</p>
+
+</div>
+</div>
+<a id="a2b9a5befb0410d52fd866ecb796c206a" name="a2b9a5befb0410d52fd866ecb796c206a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b9a5befb0410d52fd866ecb796c206a">&#9670;&#160;</a></span>bottomAnchor_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QDockWidget* rf::MainWindow::bottomAnchor_ = nullptr</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>First bottom dock; the others are tabbed with it. </p>
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00150">150</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
+
+</div>
+</div>
+<a id="a7d6958d1237a52d968df11ecb5be6fca" name="a7d6958d1237a52d968df11ecb5be6fca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d6958d1237a52d968df11ecb5be6fca">&#9670;&#160;</a></span>spectrumDocks_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;QString, QDockWidget*&gt; rf::MainWindow::spectrumDocks_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00151">151</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00077">createLayout()</a>.</p>
+
+</div>
+</div>
+<a id="a99c3bf24c1265a8dc30c2759c17cfcec" name="a99c3bf24c1265a8dc30c2759c17cfcec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99c3bf24c1265a8dc30c2759c17cfcec">&#9670;&#160;</a></span>spectrumDisplays_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;QString, <a class="el" href="classrf_1_1SpectrumDisplay.html">SpectrumDisplay</a>*&gt; rf::MainWindow::spectrumDisplays_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00152">152</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00156">createActions()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00305">destroyCellViews()</a>.</p>
+
+</div>
+</div>
+<a id="a00d383e380c4cb26a52c16afa6fd7293" name="a00d383e380c4cb26a52c16afa6fd7293"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00d383e380c4cb26a52c16afa6fd7293">&#9670;&#160;</a></span>networkDocks_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;QString, QDockWidget*&gt; rf::MainWindow::networkDocks_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00153">153</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
+
+</div>
+</div>
+<a id="a3a4a5d31b0a9dff831fde203bf41e167" name="a3a4a5d31b0a9dff831fde203bf41e167"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a4a5d31b0a9dff831fde203bf41e167">&#9670;&#160;</a></span>networkDisplays_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;QString, <a class="el" href="classrf_1_1SParamView.html">SParamView</a>*&gt; rf::MainWindow::networkDisplays_</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="MainWindow_8h_source.html#l00154">154</a> of file <a class="el" href="MainWindow_8h_source.html">MainWindow.h</a>.</p>
 
 </div>
 </div>

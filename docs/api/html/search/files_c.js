@@ -20,9 +20,11 @@ var searchData=
   ['sparamview_2eh_17',['SParamView.h',['../SParamView_8h.html',1,'']]],
   ['spectrum_2ecpp_18',['Spectrum.cpp',['../Spectrum_8cpp.html',1,'']]],
   ['spectrum_2eh_19',['Spectrum.h',['../Spectrum_8h.html',1,'']]],
-  ['spectrumplot_2ecpp_20',['SpectrumPlot.cpp',['../SpectrumPlot_8cpp.html',1,'']]],
-  ['spectrumplot_2eh_21',['SpectrumPlot.h',['../SpectrumPlot_8h.html',1,'']]],
-  ['splitterblock_2ecpp_22',['SplitterBlock.cpp',['../SplitterBlock_8cpp.html',1,'']]],
-  ['splitterblock_2eh_23',['SplitterBlock.h',['../SplitterBlock_8h.html',1,'']]],
-  ['style_2eh_24',['Style.h',['../Style_8h.html',1,'']]]
+  ['spectrumdisplay_2ecpp_20',['SpectrumDisplay.cpp',['../SpectrumDisplay_8cpp.html',1,'']]],
+  ['spectrumdisplay_2eh_21',['SpectrumDisplay.h',['../SpectrumDisplay_8h.html',1,'']]],
+  ['spectrumplot_2ecpp_22',['SpectrumPlot.cpp',['../SpectrumPlot_8cpp.html',1,'']]],
+  ['spectrumplot_2eh_23',['SpectrumPlot.h',['../SpectrumPlot_8h.html',1,'']]],
+  ['splitterblock_2ecpp_24',['SplitterBlock.cpp',['../SplitterBlock_8cpp.html',1,'']]],
+  ['splitterblock_2eh_25',['SplitterBlock.h',['../SplitterBlock_8h.html',1,'']]],
+  ['style_2eh_26',['Style.h',['../Style_8h.html',1,'']]]
 ];

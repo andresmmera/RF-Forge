@@ -16,10 +16,11 @@ var searchData=
   ['removewireitem_13',['removeWireItem',['../classrf_1_1SchematicScene.html#ae92cf03417d84e57618d07bcdb427806',1,'rf::SchematicScene']]],
   ['renamecell_14',['renamecell',['../classrf_1_1Project.html#af86f87a7c799ee2825ecaa1c8585d429',1,'rf::Project::renameCell()'],['../classrf_1_1MainWindow.html#a7995cab815c693882146826fbbbeacaf',1,'rf::MainWindow::renameCell()']]],
   ['require_15',['require',['../classrf_1_1Block.html#ad6b44a9ae3f2bac5a535646f4ca6e68a',1,'rf::Block']]],
-  ['resetzoom_16',['resetZoom',['../classrf_1_1SpectrumPlot.html#a20da1c1503e8bdb0d096baaea0420926',1,'rf::SpectrumPlot']]],
-  ['result_17',['result',['../classrf_1_1SheetDialog.html#aee58efe9905b25c8d3a74150f0bc3611',1,'rf::SheetDialog']]],
-  ['ribbon_18',['Ribbon',['../classrf_1_1Ribbon.html#a1221e9446f2b6884c151f6ddb3cfbdec',1,'rf::Ribbon']]],
-  ['run_19',['run',['../classrf_1_1Block.html#acf1c8dd0d610f324ca725d92d2c4b19b',1,'rf::Block']]],
-  ['runnetworkanalysis_20',['runnetworkanalysis',['../classrf_1_1MainWindow.html#a2b2085b4c326bd62125139a8d7f608e5',1,'rf::MainWindow::runNetworkAnalysis()'],['../namespacerf.html#a54ce26b39f85925c36f89ad5c6cc3475',1,'rf::runNetworkAnalysis()']]],
-  ['runsimulation_21',['runsimulation',['../classrf_1_1MainWindow.html#ae6148ac9fb0fef38c43d78ce6420f065',1,'rf::MainWindow::runSimulation()'],['../namespacerf.html#a6fecbde7f7997c15ed48c0c9161628fa',1,'rf::runSimulation()']]]
+  ['resampleandshift_16',['resampleAndShift',['../namespacerf.html#ac7a5eafaeb5e31ab69b3db7d71248f4f',1,'rf']]],
+  ['resetzoom_17',['resetZoom',['../classrf_1_1SpectrumPlot.html#a20da1c1503e8bdb0d096baaea0420926',1,'rf::SpectrumPlot']]],
+  ['result_18',['result',['../classrf_1_1SheetDialog.html#aee58efe9905b25c8d3a74150f0bc3611',1,'rf::SheetDialog']]],
+  ['ribbon_19',['Ribbon',['../classrf_1_1Ribbon.html#a1221e9446f2b6884c151f6ddb3cfbdec',1,'rf::Ribbon']]],
+  ['run_20',['run',['../classrf_1_1Block.html#acf1c8dd0d610f324ca725d92d2c4b19b',1,'rf::Block']]],
+  ['runnetworkanalysis_21',['runnetworkanalysis',['../classrf_1_1MainWindow.html#a2b2085b4c326bd62125139a8d7f608e5',1,'rf::MainWindow::runNetworkAnalysis()'],['../namespacerf.html#a54ce26b39f85925c36f89ad5c6cc3475',1,'rf::runNetworkAnalysis()']]],
+  ['runsimulation_22',['runsimulation',['../classrf_1_1MainWindow.html#ae6148ac9fb0fef38c43d78ce6420f065',1,'rf::MainWindow::runSimulation()'],['../namespacerf.html#a6fecbde7f7997c15ed48c0c9161628fa',1,'rf::runSimulation()']]]
 ];

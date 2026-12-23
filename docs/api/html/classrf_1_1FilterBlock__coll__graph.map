@@ -1,17 +1,22 @@
 <map id="rf::FilterBlock" name="rf::FilterBlock">
-<area shape="rect" id="Node000001" title="Butterworth low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter." alt="" coords="39,1389,201,1615"/>
-<area shape="rect" id="Node000002" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="26,815,214,1340"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,1354,123,1389,117,1389,117,1354"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="39,672,201,752"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="123,752,123,798,117,798,117,752"/>
-<area shape="rect" id="Node000004" href="$classrf_1_1Touchstone.html" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="51,404,189,609"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="123,610,123,655,117,655,117,610"/>
+<area shape="rect" id="Node000001" title="Low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter with Butterworth, Chebyshev or elliptic response." alt="" coords="50,1469,211,1735"/>
+<area shape="rect" id="Node000002" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="178,895,366,1420"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="187,1434,175,1470,170,1468,182,1432"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="190,687,351,767"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="273,767,274,878,268,878,268,767"/>
+<area shape="rect" id="Node000004" href="$classrf_1_1Touchstone.html" title="Parsed Touchstone S&#45;parameter data with interpolation." alt="" coords="201,419,340,624"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="273,625,273,670,268,670,268,625"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="5,269,163,334"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="92,334,102,387,96,388,87,335"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="126,332,159,363,193,404,189,407,155,367,123,336"/>
+<area shape="rect" id="Node000010" href="$classrf_1_1FilterPrototype.html" title="Normalised low&#45;pass magnitude response of one filter family and order." alt="" coords="15,429,150,614"/>
+<area shape="poly" id="edge10_Node000010_Node000005" title=" " alt="" coords="86,334,86,412,81,412,81,334"/>
 <area shape="rect" id="Node000006" title=" " alt="" coords="187,261,354,341"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="244,343,202,400,197,397,239,340"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="273,342,273,402,268,402,268,342"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="185,133,356,199"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="273,199,273,245,268,245,268,199"/>
 <area shape="rect" id="Node000008" title=" " alt="" coords="221,5,320,71"/>
 <area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="273,71,273,117,268,117,268,71"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="11,791,147,871"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="79,871,74,968,71,1104,75,1261,88,1420,93,1453,88,1454,83,1420,69,1261,66,1104,69,967,73,871"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="84,614,82,774,77,774,79,614"/>
 </map>

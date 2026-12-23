@@ -5,8 +5,12 @@
 ///
 /// Adds its inputs. Each input is attenuated by 10 log N dB plus an excess
 /// loss, so N equal uncorrelated signals give the power of one of them (the
-/// classic 3 dB loss of a two-way combiner). All inputs must share sample
-/// rate, centre frequency and representation.
+/// classic 3 dB loss of a two-way combiner).
+///
+/// The inputs may come from different sources with different sample rates,
+/// centre frequencies and lengths (e.g. several LTE carriers of a band): they
+/// are resampled onto a common window that covers all of them (see
+/// resampleAndShift()). Real and complex signals cannot be mixed.
 
 #include "core/Block.h"
 

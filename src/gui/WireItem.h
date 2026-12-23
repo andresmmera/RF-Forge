@@ -14,7 +14,7 @@ class WireItem : public QGraphicsPathItem {
 public:
     enum { Type = UserType + 3 };
 
-    /// \param from          Output port where the wire starts.
+    /// \param from          Port where the wire starts (an output, or an input when it is dragged from one).
     /// \param to            Input port where it ends, or nullptr while the wire is being dragged.
     /// \param connectionId  Circuit connection this wire shows, or -1 while dragging.
     WireItem(PortItem* from, PortItem* to, int connectionId);

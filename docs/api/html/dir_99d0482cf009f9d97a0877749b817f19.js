@@ -28,6 +28,8 @@ var dir_99d0482cf009f9d97a0877749b817f19 =
     [ "SmithChart.h", "SmithChart_8h.html", "SmithChart_8h" ],
     [ "SParamView.cpp", "SParamView_8cpp.html", null ],
     [ "SParamView.h", "SParamView_8h.html", "SParamView_8h" ],
+    [ "SpectrumDisplay.cpp", "SpectrumDisplay_8cpp.html", null ],
+    [ "SpectrumDisplay.h", "SpectrumDisplay_8h.html", "SpectrumDisplay_8h" ],
     [ "SpectrumPlot.cpp", "SpectrumPlot_8cpp.html", null ],
     [ "SpectrumPlot.h", "SpectrumPlot_8h.html", "SpectrumPlot_8h" ],
     [ "Style.h", "Style_8h.html", "Style_8h" ],

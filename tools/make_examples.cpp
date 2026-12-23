@@ -135,8 +135,8 @@ Project nrReceiver() {
     wire(rx, src, bpf); wire(rx, bpf, lna); wire(rx, lna, img); wire(rx, img, mix); wire(rx, mix, iff); wire(rx, iff, ifa); wire(rx, ifa, adc);
     scope(rx, src, 0, 230, 420, "Scope: antenna", kNr100);
     scope(rx, lna, 0, 630, 420, "Scope: LNA out", kNr100);
-    scope(rx, iff, 0, 1230, 420, "Scope: IF filter out", kNr100);
-    scope(rx, adc, 0, 1430, 600, "Scope: ADC out", kNr100);
+    scope(rx, iff, 0, 1230, 420, "Scope: IF filter out", kNr100, {{"display", "Spectrum 2"}});
+    scope(rx, adc, 0, 1430, 600, "Scope: ADC out", kNr100, {{"display", "Spectrum 2"}});
 
     auto& sp = newCell(p, "Front-end S-parameters", "Receiver front-end: S-parameters from Touchstone files",
         "Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF "
@@ -272,7 +272,7 @@ Project satellite() {
     Block* ifa = add(c, "Amplifier", 1460, 200, "IF amplifier", amp(30, 3, 15, 28));
     wire(c, src, a1); wire(c, a1, ch); wire(c, ch, a2); wire(c, a2, lna); wire(c, lna, img); wire(c, img, mix); wire(c, mix, ifa);
     scope(c, a2, 0, 830, 420, "Scope: dish output", kLte);
-    scope(c, ifa, 0, 1430, 420, "Scope: IF output", kLte);
+    scope(c, ifa, 0, 1430, 420, "Scope: IF output", kLte, {{"display", "Spectrum 2"}});
     return p;
 }
 
@@ -296,8 +296,8 @@ Project catv() {
     scope(c, src, 0, 230, 420, "Scope: headend");
     scope(c, lla, 0, 630, 420, "Scope: amplifier out", "Custom",
           {{"channelOffsetMHz", 528}, {"channelBwMHz", 4.5}, {"adjSpacingMHz", 6}, {"adjBwMHz", 4.5}, {"adjCount", 1}});
-    scope(c, spl, 0, 1080, 140, "Scope: home 1");
-    scope(c, spl, 1, 1080, 300, "Scope: home 2");
+    scope(c, spl, 0, 1080, 140, "Scope: home 1", "Off", {{"display", "Spectrum 2"}});
+    scope(c, spl, 1, 1080, 300, "Scope: home 2", "Off", {{"display", "Spectrum 2"}});
 
     auto& sp = newCell(p, "Cable S-parameters", "Coax: model versus Touchstone file",
         "Press F6. Two analyzers measure a cable: VNA 1 uses the built-in coax model, VNA 2 uses the file coax_25m.s2p. "
@@ -360,6 +360,84 @@ Project buildingBlocks() {
     return p;
 }
 
+
+/// Multiband LTE repeater (downlink): five carriers in two bands, per-band filter and amplifier chains,
+/// a band combiner, the output PA and filter. Shipped as a file only (examples/extra), not in the menu.
+Project lteRepeater() {
+    Project p;
+    p.setName("Multiband LTE repeater (B20 + B8 downlink)");
+    p.settings = QJsonObject{{"fftSize", 16384}, {"rangeDb", 120}};
+
+    auto& c = newCell(p, "Downlink repeater", "Multiband LTE repeater, downlink path (band 20 + band 8)",
+        "Press F5. Three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz) arrive from the donor "
+        "antenna at -60 dBm each. Every band has its own filter (Chebyshev I for B20, elliptic for B8), low-noise amplifier, gain "
+        "control pad and amplifier; the bands are combined, amplified by the output PA (about 7 dB below compression) and filtered "
+        "towards the service antenna. Spectrum 1: PA output and service antenna with the out-of-block emission measurements; "
+        "Spectrum 2: the donor inputs; Spectrum 3: the branch outputs. Try: raise the PA drive (the gain of the band amplifiers) and watch the "
+        "intermodulation between the carriers and the bands.", "A2");
+    auto carrier = [&](double x, double y, const QString& name, double mhz) {
+        return add(c, "Source", x, y, name, {{"mode", "LTE/NR-like OFDM"}, {"preset", "LTE 10 MHz"}, {"centerMHz", mhz}, {"powerDbm", -60},
+                                              {"thermalNoise", "On"}, {"symbols", 20}});
+    };
+    // Band 20 branch
+    Block* s1 = carrier(60, 120, "B20 carrier 796 MHz", 796);
+    Block* s2 = carrier(60, 240, "B20 carrier 806 MHz", 806);
+    Block* s3 = carrier(60, 360, "B20 carrier 816 MHz", 816);
+    Block* c20 = add(c, "Combiner", 260, 240, "B20 donor signals", {{"ways", 3}, {"excessLossDb", 0}});
+    Block* f20 = add(c, "Filter", 460, 260, "B20 filter (Chebyshev I)",
+                     {{"approximation", "Chebyshev I"}, {"centerMHz", 806}, {"bandwidthMHz", 40}, {"order", 5}, {"rippleDb", 0.3}, {"insertionLossDb", 1.5}});
+    Block* l20 = add(c, "Amplifier", 660, 260, "B20 LNA", amp(36, 2.5, 15, 28));
+    Block* a20 = add(c, "Attenuator", 860, 260, "B20 gain control", {{"lossDb", 6}});
+    Block* p20 = add(c, "Amplifier", 1060, 260, "B20 amplifier", amp(36, 4, 22, 35));
+    wire(c, s1, 0, c20, 0); wire(c, s2, 0, c20, 1); wire(c, s3, 0, c20, 2);
+    wire(c, c20, f20); wire(c, f20, l20); wire(c, l20, a20); wire(c, a20, p20);
+    // Band 8 branch
+    Block* s4 = carrier(60, 560, "B8 carrier 930 MHz", 930);
+    Block* s5 = carrier(60, 680, "B8 carrier 945 MHz", 945);
+    Block* c8 = add(c, "Combiner", 260, 620, "B8 donor signals", {{"ways", 2}, {"excessLossDb", 0}});
+    Block* f8 = add(c, "Filter", 460, 640, "B8 filter (elliptic)",
+                    {{"approximation", "Elliptic"}, {"centerMHz", 942.5}, {"bandwidthMHz", 40}, {"order", 5}, {"rippleDb", 0.3}, {"stopbandDb", 50}, {"insertionLossDb", 1.5}});
+    Block* l8 = add(c, "Amplifier", 660, 640, "B8 LNA", amp(36, 2.5, 15, 28));
+    Block* a8 = add(c, "Attenuator", 860, 640, "B8 gain control", {{"lossDb", 4}});
+    Block* p8 = add(c, "Amplifier", 1060, 640, "B8 amplifier", amp(36, 4, 22, 35));
+    wire(c, s4, 0, c8, 0); wire(c, s5, 0, c8, 1);
+    wire(c, c8, f8); wire(c, f8, l8); wire(c, l8, a8); wire(c, a8, p8);
+    // Output stage
+    Block* cout = add(c, "Combiner", 1260, 330, "Band combiner", {{"ways", 2}, {"excessLossDb", 0.5}});
+    Block* pa = add(c, "Amplifier", 1460, 330, "Output PA", amp(25, 6, 37, 50));
+    Block* of = add(c, "Filter", 1660, 330, "Output filter", bandpass(875, 230, 4, 1));
+    Block* ant = add(c, "Antenna", 1860, 330, "Service antenna", {{"gainDbi", 8}});
+    wire(c, p20, 0, cout, 0); wire(c, p8, 0, cout, 1);
+    wire(c, cout, pa); wire(c, pa, of); wire(c, of, ant);
+    // Instruments: three displays.
+    scope(c, ant, 0, 2060, 330, "Scope: service antenna", "Off", {{"display", "Spectrum 1"}});
+    const Params b20block = {{"channelOffsetMHz", -64.5}, {"channelBwMHz", 30}, {"adjSpacingMHz", 30}, {"adjBwMHz", 30}, {"adjCount", 1}, {"display", "Spectrum 1"}};
+    const Params b8block = {{"channelOffsetMHz", 67.0}, {"channelBwMHz", 30}, {"adjSpacingMHz", 30}, {"adjBwMHz", 30}, {"adjCount", 1}, {"display", "Spectrum 1"}};
+    scope(c, pa, 0, 1640, 470, "Scope: PA out, B20 block", "Custom", b20block);
+    scope(c, pa, 0, 1640, 600, "Scope: PA out, B8 block", "Custom", b8block);
+    scope(c, c20, 0, 430, 440, "Scope: donor B20", "Off", {{"display", "Spectrum 2"}});
+    scope(c, c8, 0, 430, 800, "Scope: donor B8", "Off", {{"display", "Spectrum 2"}});
+    scope(c, p20, 0, 1030, 440, "Scope: B20 branch out", "Off", {{"display", "Spectrum 3"}});
+    scope(c, p8, 0, 1030, 820, "Scope: B8 branch out", "Off", {{"display", "Spectrum 3"}});
+
+    auto& sp = newCell(p, "Branch S-parameters", "Band filters, LNAs and amplifiers: S-parameters of the two branches",
+        "Press F6. Network 1 shows the band-20 branch (Chebyshev I filter), Network 2 the band-8 branch (elliptic filter); each analyzer "
+        "selects its own display. Compare the filter skirts: the elliptic filter has the steeper transition and ripple in the stopband.", "A3");
+    auto branch = [&](const QString& tag, double lo, double hi, const QString& display, const Params& filt, double attDb, double y0) {
+        Block* v = add(sp, "Network Analyzer", 60, y0 + 200, "VNA " + tag, {{"startMHz", lo}, {"stopMHz", hi}, {"points", 601}, {"display", display}});
+        Block* f = add(sp, "Filter", 260, y0, tag + " filter", filt);
+        Block* l = add(sp, "Amplifier", 460, y0, tag + " LNA", amp(36, 2.5, 15, 28));
+        Block* a = add(sp, "Attenuator", 660, y0, tag + " gain control", {{"lossDb", attDb}});
+        Block* t = add(sp, "Amplifier", 860, y0, tag + " amplifier", amp(36, 4, 22, 35));
+        wire(sp, v, f); wire(sp, f, l); wire(sp, l, a); wire(sp, a, t); wire(sp, t, v);
+    };
+    branch("B20", 700, 1000, "Network 1",
+           {{"approximation", "Chebyshev I"}, {"centerMHz", 806}, {"bandwidthMHz", 40}, {"order", 5}, {"rippleDb", 0.3}, {"insertionLossDb", 1.5}}, 6, 160);
+    branch("B8", 700, 1000, "Network 2",
+           {{"approximation", "Elliptic"}, {"centerMHz", 942.5}, {"bandwidthMHz", 40}, {"order", 5}, {"rippleDb", 0.3}, {"stopbandDb", 50}, {"insertionLossDb", 1.5}}, 4, 560);
+    return p;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -384,11 +462,16 @@ int main(int argc, char** argv) {
         return v;
     }();
 
+    // Files that ship with the project but are not embedded in the program's Examples menu.
+    std::vector<std::pair<QString, Project>> extras;
+    extras.emplace_back("extra/multiband_lte_repeater", lteRepeater());
+    QDir().mkpath(dir + "/extra");
+
     int errors = 0;
-    for (const auto& [name, project] : examples) {
+    auto writeAndCheck = [&](const QString& name, const Project& project) -> bool {
         const QByteArray json = QJsonDocument(project.toJson()).toJson();
         QFile out(dir + "/" + name + ".rfproj");
-        if (!out.open(QIODevice::WriteOnly)) { std::fprintf(stderr, "cannot write %s\n", qPrintable(out.fileName())); return 1; }
+        if (!out.open(QIODevice::WriteOnly)) { std::fprintf(stderr, "cannot write %s\n", qPrintable(out.fileName())); return false; }
         out.write(json);
         out.close();
 
@@ -397,7 +480,7 @@ int main(int argc, char** argv) {
         resolved.replace(":/examples", dir.toUtf8());
         Project check;
         QString error;
-        if (!check.fromJson(QJsonDocument::fromJson(resolved).object(), &error)) { std::fprintf(stderr, "%s: reload failed: %s\n", qPrintable(name), qPrintable(error)); return 1; }
+        if (!check.fromJson(QJsonDocument::fromJson(resolved).object(), &error)) { std::fprintf(stderr, "%s: reload failed: %s\n", qPrintable(name), qPrintable(error)); return false; }
         for (int i = 0; i < check.cellCount(); ++i) {
             const SimulationResult sim = runSimulation(check.cell(i).circuit);
             const NetworkAnalysisResult net = runNetworkAnalysis(check.cell(i).circuit);
@@ -406,6 +489,13 @@ int main(int argc, char** argv) {
             }
         }
         std::printf("wrote %s (%d cells)\n", qPrintable(out.fileName()), project.cellCount());
+        return true;
+    };
+    for (const auto& [name, project] : examples) {
+        if (!writeAndCheck(name, project)) return 1;
+    }
+    for (const auto& [name, project] : extras) {
+        if (!writeAndCheck(name, project)) return 1;
     }
     return errors ? 1 : 0;
 }

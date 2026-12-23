@@ -173,7 +173,7 @@ PortItem* SchematicScene::portAt(const QPointF& scenePos) const {
 void SchematicScene::mousePressEvent(QGraphicsSceneMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         PortItem* port = portAt(event->scenePos());
-        if (port && port->isOutput()) {  // start dragging a new wire
+        if (port) {  // start dragging a new wire, from an output (green) or from an input (blue)
             pendingWire_ = new WireItem(port, nullptr, -1);
             pendingWire_->setFreeEnd(event->scenePos());
             addItem(pendingWire_);
@@ -195,13 +195,15 @@ void SchematicScene::mouseMoveEvent(QGraphicsSceneMouseEvent* event) {
 
 void SchematicScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* event) {
     if (pendingWire_) {
+        PortItem* start = pendingWire_->from();
         PortItem* target = portAt(event->scenePos());
-        const int fromBlock = pendingWire_->from()->owner()->block()->id();
-        const int fromPort = pendingWire_->from()->index();
         delete pendingWire_;
         pendingWire_ = nullptr;
-        if (target && !target->isOutput()) {
-            connectPorts(fromBlock, fromPort, target->owner()->block()->id(), target->index());
+        // A wire joins one output and one input, whichever end the user started from.
+        if (target && target != start && target->isOutput() != start->isOutput()) {
+            const PortItem* output = start->isOutput() ? start : target;
+            const PortItem* input = start->isOutput() ? target : start;
+            connectPorts(output->owner()->block()->id(), output->index(), input->owner()->block()->id(), input->index());
         }
         event->accept();
         return;

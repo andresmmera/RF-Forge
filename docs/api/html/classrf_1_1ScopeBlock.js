@@ -9,5 +9,6 @@ var classrf_1_1ScopeBlock =
     [ "isParameterVisible", "classrf_1_1ScopeBlock.html#ad2ba60a82c1bab48ac3d976009c3fd7d", null ],
     [ "channelPlan", "classrf_1_1ScopeBlock.html#a395d1c3ab13c423555e2a7dbbadde235", null ],
     [ "isShown", "classrf_1_1ScopeBlock.html#a13314e2e9e1581366768d052a27bd6a8", null ],
+    [ "displayName", "classrf_1_1ScopeBlock.html#ae8189417b43125c4d6eceebf16e1d223", null ],
     [ "kTypeName", "classrf_1_1ScopeBlock.html#aa5b84b27960acef4560ec141035559eb", null ]
 ];

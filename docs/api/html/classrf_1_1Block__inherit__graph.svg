@@ -361,33 +361,39 @@
 <!-- Node9 -->
 <g id="Node000009" class="node">
 <title>Node9</title>
-<g id="a_Node000009"><a xlink:href="classrf_1_1FilterBlock.html" target="_top" xlink:title="Butterworth low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter.">
-<polygon fill="white" stroke="transparent" points="1088.5,-199 967.5,-199 967.5,-30 1088.5,-30 1088.5,-199"/>
-<text text-anchor="start" x="996" y="-186.5" font-family="Helvetica,sans-Serif" font-size="10.00">rf::FilterBlock</text>
-<text text-anchor="start" x="972" y="-171.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-171.5" font-family="Helvetica,sans-Serif" font-size="10.00">kTypeName</text>
-<text text-anchor="start" x="972" y="-156.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-156.5" font-family="Helvetica,sans-Serif" font-size="10.00">FilterBlock()</text>
-<text text-anchor="start" x="972" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">kind()</text>
-<text text-anchor="start" x="972" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">typeName()</text>
-<text text-anchor="start" x="972" y="-111.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-111.5" font-family="Helvetica,sans-Serif" font-size="10.00">summary()</text>
-<text text-anchor="start" x="972" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00">process()</text>
-<text text-anchor="start" x="972" y="-81.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-81.5" font-family="Helvetica,sans-Serif" font-size="10.00">modelTwoPort()</text>
-<text text-anchor="start" x="972" y="-66.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-66.5" font-family="Helvetica,sans-Serif" font-size="10.00">noiseFigureDb()</text>
-<text text-anchor="start" x="972" y="-51.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="985" y="-51.5" font-family="Helvetica,sans-Serif" font-size="10.00">isParameterVisible()</text>
-<text text-anchor="start" x="974.5" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
-<text text-anchor="start" x="985" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.00">powerResponse()</text>
-<polygon fill="#666666" stroke="#666666" points="968,-181.5 968,-181.5 1089,-181.5 1089,-181.5 968,-181.5"/>
-<polygon fill="#666666" stroke="#666666" points="968,-166.5 968,-166.5 983,-166.5 983,-166.5 968,-166.5"/>
-<polygon fill="#666666" stroke="#666666" points="983,-166.5 983,-166.5 1089,-166.5 1089,-166.5 983,-166.5"/>
-<polygon fill="none" stroke="#666666" points="967.5,-30 967.5,-199 1088.5,-199 1088.5,-30 967.5,-30"/>
+<g id="a_Node000009"><a xlink:href="classrf_1_1FilterBlock.html" target="_top" xlink:title="Low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter with Butterworth, Chebyshev or elliptic response.">
+<polygon fill="white" stroke="transparent" points="1088.5,-221.5 967.5,-221.5 967.5,-7.5 1088.5,-7.5 1088.5,-221.5"/>
+<text text-anchor="start" x="996" y="-209.5" font-family="Helvetica,sans-Serif" font-size="10.00">rf::FilterBlock</text>
+<text text-anchor="start" x="972" y="-194.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-194.5" font-family="Helvetica,sans-Serif" font-size="10.00">kTypeName</text>
+<text text-anchor="start" x="974.5" y="-179.5" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
+<text text-anchor="start" x="985" y="-179.5" font-family="Helvetica,sans-Serif" font-size="10.00">prototype_</text>
+<text text-anchor="start" x="974.5" y="-164.5" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
+<text text-anchor="start" x="985" y="-164.5" font-family="Helvetica,sans-Serif" font-size="10.00">prototypeKey_</text>
+<text text-anchor="start" x="972" y="-149.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-149.5" font-family="Helvetica,sans-Serif" font-size="10.00">FilterBlock()</text>
+<text text-anchor="start" x="972" y="-134.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-134.5" font-family="Helvetica,sans-Serif" font-size="10.00">kind()</text>
+<text text-anchor="start" x="972" y="-119.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-119.5" font-family="Helvetica,sans-Serif" font-size="10.00">typeName()</text>
+<text text-anchor="start" x="972" y="-104.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-104.5" font-family="Helvetica,sans-Serif" font-size="10.00">summary()</text>
+<text text-anchor="start" x="972" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">process()</text>
+<text text-anchor="start" x="972" y="-74.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-74.5" font-family="Helvetica,sans-Serif" font-size="10.00">modelTwoPort()</text>
+<text text-anchor="start" x="972" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">noiseFigureDb()</text>
+<text text-anchor="start" x="972" y="-44.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="985" y="-44.5" font-family="Helvetica,sans-Serif" font-size="10.00">isParameterVisible()</text>
+<text text-anchor="start" x="974.5" y="-29.5" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
+<text text-anchor="start" x="985" y="-29.5" font-family="Helvetica,sans-Serif" font-size="10.00">powerResponse()</text>
+<text text-anchor="start" x="974.5" y="-14.5" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;</text>
+<text text-anchor="start" x="985" y="-14.5" font-family="Helvetica,sans-Serif" font-size="10.00">prototype()</text>
+<polygon fill="#666666" stroke="#666666" points="968,-204.5 968,-204.5 1089,-204.5 1089,-204.5 968,-204.5"/>
+<polygon fill="#666666" stroke="#666666" points="968,-159.5 968,-159.5 983,-159.5 983,-159.5 968,-159.5"/>
+<polygon fill="#666666" stroke="#666666" points="983,-159.5 983,-159.5 1089,-159.5 1089,-159.5 983,-159.5"/>
+<polygon fill="none" stroke="#666666" points="967.5,-7.5 967.5,-221.5 1088.5,-221.5 1088.5,-7.5 967.5,-7.5"/>
 </a>
 </g>
 </g>
@@ -395,7 +401,7 @@
 <g id="edge8_Node000001_Node000009" class="edge">
 <title>Node1&#45;&gt;Node9</title>
 <g id="a_edge8_Node000001_Node000009"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1082,-264.44C1073.7,-241.54 1065.63,-219.28 1058.37,-199.25"/>
+<path fill="none" stroke="#63b8ff" d="M1081.96,-264.31C1076.67,-249.72 1071.47,-235.39 1066.52,-221.73"/>
 <polygon fill="none" stroke="#63b8ff" points="1078.75,-265.72 1085.45,-273.93 1085.33,-263.34 1078.75,-265.72"/>
 </a>
 </g>
@@ -530,24 +536,26 @@
 <g id="Node000013" class="node">
 <title>Node13</title>
 <g id="a_Node000013"><a xlink:href="classrf_1_1NetworkAnalyzerBlock.html" target="_top" xlink:title="Two&#45;port network analyzer: sweep settings for runNetworkAnalysis().">
-<polygon fill="white" stroke="transparent" points="1662,-169 1522,-169 1522,-60 1662,-60 1662,-169"/>
-<text text-anchor="start" x="1530" y="-156.5" font-family="Helvetica,sans-Serif" font-size="10.00">rf::NetworkAnalyzerBlock</text>
-<text text-anchor="start" x="1526" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1539" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">kTypeName</text>
-<text text-anchor="start" x="1526" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1539" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">NetworkAnalyzerBlock()</text>
-<text text-anchor="start" x="1526" y="-111.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1539" y="-111.5" font-family="Helvetica,sans-Serif" font-size="10.00">kind()</text>
-<text text-anchor="start" x="1526" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1539" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00">typeName()</text>
-<text text-anchor="start" x="1526" y="-81.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1539" y="-81.5" font-family="Helvetica,sans-Serif" font-size="10.00">summary()</text>
-<text text-anchor="start" x="1526" y="-66.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1539" y="-66.5" font-family="Helvetica,sans-Serif" font-size="10.00">process()</text>
-<polygon fill="#666666" stroke="#666666" points="1522,-151.5 1522,-151.5 1662,-151.5 1662,-151.5 1522,-151.5"/>
-<polygon fill="#666666" stroke="#666666" points="1522,-136.5 1522,-136.5 1537,-136.5 1537,-136.5 1522,-136.5"/>
-<polygon fill="#666666" stroke="#666666" points="1537,-136.5 1537,-136.5 1662,-136.5 1662,-136.5 1537,-136.5"/>
-<polygon fill="none" stroke="#666666" points="1522,-60 1522,-169 1662,-169 1662,-60 1522,-60"/>
+<polygon fill="white" stroke="transparent" points="1662,-176.5 1522,-176.5 1522,-52.5 1662,-52.5 1662,-176.5"/>
+<text text-anchor="start" x="1530" y="-164.5" font-family="Helvetica,sans-Serif" font-size="10.00">rf::NetworkAnalyzerBlock</text>
+<text text-anchor="start" x="1526" y="-149.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-149.5" font-family="Helvetica,sans-Serif" font-size="10.00">kTypeName</text>
+<text text-anchor="start" x="1526" y="-134.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-134.5" font-family="Helvetica,sans-Serif" font-size="10.00">NetworkAnalyzerBlock()</text>
+<text text-anchor="start" x="1526" y="-119.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-119.5" font-family="Helvetica,sans-Serif" font-size="10.00">kind()</text>
+<text text-anchor="start" x="1526" y="-104.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-104.5" font-family="Helvetica,sans-Serif" font-size="10.00">typeName()</text>
+<text text-anchor="start" x="1526" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">summary()</text>
+<text text-anchor="start" x="1526" y="-74.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-74.5" font-family="Helvetica,sans-Serif" font-size="10.00">process()</text>
+<text text-anchor="start" x="1526" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1539" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">displayName()</text>
+<polygon fill="#666666" stroke="#666666" points="1522,-159.5 1522,-159.5 1662,-159.5 1662,-159.5 1522,-159.5"/>
+<polygon fill="#666666" stroke="#666666" points="1522,-144.5 1522,-144.5 1537,-144.5 1537,-144.5 1522,-144.5"/>
+<polygon fill="#666666" stroke="#666666" points="1537,-144.5 1537,-144.5 1662,-144.5 1662,-144.5 1537,-144.5"/>
+<polygon fill="none" stroke="#666666" points="1522,-52.5 1522,-176.5 1662,-176.5 1662,-52.5 1522,-52.5"/>
 </a>
 </g>
 </g>
@@ -555,7 +563,7 @@
 <g id="edge12_Node000001_Node000013" class="edge">
 <title>Node1&#45;&gt;Node13</title>
 <g id="a_edge12_Node000001_Node000013"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1235.82,-426.48C1312.52,-383.59 1428.86,-311.7 1513,-229 1530.89,-211.41 1547.34,-189.27 1560.54,-169.22"/>
+<path fill="none" stroke="#63b8ff" d="M1235.82,-426.48C1312.52,-383.59 1428.86,-311.7 1513,-229 1528.67,-213.6 1543.23,-194.71 1555.47,-176.79"/>
 <polygon fill="none" stroke="#63b8ff" points="1233.7,-423.65 1226.66,-431.57 1237.1,-429.77 1233.7,-423.65"/>
 </a>
 </g>
@@ -610,32 +618,34 @@
 <g id="Node000015" class="node">
 <title>Node15</title>
 <g id="a_Node000015"><a xlink:href="classrf_1_1ScopeBlock.html" target="_top" xlink:title="Transparent spectrum probe with optional channel power / ACLR measurement.">
-<polygon fill="white" stroke="transparent" points="1958.5,-199 1837.5,-199 1837.5,-30 1958.5,-30 1958.5,-199"/>
-<text text-anchor="start" x="1863.5" y="-186.5" font-family="Helvetica,sans-Serif" font-size="10.00">rf::ScopeBlock</text>
-<text text-anchor="start" x="1842" y="-171.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-171.5" font-family="Helvetica,sans-Serif" font-size="10.00">kTypeName</text>
-<text text-anchor="start" x="1842" y="-156.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-156.5" font-family="Helvetica,sans-Serif" font-size="10.00">ScopeBlock()</text>
-<text text-anchor="start" x="1842" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-141.5" font-family="Helvetica,sans-Serif" font-size="10.00">kind()</text>
-<text text-anchor="start" x="1842" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-126.5" font-family="Helvetica,sans-Serif" font-size="10.00">typeName()</text>
-<text text-anchor="start" x="1842" y="-111.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-111.5" font-family="Helvetica,sans-Serif" font-size="10.00">summary()</text>
-<text text-anchor="start" x="1842" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-96.5" font-family="Helvetica,sans-Serif" font-size="10.00">process()</text>
-<text text-anchor="start" x="1842" y="-81.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-81.5" font-family="Helvetica,sans-Serif" font-size="10.00">modelTwoPort()</text>
-<text text-anchor="start" x="1842" y="-66.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-66.5" font-family="Helvetica,sans-Serif" font-size="10.00">isParameterVisible()</text>
-<text text-anchor="start" x="1842" y="-51.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-51.5" font-family="Helvetica,sans-Serif" font-size="10.00">channelPlan()</text>
-<text text-anchor="start" x="1842" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
-<text text-anchor="start" x="1855" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.00">isShown()</text>
-<polygon fill="#666666" stroke="#666666" points="1838,-181.5 1838,-181.5 1959,-181.5 1959,-181.5 1838,-181.5"/>
-<polygon fill="#666666" stroke="#666666" points="1838,-166.5 1838,-166.5 1853,-166.5 1853,-166.5 1838,-166.5"/>
-<polygon fill="#666666" stroke="#666666" points="1853,-166.5 1853,-166.5 1959,-166.5 1959,-166.5 1853,-166.5"/>
-<polygon fill="none" stroke="#666666" points="1837.5,-30 1837.5,-199 1958.5,-199 1958.5,-30 1837.5,-30"/>
+<polygon fill="white" stroke="transparent" points="1958.5,-206.5 1837.5,-206.5 1837.5,-22.5 1958.5,-22.5 1958.5,-206.5"/>
+<text text-anchor="start" x="1863.5" y="-194.5" font-family="Helvetica,sans-Serif" font-size="10.00">rf::ScopeBlock</text>
+<text text-anchor="start" x="1842" y="-179.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-179.5" font-family="Helvetica,sans-Serif" font-size="10.00">kTypeName</text>
+<text text-anchor="start" x="1842" y="-164.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-164.5" font-family="Helvetica,sans-Serif" font-size="10.00">ScopeBlock()</text>
+<text text-anchor="start" x="1842" y="-149.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-149.5" font-family="Helvetica,sans-Serif" font-size="10.00">kind()</text>
+<text text-anchor="start" x="1842" y="-134.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-134.5" font-family="Helvetica,sans-Serif" font-size="10.00">typeName()</text>
+<text text-anchor="start" x="1842" y="-119.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-119.5" font-family="Helvetica,sans-Serif" font-size="10.00">summary()</text>
+<text text-anchor="start" x="1842" y="-104.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-104.5" font-family="Helvetica,sans-Serif" font-size="10.00">process()</text>
+<text text-anchor="start" x="1842" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-89.5" font-family="Helvetica,sans-Serif" font-size="10.00">modelTwoPort()</text>
+<text text-anchor="start" x="1842" y="-74.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-74.5" font-family="Helvetica,sans-Serif" font-size="10.00">isParameterVisible()</text>
+<text text-anchor="start" x="1842" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-59.5" font-family="Helvetica,sans-Serif" font-size="10.00">channelPlan()</text>
+<text text-anchor="start" x="1842" y="-44.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-44.5" font-family="Helvetica,sans-Serif" font-size="10.00">isShown()</text>
+<text text-anchor="start" x="1842" y="-29.5" font-family="Helvetica,sans-Serif" font-size="10.00">+</text>
+<text text-anchor="start" x="1855" y="-29.5" font-family="Helvetica,sans-Serif" font-size="10.00">displayName()</text>
+<polygon fill="#666666" stroke="#666666" points="1838,-189.5 1838,-189.5 1959,-189.5 1959,-189.5 1838,-189.5"/>
+<polygon fill="#666666" stroke="#666666" points="1838,-174.5 1838,-174.5 1853,-174.5 1853,-174.5 1838,-174.5"/>
+<polygon fill="#666666" stroke="#666666" points="1853,-174.5 1853,-174.5 1959,-174.5 1959,-174.5 1853,-174.5"/>
+<polygon fill="none" stroke="#666666" points="1837.5,-22.5 1837.5,-206.5 1958.5,-206.5 1958.5,-22.5 1837.5,-22.5"/>
 </a>
 </g>
 </g>
@@ -643,7 +653,7 @@
 <g id="edge14_Node000001_Node000015" class="edge">
 <title>Node1&#45;&gt;Node15</title>
 <g id="a_edge14_Node000001_Node000015"><a xlink:title=" ">
-<path fill="none" stroke="#63b8ff" d="M1236.44,-457.7C1372.02,-435.92 1648.84,-375.65 1829,-229 1839.37,-220.56 1848.59,-210.11 1856.64,-199.01"/>
+<path fill="none" stroke="#63b8ff" d="M1236.44,-457.7C1372.02,-435.92 1648.84,-375.65 1829,-229 1836.96,-222.52 1844.24,-214.87 1850.83,-206.64"/>
 <polygon fill="none" stroke="#63b8ff" points="1235.86,-454.25 1226.53,-459.26 1236.95,-461.16 1235.86,-454.25"/>
 </a>
 </g>
@@ -779,4 +789,4 @@
 </g>
 </g>
 </g>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1MDAxNjFlNi1jYmQ3LTRjZjQtYTU3NS0zZTBmY2MwMDIwNmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaM8DLYcwZXQgCMlOOYpZ2rsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo1MTI3YzA5MS05NTRiLTQxNDgtYmFmMC1hODc4MDA1MzAyODdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo5nIfPAnuUAGV61Rgu62WBgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggwY0ea+L6k6NNQjjjGicJXHQQ5yF454iw7CRc3TKySfmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOueBzgLPd3otxFLVpvc810AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCBYuEKYFZ4qj34/skWoTjhlBu3w/LKpIEvBor4Br7EKqmRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAAQeJZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjUwMDE2MWU2LWNiZDctNGNmNC1hNTc1LTNlMGZjYzAwMjA2ZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjZiZDcxMDQ0LWMxN2UtNGM4MS1iYmQyLTYwNGQ0NjUxNmQ0NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDBjR5r4vqTo01COOMaJwlcdBDnIXjniLDsJFzdMrJJ+aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg0CJeuF3p7aGQFz8SKfPFQKJBB1OQ7TO1lAufUfW08Q+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggZbQgy4HvmCFj4Y15CmIBpJ190qypBOGgtaCH/CbQ15t0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIIhPT3+0CIvQPr/FozUtu0KltDL74ZmIfpUUHNQv3JCDYmBya7cGDC68JB4+AXk4z1lM06JOaTgtPPZ45nwn1w=</c2pa:manifest></metadata></svg>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmOTcyZTYzYi1jMDRkLTQyMzItYWFmMy1lODUwZTQwZTcyMzMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOZXY7z2hbfuHz/2sZYkaMIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYmFmNmQ4OC1lODYwLTRlOGMtODI5NC01ODdjZjgyMTMyYzFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNolpZiXELU0aYjSVHoFzaXJAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggzY3zRaPYgBZzNRYlVAMKSKBc9uZCk0U4rm6/6JzJT06kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKO8Kz4mwWtBoiFEl8kQkJ0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCDft2fFHELFL7DObVdf55JXVxsA+ZlFvn6qzx/wFZenQGRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAAQxhZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY5NzJlNjNiLWMwNGQtNDIzMi1hYWYzLWU4NTBlNDBlNzIzMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU2ODNlYWJlLTA4ZGUtNDc2NC04OGMwLTBkY2VkNWY0NzQ3MHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDNjfNFo9iAFnM1FiVUAwpIoFz25kKTRTiubr/onMlPTqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggB1ZQiBLIFz/XnBvhK4dxYvnCS73SDfnMjnU4atEVZR6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggIz1Uys2TPUQEFQGSJ/u92wffbqeJcHwXZ/ygj2J58Ip0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQB6WdnupAVQh7VE6MG5k3cpFUsnwzaxE0nUGo5lNHA3pwe0OkchOkrnM7UGwGEuYGVSeSduGgIWqe9YEYb0ZKRw=</c2pa:manifest></metadata></svg>

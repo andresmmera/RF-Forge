@@ -1,5 +1,5 @@
 <map id="rf::FilterBlock" name="rf::FilterBlock">
-<area shape="rect" id="Node000001" title="Butterworth low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter." alt="" coords="19,599,180,824"/>
+<area shape="rect" id="Node000001" title="Low&#45;pass / high&#45;pass / band&#45;pass / band&#45;stop filter with Butterworth, Chebyshev or elliptic response." alt="" coords="19,599,180,884"/>
 <area shape="rect" id="Node000002" href="$classrf_1_1Block.html" title="Base class of all schematic elements (see the file description)." alt="" coords="5,5,193,551"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,564,102,598,97,598,97,564"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,565,102,599,97,599,97,565"/>
 </map>

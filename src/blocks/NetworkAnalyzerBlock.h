@@ -23,6 +23,9 @@ public:
     QString typeName() const override { return kTypeName; }
     QString summary() const override;
     Signal process(const Signal* input, QStringList& log) const override;
+
+    /// Name of the network display ("Network 1" ...) in which the sweep appears.
+    QString displayName() const { return text("display"); }
 };
 
 }  // namespace rf

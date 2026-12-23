@@ -1,0 +1,937 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "B20 carrier 796 MHz",
+                        "parameters": {
+                            "centerMHz": 796,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -60,
+                            "preset": "LTE 10 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 20,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 120
+                    },
+                    {
+                        "id": 2,
+                        "name": "B20 carrier 806 MHz",
+                        "parameters": {
+                            "centerMHz": 806,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -60,
+                            "preset": "LTE 10 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 20,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 240
+                    },
+                    {
+                        "id": 3,
+                        "name": "B20 carrier 816 MHz",
+                        "parameters": {
+                            "centerMHz": 816,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -60,
+                            "preset": "LTE 10 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 20,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 360
+                    },
+                    {
+                        "id": 4,
+                        "name": "B20 donor signals",
+                        "parameters": {
+                            "excessLossDb": 0,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 3
+                        },
+                        "type": "Combiner",
+                        "x": 260,
+                        "y": 240
+                    },
+                    {
+                        "id": 5,
+                        "name": "B20 filter (Chebyshev I)",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 806,
+                            "insertionLossDb": 1.5,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.3,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 260
+                    },
+                    {
+                        "id": 6,
+                        "name": "B20 LNA",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 2.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 660,
+                        "y": 260
+                    },
+                    {
+                        "id": 7,
+                        "name": "B20 gain control",
+                        "parameters": {
+                            "lossDb": 6,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 860,
+                        "y": 260
+                    },
+                    {
+                        "id": 8,
+                        "name": "B20 amplifier",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 35,
+                            "op1dBDbm": 22,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1060,
+                        "y": 260
+                    },
+                    {
+                        "id": 9,
+                        "name": "B8 carrier 930 MHz",
+                        "parameters": {
+                            "centerMHz": 930,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -60,
+                            "preset": "LTE 10 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 20,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 560
+                    },
+                    {
+                        "id": 10,
+                        "name": "B8 carrier 945 MHz",
+                        "parameters": {
+                            "centerMHz": 945,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -60,
+                            "preset": "LTE 10 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 20,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 680
+                    },
+                    {
+                        "id": 11,
+                        "name": "B8 donor signals",
+                        "parameters": {
+                            "excessLossDb": 0,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 260,
+                        "y": 620
+                    },
+                    {
+                        "id": 12,
+                        "name": "B8 filter (elliptic)",
+                        "parameters": {
+                            "approximation": "Elliptic",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 942.5,
+                            "insertionLossDb": 1.5,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.3,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 50
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 640
+                    },
+                    {
+                        "id": 13,
+                        "name": "B8 LNA",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 2.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 660,
+                        "y": 640
+                    },
+                    {
+                        "id": 14,
+                        "name": "B8 gain control",
+                        "parameters": {
+                            "lossDb": 4,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 860,
+                        "y": 640
+                    },
+                    {
+                        "id": 15,
+                        "name": "B8 amplifier",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 35,
+                            "op1dBDbm": 22,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1060,
+                        "y": 640
+                    },
+                    {
+                        "id": 16,
+                        "name": "Band combiner",
+                        "parameters": {
+                            "excessLossDb": 0.5,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 1260,
+                        "y": 330
+                    },
+                    {
+                        "id": 17,
+                        "name": "Output PA",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 6,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 50,
+                            "op1dBDbm": 37,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1460,
+                        "y": 330
+                    },
+                    {
+                        "id": 18,
+                        "name": "Output filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 230,
+                            "centerMHz": 875,
+                            "insertionLossDb": 1,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1660,
+                        "y": 330
+                    },
+                    {
+                        "id": 19,
+                        "name": "Service antenna",
+                        "parameters": {
+                            "antennaTemperatureK": 290,
+                            "gainDbi": 8,
+                            "lossDb": 0,
+                            "returnLossDb": 15,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Antenna",
+                        "x": 1860,
+                        "y": 330
+                    },
+                    {
+                        "id": 20,
+                        "name": "Scope: service antenna",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 2060,
+                        "y": 330
+                    },
+                    {
+                        "id": 21,
+                        "name": "Scope: PA out, B20 block",
+                        "parameters": {
+                            "adjBwMHz": 30,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 30,
+                            "channelBwMHz": 30,
+                            "channelOffsetMHz": -64.5,
+                            "channelPreset": "Custom",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1640,
+                        "y": 470
+                    },
+                    {
+                        "id": 22,
+                        "name": "Scope: PA out, B8 block",
+                        "parameters": {
+                            "adjBwMHz": 30,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 30,
+                            "channelBwMHz": 30,
+                            "channelOffsetMHz": 67,
+                            "channelPreset": "Custom",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1640,
+                        "y": 600
+                    },
+                    {
+                        "id": 23,
+                        "name": "Scope: donor B20",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 430,
+                        "y": 440
+                    },
+                    {
+                        "id": 24,
+                        "name": "Scope: donor B8",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 430,
+                        "y": 800
+                    },
+                    {
+                        "id": 25,
+                        "name": "Scope: B20 branch out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1030,
+                        "y": 440
+                    },
+                    {
+                        "id": 26,
+                        "name": "Scope: B8 branch out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1030,
+                        "y": 820
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 2
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 14,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 16,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 15,
+                        "fromPort": 0,
+                        "to": 16,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 16,
+                        "fromPort": 0,
+                        "to": 17,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 17,
+                        "fromPort": 0,
+                        "to": 18,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 18,
+                        "fromPort": 0,
+                        "to": 19,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 19,
+                        "fromPort": 0,
+                        "to": 20,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 17,
+                        "fromPort": 0,
+                        "to": 21,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 17,
+                        "fromPort": 0,
+                        "to": 22,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 23,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 24,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 25,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 15,
+                        "fromPort": 0,
+                        "to": 26,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Downlink repeater",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F5. Three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz) arrive from the donor antenna at -60 dBm each. Every band has its own filter (Chebyshev I for B20, elliptic for B8), low-noise amplifier, gain control pad and amplifier; the bands are combined, amplified by the output PA (about 7 dB below compression) and filtered towards the service antenna. Spectrum 1: PA output and service antenna with the out-of-block emission measurements; Spectrum 2: the donor inputs; Spectrum 3: the branch outputs. Try: raise the PA drive (the gain of the band amplifiers) and watch the intermodulation between the carriers and the bands.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-12-09",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "Multiband LTE repeater, downlink path (band 20 + band 8)"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "VNA B20",
+                        "parameters": {
+                            "display": "Network 1",
+                            "points": 601,
+                            "startMHz": 700,
+                            "stopMHz": 1000
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 360
+                    },
+                    {
+                        "id": 2,
+                        "name": "B20 filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 806,
+                            "insertionLossDb": 1.5,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.3,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 160
+                    },
+                    {
+                        "id": 3,
+                        "name": "B20 LNA",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 2.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 160
+                    },
+                    {
+                        "id": 4,
+                        "name": "B20 gain control",
+                        "parameters": {
+                            "lossDb": 6,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 660,
+                        "y": 160
+                    },
+                    {
+                        "id": 5,
+                        "name": "B20 amplifier",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 35,
+                            "op1dBDbm": 22,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 860,
+                        "y": 160
+                    },
+                    {
+                        "id": 6,
+                        "name": "VNA B8",
+                        "parameters": {
+                            "display": "Network 2",
+                            "points": 601,
+                            "startMHz": 700,
+                            "stopMHz": 1000
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 760
+                    },
+                    {
+                        "id": 7,
+                        "name": "B8 filter",
+                        "parameters": {
+                            "approximation": "Elliptic",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 942.5,
+                            "insertionLossDb": 1.5,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.3,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 50
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 560
+                    },
+                    {
+                        "id": 8,
+                        "name": "B8 LNA",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 2.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 560
+                    },
+                    {
+                        "id": 9,
+                        "name": "B8 gain control",
+                        "parameters": {
+                            "lossDb": 4,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 660,
+                        "y": 560
+                    },
+                    {
+                        "id": 10,
+                        "name": "B8 amplifier",
+                        "parameters": {
+                            "gainDb": 36,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 35,
+                            "op1dBDbm": 22,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 860,
+                        "y": 560
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Branch S-parameters",
+            "sheet": {
+                "author": "RF Spectrum Simulator",
+                "comment": "Press F6. Network 1 shows the band-20 branch (Chebyshev I filter), Network 2 the band-8 branch (elliptic filter); each analyzer selects its own display. Compare the filter skirts: the elliptic filter has the steeper transition and ripple in the stopband.",
+                "company": "RF Spectrum Simulator - examples",
+                "date": "2026-12-09",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Band filters, LNAs and amplifiers: S-parameters of the two branches"
+            }
+        }
+    ],
+    "name": "Multiband LTE repeater (B20 + B8 downlink)",
+    "settings": {
+        "fftSize": 16384,
+        "rangeDb": 120
+    },
+    "version": 2
+}

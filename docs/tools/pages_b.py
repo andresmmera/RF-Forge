@@ -68,6 +68,27 @@ window.c6=calc;calc();})();</script>
     return lead, body
 
 def filters():
+    def x_for_db(kind, target=-50.0):
+        lo, hi = 1.0, 50.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if filter_gain_db(kind, 5, mid) > target: lo = mid
+            else: hi = mid
+        return hi
+    xs_axis = [i / 100 for i in range(0, 301)]
+    families = (('butter', 'Butterworth', COLORS[0]), ('cheb1', 'Chebyshev I (0.5 dB ripple)', COLORS[1]),
+                ('cheb2', 'Chebyshev II (50 dB)', COLORS[2]), ('elliptic', 'Elliptic (0.5 dB / 50 dB)', COLORS[3]))
+    approx_fig = svg_plot([dict(x=xs_axis, y=[filter_gain_db(k, 5, v) for v in xs_axis], label=l, color=c) for k, l, c in families],
+                          'normalised frequency x = f / edge', 'attenuation (dB)', xlim=(0, 3), ylim=(-80, 2))
+    approx_html = ('<h3>Choosing the mask: Butterworth, Chebyshev, elliptic</h3>'
+        '<p>For the same order, giving up flatness buys a steeper transition. All four families are low-pass prototypes that the block maps to the other responses (high-pass: f&#8320;/f; band-pass: |f&minus;f&#8320;|/(BW/2); band-stop: (BW/2)/|f&minus;f&#8320;|).</p>'
+        + figure(approx_fig, 'Fifth-order low-pass masks. Frequency at which 50 dB of attenuation is reached: Butterworth x = %.2f, Chebyshev I x = %.2f, elliptic x = %.2f (Chebyshev II reaches it at x = 1 by definition). The price of the steeper skirt: ripple in the passband (Chebyshev I, elliptic) or in the stopband (Chebyshev II, elliptic).' % (x_for_db('butter'), x_for_db('cheb1'), x_for_db('elliptic')))
+        + table(['Approximation', 'Passband', 'Stopband', 'What the edge means', 'Typical use'], [
+            ['<b>Butterworth</b>', 'maximally flat', 'monotonic, slow roll-off', '&minus;3 dB frequency', 'amplitude flatness matters; simple filters'],
+            ['<b>Chebyshev I</b>', 'equal ripple (Rp)', 'monotonic, steeper', 'end of the ripple band (attenuation = Rp)', 'band-select filters, duplexers'],
+            ['<b>Chebyshev II</b>', 'maximally flat', 'equal ripple, at least As', 'start of the stopband (attenuation = As)', 'flat passband but guaranteed spur rejection'],
+            ['<b>Elliptic</b> (Cauer)', 'equal ripple (Rp)', 'equal ripple, at least As', 'end of the ripple band; the stopband edge follows from the order, Rp and As', 'steepest transition for a given order: cavity and SAW/BAW-like masks']])
+        + '<p>The parameters <i>Passband ripple</i> (Chebyshev I, elliptic) and <i>Stopband attenuation</i> (Chebyshev II, elliptic) appear only when they apply. The steeper the skirt, the worse the group delay near the band edge; the program does not model this (the response is zero-phase).</p>')
     lead = 'Filters select, splitters share, couplers sample, cables attenuate with a slope. All of them cost level and add noise.'
     x = [i / 50 for i in range(0, 201)]
     ser = []
@@ -76,12 +97,13 @@ def filters():
     fig = svg_plot(ser, 'frequency / cutoff', 'attenuation (dB)', xlim=(0, 4), ylim=(-60, 2), hlines=[-3])
     body = '''
 <h2>Filters</h2>
-<p>A filter passes some frequencies and blocks others. The program models <b>low-pass, high-pass, band-pass and band-stop</b> filters with a <b>Butterworth</b> magnitude response, the &laquo;maximally flat&raquo; shape:</p>
+<p>A filter passes some frequencies and blocks others. The program models <b>low-pass, high-pass, band-pass and band-stop</b> filters. The shape of the response (the <i>mask</i>) is chosen with the <b>Approximation</b> parameter: <b>Butterworth</b>, <b>Chebyshev I</b>, <b>Chebyshev II</b> or <b>Elliptic</b>. The Butterworth response is the &laquo;maximally flat&raquo; one:</p>
 ''' + eq('|H(f)|&sup2; = 1 / (1 + (f/f<sub>c</sub>)<sup>2n</sup>)   (low-pass of order n)') + '''
 <p>For a band-pass filter the frequency variable is replaced by |f&minus;f<sub>0</sub>| / (BW/2): the 3 dB bandwidth BW is centred on f<sub>0</sub>. The <b>order</b> <i>n</i> sets the steepness: far outside the passband the attenuation grows by 6<i>n</i> dB per octave (20<i>n</i> dB per decade).</p>
 ''' + figure(svg_plot(ser, 'frequency / cutoff', 'attenuation (dB)', xlim=(0, 4), ylim=(-60, 2), hlines=[-3]), 'Low-pass responses: higher order means a steeper skirt (&minus;3 dB at the cutoff for every order).') + '''
-<ul>
+''' + approx_html + '''<ul>
 <li><b>Insertion loss</b> (IL): loss in the passband. It adds directly to the noise figure and subtracts from the signal.</li>
+<li><b>Band-stop</b> filters map the prototype to (BW/2)/|f&minus;f&#8320;|: the notch is as deep as the prototype's stopband and its edges follow the chosen mask.</li>
 <li>Filters are applied in the frequency domain, at the <i>absolute RF frequency</i> of each bin, with <b>zero phase</b>: group delay and phase distortion of real filters are not modelled.</li>
 <li>In the S-parameter model the filter is <b>reflective</b>: what is not transmitted is reflected (|S11|&sup2; = 1 &minus; |S21|&sup2;), with a passband return loss parameter. A Touchstone file replaces the model completely and may include phase.</li>
 </ul>
@@ -92,11 +114,13 @@ def filters():
 <h2>Splitters, combiners, couplers</h2>
 ''' + table(['Block', 'Behaviour', 'Typical numbers'], [
  ['<b>Splitter</b> 1:N', 'Each output gets 1/N of the power: 10 log N dB of splitting loss plus excess loss. Ideal outputs are independent copies in the time-domain run; the S-parameter model uses the path input&rarr;output with the other ports terminated.', '1:2 = 3.01 dB, 1:4 = 6.02 dB, 1:8 = 9.03 dB (+ 0.3&ndash;1 dB)'],
- ['<b>Combiner</b> N:1', 'Adds the inputs; each is attenuated by 10 log N dB plus excess loss. Equal <i>uncorrelated</i> signals combine to the power of one (the 3 dB loss of a two-way combiner); two <i>identical</i> signals add their amplitudes (+6 dB, minus the 3 dB of each leg).', 'Inputs must share sample rate, centre frequency and representation'],
+ ['<b>Combiner</b> N:1', 'Adds the inputs; each is attenuated by 10 log N dB plus excess loss. Equal <i>uncorrelated</i> signals combine to the power of one (the 3 dB loss of a two-way combiner); two <i>identical</i> signals add their amplitudes (+6 dB, minus the 3 dB of each leg).', 'The inputs may come from different sources: sample rates, centre frequencies and lengths are brought to a common window (see below). Real and complex signals cannot be mixed'],
  ['<b>Directional coupler</b>', 'A through output and a coupled output C dB below the input. The through path loses 1&minus;10<sup>&minus;C/10</sup> of the power (0.044 dB for 20 dB).', '6, 10, 20, 30 dB couplers; used for power monitoring and feedback loops'],
  ['<b>Diplexer</b>', 'Splits a band into a low and a high output with complementary Butterworth responses crossing at &minus;3 dB. Used to separate forward and return paths (CATV) or two bands.', 'Crossover frequency, order, insertion loss'],
  ['<b>Isolator</b>', 'Low forward loss, large reverse isolation (S12). Protects a PA from load mismatch. In the time domain only the forward loss matters.', '0.3&ndash;1 dB, 20&ndash;25 dB isolation']])
     body += '''
+<h3>Combining sources at different frequencies</h3>
+<p>Each source has its own window (sample rate and centre frequency). When a combiner receives signals that differ, it builds a window that covers all of them (from the lowest to the highest edge, centred in between), interpolates every input onto it with a Kaiser-windowed sinc (more than 70 dB image rejection) and shifts it so that every carrier keeps its absolute RF frequency. The output signal then has this wider window: three 10 MHz LTE carriers of band 20 at 796, 806 and 816 MHz, each simulated in a 61.44 MHz window, give one 81.4 MHz window centred on 806 MHz. Downstream blocks and scopes see all carriers together. Every source generates different random data, so the carriers are uncorrelated. If the combined window would be unreasonably large (carriers 1 GHz apart), the Log suggests separate cells or the real passband representation.</p>
 <h2>Cables and equalizers</h2>
 <p>Coaxial cable loss grows with frequency, mainly through the skin effect (&prop; &radic;f) plus dielectric loss (&prop; f):</p>
 ''' + eq('loss<sub>dB</sub>(f) = L<sub>ref</sub> &middot; [ (1&minus;d)&radic;(f/f<sub>ref</sub>) + d &middot; (f/f<sub>ref</sub>) ]') + '''
@@ -256,10 +280,10 @@ def sparams():
 <li>Its <b>output is port 1</b> (the stimulus), its <b>input is port 2</b>. Wire the output &rarr; device &rarr; input: the loop through the device under test.</li>
 <li>Set start, stop and number of points, and press <kbd>F6</kbd>. The <i>Network analyzer</i> tab shows S11, S21, S12, S22 as <b>magnitude</b>, <b>phase</b> or <b>Smith chart</b>, with markers (peak, min, band) like the spectrum.</li>
 <li>Branches that leave the path (unused splitter outputs) are treated as matched terminations. Mixers translate the frequency along the path (the x axis stays the input frequency).</li>
-<li>Amplifier, attenuator, filter, line, isolator, splitter, combiner, coupler, diplexer, mixer, antenna and path loss all have an S-parameter model. Return-loss and isolation parameters of these models affect the analyzer only, not the time-domain run.</li>
+<li>The analyzer itself does not accept a Touchstone file: it is the instrument that <i>measures</i> S-parameters, so it has none of its own. Amplifier, attenuator, filter, line, isolator, splitter, combiner, coupler, diplexer, mixer, antenna and path loss all have an S-parameter model. Return-loss and isolation parameters of these models affect the analyzer only, not the time-domain run.</li>
 </ul>
 <h2>Touchstone files</h2>
-<p><b>Every block with an input accepts a Touchstone file.</b> In <i>Properties &#9656; S-parameters</i> choose <i>Touchstone file</i> and select a <code>.s2p</code> (or <code>.s1p</code>, <code>.s3p</code>, &hellip;) file. The file replaces the built-in model: the network analyzer uses its S11/S21/S12/S22; the time-domain run uses its S21 as the block's complex frequency response (magnitude <i>and</i> phase). For nonlinear blocks (amplifier, mixer) the file sets the gain and its flatness, while compression and intercept points still come from the datasheet-style parameters. Relative file paths are resolved against the project's folder.</p>
+<p><b>Every block with an input accepts a Touchstone file</b> (the network analyzer is the exception: it measures them). In <i>Properties &#9656; S-parameters</i> choose <i>Touchstone file</i> and select a <code>.s2p</code> (or <code>.s1p</code>, <code>.s3p</code>, &hellip;) file. The file replaces the built-in model: the network analyzer uses its S11/S21/S12/S22; the time-domain run uses its S21 as the block's complex frequency response (magnitude <i>and</i> phase). For nonlinear blocks (amplifier, mixer) the file sets the gain and its flatness, while compression and intercept points still come from the datasheet-style parameters. Relative file paths are resolved against the project's folder.</p>
 <pre>''' + esc(ts) + '''</pre>
 <ul><li>Format: option line <code># &lt;Hz|kHz|MHz|GHz&gt; S &lt;RI|MA|DB&gt; R 50</code>, then one line per frequency. Two-port column order is <b>S11, S21, S12, S22</b>; RI = real/imaginary, MA = magnitude/angle (degrees), DB = dB/angle.</li>
 <li>Values between the tabulated frequencies are linearly interpolated; outside the table the end values are held.</li>

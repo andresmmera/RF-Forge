@@ -23,8 +23,9 @@ void WireItem::setFreeEnd(const QPointF& scenePos) {
 }
 
 void WireItem::updatePath() {
-    const QPointF a = from_->scenePos();
-    const QPointF b = to_ ? to_->scenePos() : freeEnd_;
+    QPointF a = from_->scenePos();
+    QPointF b = to_ ? to_->scenePos() : freeEnd_;
+    if (!from_->isOutput()) std::swap(a, b);  // dragged from an input: draw from the loose end (output side)
     const qreal dx = std::clamp<qreal>(std::abs(b.x() - a.x()) / 2.0, 40.0, 120.0);  // bounded so backward wires stay tidy
     QPainterPath path(a);
     path.cubicTo(a + QPointF(dx, 0), b - QPointF(dx, 0), b);

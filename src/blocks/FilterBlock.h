@@ -7,11 +7,14 @@
 /// distortion are not modelled. The response is evaluated at the *absolute*
 /// RF frequency (signal centre frequency + baseband offset).
 
+#include <memory>
+
 #include "core/Block.h"
+#include "dsp/FilterPrototype.h"
 
 namespace rf {
 
-/// \brief Butterworth low-pass / high-pass / band-pass / band-stop filter.
+/// \brief Low-pass / high-pass / band-pass / band-stop filter with Butterworth, Chebyshev or elliptic response.
 class FilterBlock : public Block {
 public:
     static inline const QString kTypeName = QStringLiteral("Filter");
@@ -29,6 +32,11 @@ public:
 private:
     /// Linear *power* response at an absolute frequency (excluding insertion loss).
     double powerResponse(double absoluteFreqHz) const;
+    /// The low-pass prototype for the current parameters (cached, rebuilt when they change).
+    const FilterPrototype& prototype() const;
+
+    mutable std::shared_ptr<FilterPrototype> prototype_;
+    mutable QString prototypeKey_;
 };
 
 }  // namespace rf

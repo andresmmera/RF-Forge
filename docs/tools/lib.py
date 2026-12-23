@@ -182,3 +182,60 @@ def amp_pout_dbm(pin_dbm, gain_db=20.0, op1_dbm=20.0, oip3_dbm=31.0):
     return 10 * math.log10(max(amp * amp, 1e-30) / 1e-3)
 
 def fspl(d, f): return 20 * math.log10(4 * math.pi * d * f / 299792458.0)
+
+
+def _agm_k(k):
+    a, b = 1.0, math.sqrt(1 - k * k)
+    for _ in range(40):
+        a, b = (a + b) / 2, math.sqrt(a * b)
+    return math.pi / (2 * a)
+
+def _sncndn(u, m):
+    a = [1.0]; c = [math.sqrt(m)]; b = math.sqrt(1 - m); n = 0
+    while abs(c[-1]) > 1e-16 and n < 30:
+        an = (a[-1] + b) / 2; cn = (a[-1] - b) / 2; b = math.sqrt(a[-1] * b); a.append(an); c.append(cn); n += 1
+    phi = (2 ** n) * a[-1] * u
+    for i in range(n, 0, -1):
+        phi = (phi + math.asin(c[i] / a[i] * math.sin(phi))) / 2
+    sn = math.sin(phi)
+    return sn, math.cos(phi), math.sqrt(1 - m * sn * sn)
+
+def _cheb(n, x):
+    x = abs(x)
+    return math.cos(n * math.acos(x)) if x <= 1 else math.cosh(min(n * math.acosh(x), 340))
+
+def filter_gain_db(kind, n, x, rp=0.5, asb=50.0):
+    """|H|^2 in dB of a low-pass prototype at normalised frequency x (same maths as dsp/FilterPrototype.cpp)."""
+    if kind == 'butter':
+        g = 1 / (1 + x ** (2 * n))
+    elif kind == 'cheb1':
+        e2 = 10 ** (rp / 10) - 1
+        g = 1 / (1 + e2 * _cheb(n, x) ** 2)
+    elif kind == 'cheb2':
+        if x < 1e-9:
+            return 0.0
+        e2 = 1 / (10 ** (asb / 10) - 1)
+        a = e2 * _cheb(n, 1 / x) ** 2
+        g = a / (1 + a)
+    else:
+        eps = math.sqrt(10 ** (rp / 10) - 1)
+        k1 = eps / math.sqrt(10 ** (asb / 10) - 1)
+        nome = lambda k: math.exp(-math.pi * _agm_k(math.sqrt(1 - k * k)) / _agm_k(k))
+        q = nome(k1) ** (1.0 / n)
+        th2 = 2 * q ** 0.25 * sum(q ** (m * (m + 1)) for m in range(12))
+        th3 = 1 + 2 * sum(q ** (m * m) for m in range(1, 12))
+        k = (th2 / th3) ** 2
+        xs = 1 / k
+        K = _agm_k(k)
+        z = []
+        for i in range(1, n // 2 + 1):
+            sn, cn, dn = _sncndn((2 * i - 1) / n * K, k * k)
+            z.append(cn / dn)
+        def R(v):
+            r = v if n % 2 else 1.0
+            for zi in z:
+                r *= (v * v - zi * zi) / (v * v - xs * xs / (zi * zi) + 1e-300)
+            return r
+        r0 = 1 / abs(R(1.0))
+        g = 1 / (1 + eps ** 2 * (r0 * R(x)) ** 2)
+    return 10 * math.log10(max(g, 1e-30))

@@ -45,15 +45,14 @@ def getting_started():
  ['<b>Cell tabs</b>', 'A project contains several <i>cells</i>, each with its own schematic sheet. <b>+</b> adds one; right-click a tab to rename, edit the title block, duplicate or delete. Typical use: one cell for the transmit chain, one for an S-parameter test bench.'],
  ['<b>Schematic sheet</b>', 'An engineering drawing: double border with zone references (1, 2, 3 &hellip; and A, B, C &hellip;), a 5 mm dot grid (20 px) with a cross every 25 mm, and a <b>title block</b> at the bottom right (title, company, author, date, revision, sheet number, comment). Double-click the title block or press <kbd>F4</kbd> to edit it.'],
  ['<b>Properties</b> (right)', 'Edits the selected block: name, parameters, and the S-parameter source (built-in model or Touchstone file).'],
- ['<b>Spectrum analyzer</b>', 'One trace per Scope; tabs <i>Markers</i>, <i>Channel / ACLR</i>, <i>Cascade</i>, <i>Log</i>.'],
- ['<b>Network analyzer</b>', 'S11/S21/S12/S22 as magnitude, phase or Smith chart.'],
+ ['<b>Display windows</b> (bottom)', 'The instruments. <i>Spectrum 1&hellip;6</i> show scope traces with markers and a channel / ACLR table; <i>Network 1&hellip;4</i> show S-parameters (magnitude, phase, Smith chart); <i>Cascade</i> and <i>Log</i> are shared. They are tabbed by default: <b>drag a tab out</b> to get a separate window, or drop it next to another to see both at once.'],
 ])
     body += '''<h2>Building your first system</h2>
 <ol>
 <li><b>New project</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). An empty cell appears.</li>
 <li>Click <b>Source</b> in the ribbon, then <b>Amplifier</b>, then <b>Filter</b>. Drag the blocks to arrange them; they snap to the grid.</li>
-<li><b>Wire</b> them: drag from the green <i>output</i> port of one block to the blue <i>input</i> port of the next.</li>
-<li>Click <b>Scope</b> in the ribbon and wire its input to the amplifier output. A scope is transparent: it only looks. An output can feed any number of scopes.</li>
+<li><b>Wire</b> them: drag from the green <i>output</i> port of one block to the blue <i>input</i> port of the next &mdash; or the other way round, from an input to an output; the wire always joins one output and one input.</li>
+<li>Click <b>Scope</b> in the ribbon and wire its input to the amplifier output. A scope is transparent: it only looks. An output can feed any number of scopes. In its properties, <i>Display (window)</i> selects the spectrum display where its trace appears (<i>Spectrum 1</i> by default).</li>
 <li>Select the source and set <i>Waveform</i> to <i>LTE 20 MHz</i>, <i>Channel power</i> to &minus;10 dBm.</li>
 <li>Select the scope and set <i>Channel / ACLR</i> to <i>LTE 20 MHz</i>.</li>
 <li>Press <kbd>F5</kbd>. Read the spectrum and the table.</li>
@@ -66,15 +65,18 @@ def getting_started():
 <h2>Instruments</h2>
 <ul>
 <li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer.</li>
+<li><b>Auto re-run</b> (toolbar and <i>Simulation</i> menu, on by default): the <i>last analysis you ran</i> in the cell (spectrum or S-parameters) is repeated automatically about 0.3 s after any change: a parameter, a wire, a new or deleted block. Changes that only affect presentation (block names, display choice, show/hide, channel measurement set-up) just redraw. Switch it off for very heavy simulations and press F5/F6 yourself.</li>
+<li><b>Several displays.</b> Give scopes different <i>Display</i> values to separate signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz): displays are created when a scope uses them and disappear when none does. Network Analyzers choose among <i>Network 1&hellip;4</i> the same way. Each display has its own markers and zoom.</li>
 <li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size. <b>Range</b> sets the vertical span.</li>
 <li><b>Markers</b>: click the plot to place one, drag to move, type a frequency in the table, or use <i>Peak</i>, <i>Min</i>, <i>&#9664; Peak</i>, <i>Peak &#9654;</i>. The table also shows the band power between marker 1 and 2.</li>
 <li><b>Zoom</b> the spectrum with the mouse wheel, double-click to reset. In the schematic use <kbd>Ctrl</kbd>+wheel, or <b>View</b> menu (<kbd>Ctrl</kbd>+<kbd>9</kbd> zoom to content, <kbd>Ctrl</kbd>+<kbd>0</kbd> whole sheet).</li>
 </ul>
+<figure>''' + img('ui_repeater_displays.png', 'Display windows') + '''<figcaption>The multiband repeater example: five sources combined, three spectrum displays (tabs along the bottom: Spectrum 1, 2, 3; Network 1; Cascade; Log) and the Auto re-run button in the toolbar.</figcaption></figure>
 <h2>Projects, examples, reports</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) and the FFT/range settings in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
 <li><b>File &#9656; Open example</b> lists the eight shipped examples (chapter 11). They are embedded in the program.</li>
-<li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table) and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
+<li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>
 ''' + callout('key', 'Command line', 'The program can also write a report without opening a window: <pre>RfSpectrumSim --export-pdf report.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for automated documentation of design variants.') + '''

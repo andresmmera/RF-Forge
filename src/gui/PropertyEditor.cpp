@@ -36,7 +36,7 @@ void PropertyEditor::rebuild() {
     auto* nameEdit = new QLineEdit(block_->name());
     connect(nameEdit, &QLineEdit::textEdited, this, [this](const QString& text) {
         block_->setName(text);
-        emit parameterChanged();
+        emit parameterChanged("name");
     });
     form_->addRow(tr("Name"), nameEdit);
 
@@ -95,7 +95,7 @@ QWidget* PropertyEditor::createEditor(const Parameter& p) {
 void PropertyEditor::commit(const QString& key, const QVariant& value, bool rebuildForm) {
     if (!block_) return;
     block_->setParameter(key, value);
-    emit parameterChanged();
+    emit parameterChanged(key);
     // Deferred: we may be inside a signal of a widget that rebuild() deletes.
     if (rebuildForm) QTimer::singleShot(0, this, &PropertyEditor::rebuild);
 }

@@ -10,5 +10,6 @@ var searchData=
   ['binwidthhz_7',['binWidthHz',['../structrf_1_1Spectrum.html#a58bc33d7e0a556b235781e8024354824',1,'rf::Spectrum']]],
   ['block_5f_8',['block_',['../classrf_1_1BlockItem.html#a07190fd54c60e5ea74beefe13aa2cf45',1,'rf::BlockItem::block_'],['../classrf_1_1PropertyEditor.html#a5e20febb52d9a253e4d7ccaffe4be499',1,'rf::PropertyEditor::block_']]],
   ['blockitems_5f_9',['blockItems_',['../classrf_1_1SchematicScene.html#aa1cb35e08fed2d493dcb0cc1c6cd33c2',1,'rf::SchematicScene']]],
-  ['blocks_5f_10',['blocks_',['../classrf_1_1Circuit.html#a3ff6eb3f4178637ee98f82a6f7927289',1,'rf::Circuit']]]
+  ['blocks_5f_10',['blocks_',['../classrf_1_1Circuit.html#a3ff6eb3f4178637ee98f82a6f7927289',1,'rf::Circuit']]],
+  ['bottomanchor_5f_11',['bottomAnchor_',['../classrf_1_1MainWindow.html#a2b9a5befb0410d52fd866ecb796c206a',1,'rf::MainWindow']]]
 ];

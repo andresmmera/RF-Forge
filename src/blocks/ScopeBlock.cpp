@@ -3,6 +3,8 @@
 namespace rf {
 
 ScopeBlock::ScopeBlock(int id) : Block(id) {
+    addParameter(Parameter::choice("display", "Display (window)",
+                                   {"Spectrum 1", "Spectrum 2", "Spectrum 3", "Spectrum 4", "Spectrum 5", "Spectrum 6"}, "Spectrum 1"));
     addParameter(Parameter::choice("visible", "Show trace", {"Yes", "No"}, "Yes"));
 
     QStringList presets = {"Off"};
@@ -18,7 +20,7 @@ ScopeBlock::ScopeBlock(int id) : Block(id) {
 }
 
 bool ScopeBlock::isParameterVisible(const QString& key) const {
-    if (key == "visible" || key == "channelPreset") return true;
+    if (key == "display" || key == "visible" || key == "channelPreset") return true;
     const QString preset = text("channelPreset");
     if (preset == "Off") return false;
     if (key == "channelOffsetMHz" || key == "adjCount") return true;
@@ -29,7 +31,7 @@ QString ScopeBlock::summary() const {
     const QString preset = text("channelPreset");
     const QString line2 = (preset == "Off") ? QString(isShown() ? "(trace shown)" : "(trace hidden)")
                                             : "ACLR: " + preset;
-    return "Spectrum probe\n" + line2;
+    return text("display") + "\n" + line2;
 }
 
 ChannelPlan ScopeBlock::channelPlan() const {

@@ -1,6 +1,10 @@
 #include "blocks/CombinerBlock.h"
 
+#include <algorithm>
+#include <limits>
 #include <stdexcept>
+
+#include "dsp/Resample.h"
 
 namespace rf {
 
@@ -20,25 +24,60 @@ QString CombinerBlock::summary() const {
         .arg(-10.0 * std::log10(transmission()), 0, 'f', 2);
 }
 
-std::vector<Signal> CombinerBlock::processPorts(const std::vector<const Signal*>& inputs, QStringList&) const {
-    const Signal* reference = nullptr;
+std::vector<Signal> CombinerBlock::processPorts(const std::vector<const Signal*>& inputs, QStringList& log) const {
+    std::vector<const Signal*> active;
     for (const Signal* s : inputs) {
-        if (s) { reference = s; break; }
+        if (s) active.push_back(s);
     }
-    if (!reference) throw std::runtime_error("no input connected");
-
-    Signal out = *reference;
-    std::fill(out.samples.begin(), out.samples.end(), Sample{});
+    if (active.empty()) throw std::runtime_error("no input connected");
+    const Signal& first = *active.front();
     const double amplitude = std::sqrt(transmission());
-    for (const Signal* s : inputs) {
-        if (!s) continue;
-        if (s->sampleRateHz != reference->sampleRateHz || s->centerFreqHz != reference->centerFreqHz ||
-            s->isReal != reference->isReal || s->samples.size() != reference->samples.size()) {
-            throw std::runtime_error("inputs differ in sample rate, centre frequency, length or representation");
-        }
-        for (std::size_t n = 0; n < out.samples.size(); ++n) out.samples[n] += amplitude * s->samples[n];
-        out.noiseEnabled = out.noiseEnabled || s->noiseEnabled;
+
+    bool identical = true;
+    for (const Signal* s : active) {
+        if (s->isReal != first.isReal) throw std::runtime_error("cannot combine real passband and complex baseband signals");
+        identical = identical && s->sampleRateHz == first.sampleRateHz && s->centerFreqHz == first.centerFreqHz &&
+                    s->samples.size() == first.samples.size();
     }
+
+    Signal out;
+    if (identical) {  // fast path: same window, plain sum
+        out = first;
+        std::fill(out.samples.begin(), out.samples.end(), Sample{});
+        for (const Signal* s : active) {
+            for (std::size_t n = 0; n < out.samples.size(); ++n) out.samples[n] += amplitude * s->samples[n];
+        }
+    } else {
+        // Common window: the union of all input windows; duration of the shortest input.
+        double lo = std::numeric_limits<double>::infinity(), hi = -lo, maxRate = 0.0, duration = lo;
+        for (const Signal* s : active) {
+            lo = std::min(lo, s->centerFreqHz - s->sampleRateHz / 2.0);
+            hi = std::max(hi, s->centerFreqHz + s->sampleRateHz / 2.0);
+            maxRate = std::max(maxRate, s->sampleRateHz);
+            duration = std::min(duration, static_cast<double>(s->samples.size()) / s->sampleRateHz);
+        }
+        const double outRate = first.isReal ? maxRate : hi - lo;
+        const double outCenter = first.isReal ? 0.0 : 0.5 * (lo + hi);
+        const double length = std::floor(duration * outRate);
+        if (length < 1024.0) throw std::runtime_error("the inputs are too short to be combined");
+        if (length > 16e6) {
+            throw std::runtime_error(QString("the combined window is too large (%1 MHz wide); simulate the bands in separate cells "
+                                             "or use the real passband representation")
+                                         .arg(outRate / 1e6, 0, 'f', 0).toStdString());
+        }
+        const auto outLength = static_cast<std::size_t>(length);
+        out.sampleRateHz = outRate;
+        out.centerFreqHz = outCenter;
+        out.isReal = first.isReal;
+        out.samples.assign(outLength, Sample{});
+        for (const Signal* s : active) {
+            const Signal r = resampleAndShift(*s, outRate, outCenter, outLength);
+            for (std::size_t n = 0; n < outLength; ++n) out.samples[n] += amplitude * r.samples[n];
+        }
+        log << QString("note: inputs differ in rate / centre frequency: combined window %1 MHz wide centred at %2 MHz")
+                   .arg(outRate / 1e6, 0, 'f', 2).arg(outCenter / 1e6, 0, 'f', 2);
+    }
+    for (const Signal* s : active) out.noiseEnabled = out.noiseEnabled || s->noiseEnabled;
     return {out};
 }
 

@@ -14,7 +14,8 @@ var searchData=
   ['sparamview_11',['SParamView',['../classrf_1_1SParamView.html',1,'rf']]],
   ['specs_12',['Specs',['../structrf_1_1AmplifierModel_1_1Specs.html',1,'rf::AmplifierModel']]],
   ['spectrum_13',['Spectrum',['../structrf_1_1Spectrum.html',1,'rf']]],
-  ['spectrumplot_14',['SpectrumPlot',['../classrf_1_1SpectrumPlot.html',1,'rf']]],
-  ['splitterblock_15',['SplitterBlock',['../classrf_1_1SplitterBlock.html',1,'rf']]],
-  ['stagespec_16',['StageSpec',['../structrf_1_1StageSpec.html',1,'rf']]]
+  ['spectrumdisplay_14',['SpectrumDisplay',['../classrf_1_1SpectrumDisplay.html',1,'rf']]],
+  ['spectrumplot_15',['SpectrumPlot',['../classrf_1_1SpectrumPlot.html',1,'rf']]],
+  ['splitterblock_16',['SplitterBlock',['../classrf_1_1SplitterBlock.html',1,'rf']]],
+  ['stagespec_17',['StageSpec',['../structrf_1_1StageSpec.html',1,'rf']]]
 ];

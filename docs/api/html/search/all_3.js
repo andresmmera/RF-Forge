@@ -10,7 +10,7 @@ var searchData=
   ['bandwidthhz_7',['bandwidthhz',['../structrf_1_1ChannelResult.html#a7a36823c49fb3b51c2cbacc9461947e3',1,'rf::ChannelResult::bandwidthHz'],['../structrf_1_1ChannelPlan.html#ae935e522e988ec04001a3fd7cd041eef',1,'rf::ChannelPlan::bandwidthHz']]],
   ['basefftsize_8',['baseFftSize',['../structrf_1_1OfdmConfig.html#ab6815ec30548cc74d391fdd358de6978',1,'rf::OfdmConfig']]],
   ['binwidthhz_9',['binWidthHz',['../structrf_1_1Spectrum.html#a58bc33d7e0a556b235781e8024354824',1,'rf::Spectrum']]],
-  ['block_10',['block',['../index.html#extend',1,'Adding a block'],['../classrf_1_1Block.html#a9a88d19447107fc1977dab03cc0e7b7b',1,'rf::Block::Block()'],['../classrf_1_1BlockItem.html#ab5b258ee50fedf182dce80c32e7c7d5d',1,'rf::BlockItem::block()'],['../classrf_1_1Circuit.html#a1550fbfd3e86c900951ade0b35db8a79',1,'rf::Circuit::block()'],['../classrf_1_1Block.html#a32ef8ece59946e73b944d2cb65253925',1,'rf::Block::Block()'],['../classrf_1_1Block.html',1,'rf::Block']]],
+  ['block_10',['block',['../index.html#extend',1,'Adding a block'],['../classrf_1_1Block.html#a32ef8ece59946e73b944d2cb65253925',1,'rf::Block::Block(int id)'],['../classrf_1_1Block.html#a9a88d19447107fc1977dab03cc0e7b7b',1,'rf::Block::Block(const Block &amp;)=delete'],['../classrf_1_1BlockItem.html#ab5b258ee50fedf182dce80c32e7c7d5d',1,'rf::BlockItem::block()'],['../classrf_1_1Circuit.html#a1550fbfd3e86c900951ade0b35db8a79',1,'rf::Circuit::block()'],['../classrf_1_1Block.html',1,'rf::Block']]],
   ['block_20simulation_20analyses_11',['Core: project, circuit, block, simulation, analyses',['../group__core.html',1,'']]],
   ['block_20type_12',['block type',['../adding_blocks.html',1,'Adding a new block type'],['../Block_8h.html#autotoc_md0',1,'Adding a new block type']]],
   ['block_2ecpp_13',['Block.cpp',['../Block_8cpp.html',1,'']]],
@@ -29,7 +29,9 @@ var searchData=
   ['blockselected_26',['blockSelected',['../classrf_1_1SchematicScene.html#a361562bee323947b3ec340a08512e2ae',1,'rf::SchematicScene']]],
   ['blocksymbols_2ecpp_27',['BlockSymbols.cpp',['../BlockSymbols_8cpp.html',1,'']]],
   ['blocksymbols_2eh_28',['BlockSymbols.h',['../BlockSymbols_8h.html',1,'']]],
-  ['boundingrect_29',['boundingRect',['../classrf_1_1BlockItem.html#aff7b84b6d9300ba34541552549284e2a',1,'rf::BlockItem']]],
-  ['building_20blocks_30',['DSP: signal processing building blocks',['../group__dsp.html',1,'']]],
-  ['byname_31',['byname',['../namespacerf_1_1ChannelPresets.html#a4b9219feffd8068017de3c53c7f268a4',1,'rf::ChannelPresets::byName()'],['../namespacerf_1_1OfdmPresets.html#a4c04bb97307b5491d8795c3c412c6531',1,'rf::OfdmPresets::byName()']]]
+  ['bottomanchor_5f_29',['bottomAnchor_',['../classrf_1_1MainWindow.html#a2b9a5befb0410d52fd866ecb796c206a',1,'rf::MainWindow']]],
+  ['boundingrect_30',['boundingRect',['../classrf_1_1BlockItem.html#aff7b84b6d9300ba34541552549284e2a',1,'rf::BlockItem']]],
+  ['building_20blocks_31',['DSP: signal processing building blocks',['../group__dsp.html',1,'']]],
+  ['butterworth_32',['Butterworth',['../namespacerf.html#acea5ac750eaac48a7626844fa9c6512aaa9415c23ce2b227d76c5570d388fa3dc',1,'rf']]],
+  ['byname_33',['byname',['../namespacerf_1_1ChannelPresets.html#a4b9219feffd8068017de3c53c7f268a4',1,'rf::ChannelPresets::byName()'],['../namespacerf_1_1OfdmPresets.html#a4c04bb97307b5491d8795c3c412c6531',1,'rf::OfdmPresets::byName()']]]
 ];

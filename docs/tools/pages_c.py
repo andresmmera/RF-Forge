@@ -59,6 +59,14 @@ def examples():
         body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in obs) + '</ul>'
         body += callout('try', 'Question', question)
     body += figure(img('ui_mixer_products.png', 'Mixer products'), 'Example 08, cell 2: the real-passband mixer creates sum and difference products.')
+    body += '''<h2>Extra: multiband LTE repeater (not in the menu)</h2>
+<p>The file <code>examples/extra/multiband_lte_repeater.rfproj</code> is not listed under <i>Open example</i>: open it with <b>File &#9656; Open project</b>. It models the downlink path of a <b>two-band repeater</b> with <b>five sources</b>: three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz), each &minus;60 dBm at the donor antenna, with thermal noise.</p>
+<ul>
+<li>Each band has its own chain: a combiner that merges the carriers (they come from different sources with different centre frequencies; the combiner resamples them onto a common window), a band filter (Chebyshev I for band 20, elliptic for band 8), an LNA, a gain-control pad and an amplifier. A band combiner, the output PA and an output filter lead to the service antenna.</li>
+<li>Three displays: <b>Spectrum 1</b> shows the PA output and the service antenna with custom channel/ACLR measurements on both band blocks (out-of-block emission); <b>Spectrum 2</b> the donor inputs; <b>Spectrum 3</b> the branch outputs. Cell 2 sweeps the S-parameters of both branches in <b>Network 1</b> and <b>Network 2</b>.</li>
+<li>Typical results: about +25.6 dBm (band 20 block) and +27.6 dBm (band 8 block) at the PA output, with the carriers 7 dB below the PA compression point; the emission between the bands is about 34&ndash;37 dB below the carriers. Increase the gain of the band amplifiers (or the output PA gain) and watch the intermodulation grow, then bring it back with the gain-control pad.</li>
+</ul>
+<div class="callout try"><span class="t">Question</span>Change the B20 filter from Chebyshev I to Butterworth (Properties &#9656; Approximation) and run again: with auto re-run on, the displays update by themselves. How does the out-of-block emission next to the band change, and what do you see in the Network 1 display?</div>'''
     return lead, body
 
 NOTES = {
@@ -169,7 +177,9 @@ protected:
  ['Mixer', 'No LO phase noise, no LO leakage, no spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled'],
  ['Noise', 'White, Gaussian, added per block (Friis model)', 'No 1/f noise, no phase noise'],
  ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
- ['Splitter / combiner', 'Ideal power division; outputs independent', 'Port isolation exists only in the S-parameter model'],
+ ['Splitter / combiner', 'Ideal power division; outputs independent. Combiner inputs with different windows are resampled onto their union (Kaiser-windowed sinc, 32 taps)', 'Port isolation exists only in the S-parameter model; the combined window is limited to 16 M samples'],
+ ['Filters', 'Butterworth, Chebyshev I/II and elliptic magnitude masks, zero phase', 'No group delay; band-stop masks use the lowpass-to-bandstop mapping'],
+ ['Displays and re-run', 'Each scope / analyzer selects a display window; the last analysis is repeated 0.3 s after a change', 'Heavy simulations may feel slow with auto re-run on: switch it off in the Simulation menu'],
  ['OFDM source', 'Correct occupancy, spacing, QAM, CP; no reference signals or windowing', 'Intrinsic ACLR about 41 dB'],
  ['Propagation', 'Large-scale path loss only', 'No fading, Doppler, delay spread, MIMO'],
  ['Spectrum', 'Hann-windowed Welch estimate', 'Dynamic range limited by leakage and FFT size'],

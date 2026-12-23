@@ -94,6 +94,7 @@ $(document).ready(function(){initNavTree('namespacerf.html',''); initResizable()
 <a href="#namespaces">Namespaces</a> &#124;
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">rf Namespace Reference</div></div>
@@ -171,7 +172,10 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Diplexer: one input, low-band and high-band outputs.  <a href="classrf_1_1DiplexerBlock.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1FilterBlock.html">FilterBlock</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Butterworth low-pass / high-pass / band-pass / band-stop filter.  <a href="classrf_1_1FilterBlock.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Low-pass / high-pass / band-pass / band-stop filter with Butterworth, Chebyshev or elliptic response.  <a href="classrf_1_1FilterBlock.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1FilterPrototype.html">FilterPrototype</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Normalised low-pass magnitude response of one filter family and order.  <a href="classrf_1_1FilterPrototype.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1IsolatorBlock.html">IsolatorBlock</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One-way device: low forward loss, high reverse isolation.  <a href="classrf_1_1IsolatorBlock.html#details">More...</a><br /></td></tr>
@@ -257,6 +261,9 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structrf_1_1Spectrum.html">Spectrum</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Also used for non-spectrum sweeps (S-parameters): then <code>powerDbm</code> holds the plotted value (dB or degrees) and <code>binWidthHz</code> the frequency step.  <a href="structrf_1_1Spectrum.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1SpectrumDisplay.html">SpectrumDisplay</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One spectrum-analyzer window: plot, markers and channel table (see the file description).  <a href="classrf_1_1SpectrumDisplay.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classrf_1_1SpectrumPlot.html">SpectrumPlot</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spectrum-analyzer style plot with traces, bands, markers and zoom.  <a href="classrf_1_1SpectrumPlot.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -286,6 +293,16 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a8a132c397099ffa18db8ad41d6a9248d" id="r_a8a132c397099ffa18db8ad41d6a9248d"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacerf.html#a8a132c397099ffa18db8ad41d6a9248d">Complex</a> = std::complex&lt; double &gt;</td></tr>
 <tr class="memdesc:a8a132c397099ffa18db8ad41d6a9248d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Complex number type used for S-parameters.  <br /></td></tr>
 <tr class="separator:a8a132c397099ffa18db8ad41d6a9248d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:acea5ac750eaac48a7626844fa9c6512a" id="r_acea5ac750eaac48a7626844fa9c6512a"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512a">FilterApproximation</a> { <a class="el" href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512aaa9415c23ce2b227d76c5570d388fa3dc">Butterworth</a>
+, <a class="el" href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512aafd2a5fbbf098b219801ce88ef4c0cd85">Chebyshev1</a>
+, <a class="el" href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512aa092e7bce372cb12c216593a890b63ef0">Chebyshev2</a>
+, <a class="el" href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512aab3646a20af2f6016ec87595ab216ebc0">Elliptic</a>
+ }</td></tr>
+<tr class="memdesc:acea5ac750eaac48a7626844fa9c6512a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The four response families of FilterBlock.  <a href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512a">More...</a><br /></td></tr>
+<tr class="separator:acea5ac750eaac48a7626844fa9c6512a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -333,6 +350,9 @@ Functions</h2></td></tr>
 <tr class="separator:a3d011163f121f5615df3a636e4c62254"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aca10c75c7fc004239dff311236af678f" id="r_aca10c75c7fc004239dff311236af678f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structrf_1_1Signal.html">Signal</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacerf.html#aca10c75c7fc004239dff311236af678f">generateOfdm</a> (const <a class="el" href="structrf_1_1OfdmConfig.html">OfdmConfig</a> &amp;cfg, double centerFreqHz, double powerDbm)</td></tr>
 <tr class="separator:aca10c75c7fc004239dff311236af678f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7a5eafaeb5e31ab69b3db7d71248f4f" id="r_ac7a5eafaeb5e31ab69b3db7d71248f4f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structrf_1_1Signal.html">Signal</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacerf.html#ac7a5eafaeb5e31ab69b3db7d71248f4f">resampleAndShift</a> (const <a class="el" href="structrf_1_1Signal.html">Signal</a> &amp;in, double outSampleRateHz, double outCenterHz, std::size_t outLength)</td></tr>
+<tr class="memdesc:ac7a5eafaeb5e31ab69b3db7d71248f4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-expresses <code>in</code> in a new window.  <br /></td></tr>
+<tr class="separator:ac7a5eafaeb5e31ab69b3db7d71248f4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7ffc9cdd2a63a1f0b2ae33e6eb263d76" id="r_a7ffc9cdd2a63a1f0b2ae33e6eb263d76"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structrf_1_1Spectrum.html">Spectrum</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacerf.html#a7ffc9cdd2a63a1f0b2ae33e6eb263d76">computeSpectrum</a> (const <a class="el" href="structrf_1_1Signal.html">Signal</a> &amp;signal, std::size_t fftSize)</td></tr>
 <tr class="memdesc:a7ffc9cdd2a63a1f0b2ae33e6eb263d76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimates the spectrum of <code>signal</code> with a Hann-windowed, 50 % overlapped, averaged FFT of <code>fftSize</code> points (power of two).  <br /></td></tr>
 <tr class="separator:a7ffc9cdd2a63a1f0b2ae33e6eb263d76"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -410,6 +430,39 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="acea5ac750eaac48a7626844fa9c6512a" name="acea5ac750eaac48a7626844fa9c6512a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acea5ac750eaac48a7626844fa9c6512a">&#9670;&#160;</a></span>FilterApproximation</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="namespacerf.html#acea5ac750eaac48a7626844fa9c6512a">rf::FilterApproximation</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The four response families of <a class="el" href="classrf_1_1FilterBlock.html" title="Low-pass / high-pass / band-pass / band-stop filter with Butterworth, Chebyshev or elliptic response.">FilterBlock</a>. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="acea5ac750eaac48a7626844fa9c6512aaa9415c23ce2b227d76c5570d388fa3dc" name="acea5ac750eaac48a7626844fa9c6512aaa9415c23ce2b227d76c5570d388fa3dc"></a>Butterworth&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="acea5ac750eaac48a7626844fa9c6512aafd2a5fbbf098b219801ce88ef4c0cd85" name="acea5ac750eaac48a7626844fa9c6512aafd2a5fbbf098b219801ce88ef4c0cd85"></a>Chebyshev1&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="acea5ac750eaac48a7626844fa9c6512aa092e7bce372cb12c216593a890b63ef0" name="acea5ac750eaac48a7626844fa9c6512aa092e7bce372cb12c216593a890b63ef0"></a>Chebyshev2&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="acea5ac750eaac48a7626844fa9c6512aab3646a20af2f6016ec87595ab216ebc0" name="acea5ac750eaac48a7626844fa9c6512aab3646a20af2f6016ec87595ab216ebc0"></a>Elliptic&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="FilterPrototype_8h_source.html#l00025">25</a> of file <a class="el" href="FilterPrototype_8h_source.html">FilterPrototype.h</a>.</p>
+
+</div>
+</div>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="aea41a601b7f157f9106343dad2f4a045" name="aea41a601b7f157f9106343dad2f4a045"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aea41a601b7f157f9106343dad2f4a045">&#9670;&#160;</a></span>analyzeCascades()</h2>
@@ -431,7 +484,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">22</a> of file <a class="el" href="CascadeAnalysis_8cpp_source.html">CascadeAnalysis.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00611">rf::MainWindow::exportReportTo()</a>, <a class="el" href="test__models_8cpp_source.html#l00622">testCascade()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00479">rf::MainWindow::updatePlot()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00724">rf::MainWindow::exportReportTo()</a>, <a class="el" href="test__models_8cpp_source.html#l00624">testCascade()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00560">rf::MainWindow::updatePlot()</a>.</p>
 
 </div>
 </div>
@@ -455,7 +508,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="NetworkAnalysis_8cpp_source.html#l00038">38</a> of file <a class="el" href="NetworkAnalysis_8cpp_source.html">NetworkAnalysis.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00611">rf::MainWindow::exportReportTo()</a>, <a class="el" href="make__examples_8cpp_source.html#l00365">main()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00456">rf::MainWindow::runNetworkAnalysis()</a>, <a class="el" href="test__models_8cpp_source.html#l00680">testExamples()</a>, <a class="el" href="test__models_8cpp_source.html#l00503">testMixer()</a>, <a class="el" href="test__models_8cpp_source.html#l00243">testNetworkAnalysis()</a>, and <a class="el" href="test__models_8cpp_source.html#l00647">testNetworkWithSplitterAndFile()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00458">rf::MainWindow::doNetworkAnalysis()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00724">rf::MainWindow::exportReportTo()</a>, <a class="el" href="make__examples_8cpp_source.html#l00443">main()</a>, <a class="el" href="test__models_8cpp_source.html#l00682">testExamples()</a>, <a class="el" href="test__models_8cpp_source.html#l00505">testMixer()</a>, <a class="el" href="test__models_8cpp_source.html#l00245">testNetworkAnalysis()</a>, and <a class="el" href="test__models_8cpp_source.html#l00649">testNetworkWithSplitterAndFile()</a>.</p>
 
 </div>
 </div>
@@ -480,7 +533,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Simulator_8cpp_source.html#l00007">7</a> of file <a class="el" href="Simulator_8cpp_source.html">Simulator.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="make__examples_8cpp_source.html#l00365">main()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00437">rf::MainWindow::simulateCell()</a>, <a class="el" href="test__models_8cpp_source.html#l00103">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00680">testExamples()</a>, <a class="el" href="test__models_8cpp_source.html#l00554">testPropagation()</a>, <a class="el" href="test__models_8cpp_source.html#l00185">testScopePassThrough()</a>, and <a class="el" href="test__models_8cpp_source.html#l00456">testSplitCombine()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="make__examples_8cpp_source.html#l00443">main()</a>, <a class="el" href="MainWindow_8cpp_source.html#l00433">rf::MainWindow::simulateCell()</a>, <a class="el" href="test__models_8cpp_source.html#l00105">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00767">testCombinerOfDifferentSources()</a>, <a class="el" href="test__models_8cpp_source.html#l00682">testExamples()</a>, <a class="el" href="test__models_8cpp_source.html#l00556">testPropagation()</a>, <a class="el" href="test__models_8cpp_source.html#l00187">testScopePassThrough()</a>, and <a class="el" href="test__models_8cpp_source.html#l00458">testSplitCombine()</a>.</p>
 
 </div>
 </div>
@@ -512,7 +565,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Units_8h_source.html#l00019">19</a> of file <a class="el" href="Units_8h_source.html">Units.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">analyzeCascades()</a>, <a class="el" href="CouplerBlock_8cpp_source.html#l00011">rf::CouplerBlock::coupledTransmission()</a>, <a class="el" href="Units_8h_source.html#l00023">dbmToWatts()</a>, <a class="el" href="FilterBlock_8cpp_source.html#l00062">rf::FilterBlock::modelTwoPort()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00046">rf::DiplexerBlock::modelTwoPortBetween()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>, <a class="el" href="Block_8cpp_source.html#l00136">rf::Block::run()</a>, <a class="el" href="CouplerBlock_8cpp_source.html#l00012">rf::CouplerBlock::throughTransmission()</a>, <a class="el" href="CombinerBlock_8cpp_source.html#l00013">rf::CombinerBlock::transmission()</a>, and <a class="el" href="SplitterBlock_8cpp_source.html#l00011">rf::SplitterBlock::transmission()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">analyzeCascades()</a>, <a class="el" href="CouplerBlock_8cpp_source.html#l00011">rf::CouplerBlock::coupledTransmission()</a>, <a class="el" href="Units_8h_source.html#l00023">dbmToWatts()</a>, <a class="el" href="FilterBlock_8cpp_source.html#l00096">rf::FilterBlock::modelTwoPort()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00046">rf::DiplexerBlock::modelTwoPortBetween()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>, <a class="el" href="Block_8cpp_source.html#l00136">rf::Block::run()</a>, <a class="el" href="CouplerBlock_8cpp_source.html#l00012">rf::CouplerBlock::throughTransmission()</a>, <a class="el" href="CombinerBlock_8cpp_source.html#l00017">rf::CombinerBlock::transmission()</a>, and <a class="el" href="SplitterBlock_8cpp_source.html#l00011">rf::SplitterBlock::transmission()</a>.</p>
 
 </div>
 </div>
@@ -544,7 +597,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Units_8h_source.html#l00021">21</a> of file <a class="el" href="Units_8h_source.html">Units.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="AmplifierModel_8cpp_source.html#l00009">rf::AmplifierModel::AmplifierModel()</a>, <a class="el" href="AmplifierBlock_8cpp_source.html#l00041">rf::AmplifierBlock::modelTwoPort()</a>, <a class="el" href="AntennaBlock_8cpp_source.html#l00033">rf::AntennaBlock::modelTwoPort()</a>, <a class="el" href="AttenuatorBlock_8cpp_source.html#l00015">rf::AttenuatorBlock::modelTwoPort()</a>, <a class="el" href="CombinerBlock_8cpp_source.html#l00045">rf::CombinerBlock::modelTwoPort()</a>, <a class="el" href="FilterBlock_8cpp_source.html#l00062">rf::FilterBlock::modelTwoPort()</a>, <a class="el" href="IsolatorBlock_8cpp_source.html#l00026">rf::IsolatorBlock::modelTwoPort()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00052">rf::LineBlock::modelTwoPort()</a>, <a class="el" href="MixerBlock_8cpp_source.html#l00052">rf::MixerBlock::modelTwoPort()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00144">rf::PathLossBlock::modelTwoPort()</a>, <a class="el" href="SplitterBlock_8cpp_source.html#l00032">rf::SplitterBlock::modelTwoPort()</a>, <a class="el" href="TiltBlock_8cpp_source.html#l00043">rf::TiltBlock::modelTwoPort()</a>, <a class="el" href="CouplerBlock_8cpp_source.html#l00033">rf::CouplerBlock::modelTwoPortBetween()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00046">rf::DiplexerBlock::modelTwoPortBetween()</a>, <a class="el" href="AntennaBlock_8cpp_source.html#l00022">rf::AntennaBlock::process()</a>, <a class="el" href="AttenuatorBlock_8cpp_source.html#l00026">rf::AttenuatorBlock::process()</a>, <a class="el" href="FilterBlock_8cpp_source.html#l00073">rf::FilterBlock::process()</a>, <a class="el" href="IsolatorBlock_8cpp_source.html#l00019">rf::IsolatorBlock::process()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00042">rf::LineBlock::process()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00137">rf::PathLossBlock::process()</a>, <a class="el" href="TiltBlock_8cpp_source.html#l00039">rf::TiltBlock::process()</a>, and <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="AmplifierModel_8cpp_source.html#l00009">rf::AmplifierModel::AmplifierModel()</a>, <a class="el" href="AmplifierBlock_8cpp_source.html#l00041">rf::AmplifierBlock::modelTwoPort()</a>, <a class="el" href="AntennaBlock_8cpp_source.html#l00033">rf::AntennaBlock::modelTwoPort()</a>, <a class="el" href="AttenuatorBlock_8cpp_source.html#l00015">rf::AttenuatorBlock::modelTwoPort()</a>, <a class="el" href="CombinerBlock_8cpp_source.html#l00084">rf::CombinerBlock::modelTwoPort()</a>, <a class="el" href="FilterBlock_8cpp_source.html#l00096">rf::FilterBlock::modelTwoPort()</a>, <a class="el" href="IsolatorBlock_8cpp_source.html#l00026">rf::IsolatorBlock::modelTwoPort()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00052">rf::LineBlock::modelTwoPort()</a>, <a class="el" href="MixerBlock_8cpp_source.html#l00052">rf::MixerBlock::modelTwoPort()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00144">rf::PathLossBlock::modelTwoPort()</a>, <a class="el" href="SplitterBlock_8cpp_source.html#l00032">rf::SplitterBlock::modelTwoPort()</a>, <a class="el" href="TiltBlock_8cpp_source.html#l00043">rf::TiltBlock::modelTwoPort()</a>, <a class="el" href="CouplerBlock_8cpp_source.html#l00033">rf::CouplerBlock::modelTwoPortBetween()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00046">rf::DiplexerBlock::modelTwoPortBetween()</a>, <a class="el" href="AntennaBlock_8cpp_source.html#l00022">rf::AntennaBlock::process()</a>, <a class="el" href="AttenuatorBlock_8cpp_source.html#l00026">rf::AttenuatorBlock::process()</a>, <a class="el" href="FilterBlock_8cpp_source.html#l00107">rf::FilterBlock::process()</a>, <a class="el" href="IsolatorBlock_8cpp_source.html#l00019">rf::IsolatorBlock::process()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00042">rf::LineBlock::process()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00137">rf::PathLossBlock::process()</a>, <a class="el" href="TiltBlock_8cpp_source.html#l00039">rf::TiltBlock::process()</a>, and <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>.</p>
 
 </div>
 </div>
@@ -576,7 +629,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Units_8h_source.html#l00023">23</a> of file <a class="el" href="Units_8h_source.html">Units.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="AmplifierModel_8cpp_source.html#l00009">rf::AmplifierModel::AmplifierModel()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00100">bandPowerDbm()</a>, <a class="el" href="OfdmGenerator_8cpp_source.html#l00056">generateOfdm()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00218">rf::SourceBlock::makeFromFile()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00155">rf::SourceBlock::makeMultitone()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00122">rf::SourceBlock::makeTwoTone()</a>, <a class="el" href="AdcBlock_8cpp_source.html#l00018">rf::AdcBlock::process()</a>, <a class="el" href="test__models_8cpp_source.html#l00103">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00084">testIp3()</a>, <a class="el" href="test__models_8cpp_source.html#l00062">testOfdmPowerAndSpectrum()</a>, <a class="el" href="test__models_8cpp_source.html#l00072">testP1dB()</a>, <a class="el" href="test__models_8cpp_source.html#l00368">tone()</a>, and <a class="el" href="test__models_8cpp_source.html#l00043">tonePowerDbm()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="AmplifierModel_8cpp_source.html#l00009">rf::AmplifierModel::AmplifierModel()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00100">bandPowerDbm()</a>, <a class="el" href="OfdmGenerator_8cpp_source.html#l00056">generateOfdm()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00219">rf::SourceBlock::makeFromFile()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00156">rf::SourceBlock::makeMultitone()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00123">rf::SourceBlock::makeTwoTone()</a>, <a class="el" href="AdcBlock_8cpp_source.html#l00018">rf::AdcBlock::process()</a>, <a class="el" href="test__models_8cpp_source.html#l00105">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00086">testIp3()</a>, <a class="el" href="test__models_8cpp_source.html#l00064">testOfdmPowerAndSpectrum()</a>, <a class="el" href="test__models_8cpp_source.html#l00074">testP1dB()</a>, <a class="el" href="test__models_8cpp_source.html#l00370">tone()</a>, and <a class="el" href="test__models_8cpp_source.html#l00045">tonePowerDbm()</a>.</p>
 
 </div>
 </div>
@@ -608,7 +661,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Units_8h_source.html#l00026">26</a> of file <a class="el" href="Units_8h_source.html">Units.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">analyzeCascades()</a>, <a class="el" href="Signal_8h_source.html#l00045">rf::Signal::averagePowerDbm()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00100">bandPowerDbm()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00009">computeSpectrum()</a>, <a class="el" href="test__models_8cpp_source.html#l00438">testAntennaNoise()</a>, <a class="el" href="test__models_8cpp_source.html#l00103">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00418">testNoise()</a>, <a class="el" href="test__models_8cpp_source.html#l00062">testOfdmPowerAndSpectrum()</a>, and <a class="el" href="test__models_8cpp_source.html#l00043">tonePowerDbm()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">analyzeCascades()</a>, <a class="el" href="Signal_8h_source.html#l00045">rf::Signal::averagePowerDbm()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00100">bandPowerDbm()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00009">computeSpectrum()</a>, <a class="el" href="test__models_8cpp_source.html#l00440">testAntennaNoise()</a>, <a class="el" href="test__models_8cpp_source.html#l00105">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00420">testNoise()</a>, <a class="el" href="test__models_8cpp_source.html#l00064">testOfdmPowerAndSpectrum()</a>, and <a class="el" href="test__models_8cpp_source.html#l00045">tonePowerDbm()</a>.</p>
 
 </div>
 </div>
@@ -642,7 +695,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">54</a> of file <a class="el" href="ChannelMeasurement_8cpp_source.html">ChannelMeasurement.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00200">measureLte()</a>, <a class="el" href="test__models_8cpp_source.html#l00206">testChannelPowerAndAclr()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00479">rf::MainWindow::updatePlot()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00202">measureLte()</a>, <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00560">rf::MainWindow::updatePlot()</a>.</p>
 
 </div>
 </div>
@@ -690,7 +743,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Fft_8cpp_source.html#l00009">9</a> of file <a class="el" href="Fft_8cpp_source.html">Fft.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="FrequencyResponse_8cpp_source.html#l00009">applyComplexResponse()</a>, and <a class="el" href="SourceBlock_8cpp_source.html#l00155">rf::SourceBlock::makeMultitone()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="FrequencyResponse_8cpp_source.html#l00009">applyComplexResponse()</a>, and <a class="el" href="SourceBlock_8cpp_source.html#l00156">rf::SourceBlock::makeMultitone()</a>.</p>
 
 </div>
 </div>
@@ -730,7 +783,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Fft_8cpp_source.html#l00015">15</a> of file <a class="el" href="Fft_8cpp_source.html">Fft.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="FrequencyResponse_8cpp_source.html#l00009">applyComplexResponse()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00009">computeSpectrum()</a>, <a class="el" href="OfdmGenerator_8cpp_source.html#l00056">generateOfdm()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00155">rf::SourceBlock::makeMultitone()</a>, and <a class="el" href="test__models_8cpp_source.html#l00051">testFft()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="FrequencyResponse_8cpp_source.html#l00009">applyComplexResponse()</a>, <a class="el" href="Spectrum_8cpp_source.html#l00009">computeSpectrum()</a>, <a class="el" href="OfdmGenerator_8cpp_source.html#l00056">generateOfdm()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00156">rf::SourceBlock::makeMultitone()</a>, and <a class="el" href="test__models_8cpp_source.html#l00053">testFft()</a>.</p>
 
 </div>
 </div>
@@ -799,7 +852,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="FrequencyResponse_8cpp_source.html#l00037">37</a> of file <a class="el" href="FrequencyResponse_8cpp_source.html">FrequencyResponse.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="FilterBlock_8cpp_source.html#l00073">rf::FilterBlock::process()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00042">rf::LineBlock::process()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00137">rf::PathLossBlock::process()</a>, <a class="el" href="TiltBlock_8cpp_source.html#l00039">rf::TiltBlock::process()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>, and <a class="el" href="Block_8cpp_source.html#l00112">rf::Block::shapeByFile()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="FilterBlock_8cpp_source.html#l00107">rf::FilterBlock::process()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00042">rf::LineBlock::process()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00137">rf::PathLossBlock::process()</a>, <a class="el" href="TiltBlock_8cpp_source.html#l00039">rf::TiltBlock::process()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>, and <a class="el" href="Block_8cpp_source.html#l00112">rf::Block::shapeByFile()</a>.</p>
 
 </div>
 </div>
@@ -900,7 +953,63 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="OfdmGenerator_8cpp_source.html#l00056">56</a> of file <a class="el" href="OfdmGenerator_8cpp_source.html">OfdmGenerator.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="SourceBlock_8cpp_source.html#l00112">rf::SourceBlock::makeOfdm()</a>, and <a class="el" href="test__models_8cpp_source.html#l00062">testOfdmPowerAndSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="SourceBlock_8cpp_source.html#l00112">rf::SourceBlock::makeOfdm()</a>, and <a class="el" href="test__models_8cpp_source.html#l00064">testOfdmPowerAndSpectrum()</a>.</p>
+
+</div>
+</div>
+<a id="ac7a5eafaeb5e31ab69b3db7d71248f4f" name="ac7a5eafaeb5e31ab69b3db7d71248f4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7a5eafaeb5e31ab69b3db7d71248f4f">&#9670;&#160;</a></span>resampleAndShift()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structrf_1_1Signal.html">Signal</a> rf::resampleAndShift </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structrf_1_1Signal.html">Signal</a> &amp;&#160;</td>
+          <td class="paramname"><em>in</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>outSampleRateHz</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>outCenterHz</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>outLength</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Re-expresses <code>in</code> in a new window. </p>
+<p>The signal is interpolated to <code>outSampleRateHz</code> with a Kaiser-windowed sinc (32 taps, 256 phases with linear interpolation, &gt; 70 dB image rejection), then shifted by (in.centerFreqHz - outCenterHz) so that every spectral line keeps its absolute RF frequency. The new window must contain the old one (|shift| + in.fs/2 &lt;= out.fs/2) and out.fs &gt;= in.fs, otherwise aliasing occurs. Average power is preserved. Real passband signals are interpolated only.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">in</td><td><a class="el" href="structrf_1_1Signal.html" title="Complex baseband signal.">Signal</a> to convert. </td></tr>
+    <tr><td class="paramname">outSampleRateHz</td><td>Sample rate of the output window. </td></tr>
+    <tr><td class="paramname">outCenterHz</td><td>RF frequency of baseband 0 Hz in the output window. </td></tr>
+    <tr><td class="paramname">outLength</td><td>Number of output samples (samples beyond the input are zero). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="Resample_8cpp_source.html#l00050">50</a> of file <a class="el" href="Resample_8cpp_source.html">Resample.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="CombinerBlock_8cpp_source.html#l00027">rf::CombinerBlock::processPorts()</a>, and <a class="el" href="test__models_8cpp_source.html#l00805">testResampler()</a>.</p>
 
 </div>
 </div>
@@ -936,7 +1045,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Spectrum_8cpp_source.html#l00009">9</a> of file <a class="el" href="Spectrum_8cpp_source.html">Spectrum.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00428">rf::MainWindow::computeSpectra()</a>, <a class="el" href="test__models_8cpp_source.html#l00200">measureLte()</a>, <a class="el" href="test__models_8cpp_source.html#l00206">testChannelPowerAndAclr()</a>, <a class="el" href="test__models_8cpp_source.html#l00103">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00084">testIp3()</a>, <a class="el" href="test__models_8cpp_source.html#l00172">testMarkerHelpers()</a>, <a class="el" href="test__models_8cpp_source.html#l00503">testMixer()</a>, <a class="el" href="test__models_8cpp_source.html#l00148">testMultitone()</a>, and <a class="el" href="test__models_8cpp_source.html#l00062">testOfdmPowerAndSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00424">rf::MainWindow::computeSpectra()</a>, <a class="el" href="test__models_8cpp_source.html#l00202">measureLte()</a>, <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>, <a class="el" href="test__models_8cpp_source.html#l00105">testCircuit()</a>, <a class="el" href="test__models_8cpp_source.html#l00767">testCombinerOfDifferentSources()</a>, <a class="el" href="test__models_8cpp_source.html#l00086">testIp3()</a>, <a class="el" href="test__models_8cpp_source.html#l00174">testMarkerHelpers()</a>, <a class="el" href="test__models_8cpp_source.html#l00505">testMixer()</a>, <a class="el" href="test__models_8cpp_source.html#l00150">testMultitone()</a>, <a class="el" href="test__models_8cpp_source.html#l00064">testOfdmPowerAndSpectrum()</a>, and <a class="el" href="test__models_8cpp_source.html#l00805">testResampler()</a>.</p>
 
 </div>
 </div>
@@ -970,7 +1079,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Spectrum_8cpp_source.html#l00067">67</a> of file <a class="el" href="Spectrum_8cpp_source.html">Spectrum.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00343">rf::SpectrumPlot::drawCursor()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00184">rf::SpectrumPlot::markerToNextPeak()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00109">rf::SpectrumPlot::reading()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00157">rf::SpectrumPlot::setMarkerFrequency()</a>, and <a class="el" href="test__models_8cpp_source.html#l00172">testMarkerHelpers()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00343">rf::SpectrumPlot::drawCursor()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00184">rf::SpectrumPlot::markerToNextPeak()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00109">rf::SpectrumPlot::reading()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00157">rf::SpectrumPlot::setMarkerFrequency()</a>, and <a class="el" href="test__models_8cpp_source.html#l00174">testMarkerHelpers()</a>.</p>
 
 </div>
 </div>
@@ -994,7 +1103,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Spectrum_8cpp_source.html#l00073">73</a> of file <a class="el" href="Spectrum_8cpp_source.html">Spectrum.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00121">rf::SpectrumPlot::addMarker()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00174">rf::SpectrumPlot::markerToPeak()</a>, <a class="el" href="test__models_8cpp_source.html#l00172">testMarkerHelpers()</a>, and <a class="el" href="test__models_8cpp_source.html#l00503">testMixer()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00121">rf::SpectrumPlot::addMarker()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00174">rf::SpectrumPlot::markerToPeak()</a>, <a class="el" href="test__models_8cpp_source.html#l00174">testMarkerHelpers()</a>, <a class="el" href="test__models_8cpp_source.html#l00505">testMixer()</a>, and <a class="el" href="test__models_8cpp_source.html#l00805">testResampler()</a>.</p>
 
 </div>
 </div>
@@ -1041,7 +1150,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Spectrum_8cpp_source.html#l00079">79</a> of file <a class="el" href="Spectrum_8cpp_source.html">Spectrum.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00184">rf::SpectrumPlot::markerToNextPeak()</a>, and <a class="el" href="test__models_8cpp_source.html#l00172">testMarkerHelpers()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00184">rf::SpectrumPlot::markerToNextPeak()</a>, and <a class="el" href="test__models_8cpp_source.html#l00174">testMarkerHelpers()</a>.</p>
 
 </div>
 </div>
@@ -1106,7 +1215,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Spectrum_8cpp_source.html#l00100">100</a> of file <a class="el" href="Spectrum_8cpp_source.html">Spectrum.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">measureChannels()</a>, <a class="el" href="MarkerPanel_8cpp_source.html#l00094">rf::MarkerPanel::refresh()</a>, <a class="el" href="test__models_8cpp_source.html#l00503">testMixer()</a>, and <a class="el" href="test__models_8cpp_source.html#l00148">testMultitone()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">measureChannels()</a>, <a class="el" href="MarkerPanel_8cpp_source.html#l00094">rf::MarkerPanel::refresh()</a>, <a class="el" href="test__models_8cpp_source.html#l00767">testCombinerOfDifferentSources()</a>, <a class="el" href="test__models_8cpp_source.html#l00505">testMixer()</a>, and <a class="el" href="test__models_8cpp_source.html#l00150">testMultitone()</a>.</p>
 
 </div>
 </div>
@@ -1195,9 +1304,9 @@ Variables</h2></td></tr>
 <p>Page order: cover and contents; then for each cell the schematic sheet (with grid and title block), the block parameter table, the cascade budget, one page per scope that has a spectrum (plot, channel power / ACLR table), and the S-parameter plots when an analyzer was run.</p>
 <dl class="section return"><dt>Returns</dt><dd>false and fills <code>error</code> if the file cannot be written. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="ReportExporter_8cpp_source.html#l00347">347</a> of file <a class="el" href="ReportExporter_8cpp_source.html">ReportExporter.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ReportExporter_8cpp_source.html#l00389">389</a> of file <a class="el" href="ReportExporter_8cpp_source.html">ReportExporter.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00611">rf::MainWindow::exportReportTo()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="MainWindow_8cpp_source.html#l00724">rf::MainWindow::exportReportTo()</a>.</p>
 
 </div>
 </div>
@@ -1240,7 +1349,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Style_8h_source.html#l00015">15</a> of file <a class="el" href="Style_8h_source.html">Style.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00343">rf::SpectrumPlot::drawCursor()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00302">rf::SpectrumPlot::drawLegend()</a>, <a class="el" href="SchematicScene_8cpp_source.html#l00232">rf::SchematicScene::drawSheet()</a>, <a class="el" href="SchematicScene_8cpp_source.html#l00287">rf::SchematicScene::drawTitleBlock()</a>, <a class="el" href="BlockItem_8cpp_source.html#l00057">rf::BlockItem::paint()</a>, <a class="el" href="SmithChart_8cpp_source.html#l00034">rf::SmithChart::paintEvent()</a>, and <a class="el" href="SpectrumPlot_8cpp_source.html#l00224">rf::SpectrumPlot::paintEvent()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="SpectrumPlot_8cpp_source.html#l00343">rf::SpectrumPlot::drawCursor()</a>, <a class="el" href="SpectrumPlot_8cpp_source.html#l00302">rf::SpectrumPlot::drawLegend()</a>, <a class="el" href="SchematicScene_8cpp_source.html#l00234">rf::SchematicScene::drawSheet()</a>, <a class="el" href="SchematicScene_8cpp_source.html#l00289">rf::SchematicScene::drawTitleBlock()</a>, <a class="el" href="BlockItem_8cpp_source.html#l00057">rf::BlockItem::paint()</a>, <a class="el" href="SmithChart_8cpp_source.html#l00034">rf::SmithChart::paintEvent()</a>, and <a class="el" href="SpectrumPlot_8cpp_source.html#l00224">rf::SpectrumPlot::paintEvent()</a>.</p>
 
 </div>
 </div>
@@ -1267,7 +1376,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Units_8h_source.html#l00016">16</a> of file <a class="el" href="Units_8h_source.html">Units.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="Spectrum_8cpp_source.html#l00009">computeSpectrum()</a>, <a class="el" href="BlockSymbols_8cpp_source.html#l00035">rf::BlockSymbols::drawSymbol()</a>, <a class="el" href="Fft_8cpp_source.html#l00015">fft()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00052">rf::PathLossBlock::lossDbAt()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00155">rf::SourceBlock::makeMultitone()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00122">rf::SourceBlock::makeTwoTone()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00052">rf::LineBlock::modelTwoPort()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00144">rf::PathLossBlock::modelTwoPort()</a>, <a class="el" href="SmithChart_8cpp_source.html#l00034">rf::SmithChart::paintEvent()</a>, <a class="el" href="Touchstone_8cpp_source.html#l00029">rf::Touchstone::parse()</a>, <a class="el" href="AmplifierBlock_8cpp_source.html#l00050">rf::AmplifierBlock::process()</a>, <a class="el" href="MixerBlock_8cpp_source.html#l00061">rf::MixerBlock::process()</a>, <a class="el" href="SParamView_8cpp_source.html#l00074">rf::SParamView::rebuild()</a>, <a class="el" href="test__models_8cpp_source.html#l00084">testIp3()</a>, and <a class="el" href="test__models_8cpp_source.html#l00368">tone()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="Spectrum_8cpp_source.html#l00009">computeSpectrum()</a>, <a class="el" href="BlockSymbols_8cpp_source.html#l00035">rf::BlockSymbols::drawSymbol()</a>, <a class="el" href="Fft_8cpp_source.html#l00015">fft()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00052">rf::PathLossBlock::lossDbAt()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00156">rf::SourceBlock::makeMultitone()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00123">rf::SourceBlock::makeTwoTone()</a>, <a class="el" href="LineBlock_8cpp_source.html#l00052">rf::LineBlock::modelTwoPort()</a>, <a class="el" href="PathLossBlock_8cpp_source.html#l00144">rf::PathLossBlock::modelTwoPort()</a>, <a class="el" href="SmithChart_8cpp_source.html#l00034">rf::SmithChart::paintEvent()</a>, <a class="el" href="Touchstone_8cpp_source.html#l00029">rf::Touchstone::parse()</a>, <a class="el" href="AmplifierBlock_8cpp_source.html#l00050">rf::AmplifierBlock::process()</a>, <a class="el" href="MixerBlock_8cpp_source.html#l00061">rf::MixerBlock::process()</a>, <a class="el" href="SParamView_8cpp_source.html#l00074">rf::SParamView::rebuild()</a>, <a class="el" href="Resample_8cpp_source.html#l00050">resampleAndShift()</a>, <a class="el" href="test__models_8cpp_source.html#l00086">testIp3()</a>, and <a class="el" href="test__models_8cpp_source.html#l00370">tone()</a>.</p>
 
 </div>
 </div>
@@ -1349,7 +1458,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Noise_8h_source.html#l00012">12</a> of file <a class="el" href="Noise_8h_source.html">Noise.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="Block_8cpp_source.html#l00121">rf::Block::addPassiveNoise()</a>, <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">analyzeCascades()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00097">rf::SourceBlock::process()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>, <a class="el" href="Block_8cpp_source.html#l00136">rf::Block::run()</a>, <a class="el" href="test__models_8cpp_source.html#l00438">testAntennaNoise()</a>, and <a class="el" href="test__models_8cpp_source.html#l00418">testNoise()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="Block_8cpp_source.html#l00121">rf::Block::addPassiveNoise()</a>, <a class="el" href="CascadeAnalysis_8cpp_source.html#l00022">analyzeCascades()</a>, <a class="el" href="SourceBlock_8cpp_source.html#l00097">rf::SourceBlock::process()</a>, <a class="el" href="DiplexerBlock_8cpp_source.html#l00030">rf::DiplexerBlock::processPorts()</a>, <a class="el" href="Block_8cpp_source.html#l00136">rf::Block::run()</a>, <a class="el" href="test__models_8cpp_source.html#l00440">testAntennaNoise()</a>, and <a class="el" href="test__models_8cpp_source.html#l00420">testNoise()</a>.</p>
 
 </div>
 </div>

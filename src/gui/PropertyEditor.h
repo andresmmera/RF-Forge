@@ -22,8 +22,8 @@ public:
     void setBlock(Block* block);
 
 signals:
-    /// A name or parameter value was changed by the user.
-    void parameterChanged();
+    /// A name ("name") or parameter value was changed by the user; `key` says which.
+    void parameterChanged(const QString& key);
 
 private:
     void rebuild();

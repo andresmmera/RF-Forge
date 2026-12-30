@@ -14,6 +14,7 @@ namespace rf {
 namespace {
 
 constexpr int kGrabPixels = 8;  ///< How close a click must be to grab a marker.
+constexpr double kMinZoom = 1e-4;   ///< Narrowest view, as a fraction of the full span.
 
 /// Rounds a raw tick step to 1, 2 or 5 times a power of ten.
 double niceStep(double range, int targetTicks) {
@@ -45,10 +46,28 @@ void SpectrumPlot::setTraces(const QVector<Trace>& traces) {
     emit markersChanged();  // readings may have changed
 }
 
-void SpectrumPlot::setDynamicRangeDb(double db) {
-    dynamicRangeDb_ = db;
+void SpectrumPlot::setYScale(const YScale& scale) {
+    yScale_ = scale;
     updateRanges();
     update();
+}
+
+void SpectrumPlot::setFrequencyRange(double lo, double hi) {
+    if (!(hi > lo)) return;
+    if (!traces_.isEmpty()) {
+        if (hi <= dataMin_ || lo >= dataMax_ || hi - lo < (dataMax_ - dataMin_) * kMinZoom) return;
+    }
+    viewMin_ = lo;
+    viewMax_ = hi;
+    zoomed_ = true;
+    update();
+    emit scaleChanged();
+}
+
+void SpectrumPlot::showFullSpan() {
+    resetZoom();
+    update();
+    emit scaleChanged();
 }
 
 void SpectrumPlot::setYAxis(const QString& unit, const QString& note, bool fitToData) {
@@ -72,8 +91,16 @@ void SpectrumPlot::updateRanges() {
         low = std::min(low, *std::min_element(t.spectrum.powerDbm.begin(), t.spectrum.powerDbm.end()));
         first = false;
     }
-    if (first) return;
-    if (fitY_) {  // span the data with a little head-room, on round numbers
+    if (first) {  // no data: only a fixed scale is known
+        if (!yScale_.automatic) yMax_ = yScale_.top;
+        if (!yScale_.automatic || !fitY_) yMin_ = yMax_ - yScale_.range;
+        emit scaleChanged();
+        return;
+    }
+    if (!yScale_.automatic) {
+        yMax_ = yScale_.top;
+        yMin_ = yMax_ - yScale_.range;
+    } else if (fitY_) {  // span the data with a little head-room, on round numbers
         const double span = std::max(peak - low, 1.0);
         const double pad = 0.1 * span;
         const double step = niceStep(span + 2 * pad, 8);
@@ -81,10 +108,11 @@ void SpectrumPlot::updateRanges() {
         yMax_ = std::ceil((peak + pad) / step) * step;
     } else {
         yMax_ = std::ceil((peak + 3.0) / 10.0) * 10.0;
-        yMin_ = yMax_ - dynamicRangeDb_;
+        yMin_ = yMax_ - yScale_.range;
     }
     // Keep the user's zoom across re-runs unless it no longer overlaps the data.
     if (!zoomed_ || viewMax_ <= dataMin_ || viewMin_ >= dataMax_) resetZoom();
+    emit scaleChanged();
 }
 
 void SpectrumPlot::resetZoom() {
@@ -116,6 +144,13 @@ SpectrumPlot::Reading SpectrumPlot::reading(int i) const {
     r.levelDbm = t->spectrum.powerDbm[bin];
     r.color = t->color;
     return r;
+}
+
+void SpectrumPlot::setMarkers(const QVector<Marker>& markers) {
+    markers_ = markers.first(std::min<qsizetype>(markers.size(), kMaxMarkers));
+    selected_ = static_cast<int>(markers_.size()) - 1;
+    update();
+    emit markersChanged();
 }
 
 void SpectrumPlot::addMarker() {
@@ -245,13 +280,14 @@ void SpectrumPlot::drawAxes(QPainter& p) const {
     grid.setAlpha(40);
 
     const double yStep = niceStep(yMax_ - yMin_, 10);
+    const int yDecimals = std::clamp(static_cast<int>(std::ceil(-std::log10(yStep) - 1e-9)), 0, 3);
     for (double y = std::ceil(yMin_ / yStep) * yStep; y <= yMax_ + 1e-9; y += yStep) {
         const double py = yToPixel(y);
         p.setPen(grid);
         p.drawLine(QPointF(r.left(), py), QPointF(r.right(), py));
         p.setPen(text);
         p.drawText(QRectF(0, py - 8, r.left() - 4, 16), Qt::AlignRight | Qt::AlignVCenter,
-                   QString::number(y, 'f', 0));
+                   QString::number(y, 'f', yDecimals));
     }
     const double xStep = niceStep((viewMax_ - viewMin_) / 1e6, 8) * 1e6;
     const int decimals = decimalsForStep(xStep);
@@ -388,10 +424,7 @@ void SpectrumPlot::mouseReleaseEvent(QMouseEvent*) {
     update();
 }
 
-void SpectrumPlot::mouseDoubleClickEvent(QMouseEvent*) {
-    resetZoom();
-    update();
-}
+void SpectrumPlot::mouseDoubleClickEvent(QMouseEvent*) { showFullSpan(); }
 
 void SpectrumPlot::wheelEvent(QWheelEvent* event) {
     if (traces_.isEmpty()) return;
@@ -399,13 +432,14 @@ void SpectrumPlot::wheelEvent(QWheelEvent* event) {
     const double factor = std::pow(0.85, event->angleDelta().y() / 120.0);  // wheel up = zoom in
     double lo = anchor - (anchor - viewMin_) * factor;
     double hi = anchor + (viewMax_ - anchor) * factor;
-    if (hi - lo < (dataMax_ - dataMin_) * 1e-4) return;  // do not zoom past ~10000x
+    if (hi - lo < (dataMax_ - dataMin_) * kMinZoom) return;  // do not zoom past ~10000x
     lo = std::max(lo, dataMin_);
     hi = std::min(hi, dataMax_);
     viewMin_ = lo;
     viewMax_ = hi;
     zoomed_ = (lo > dataMin_ || hi < dataMax_);
     update();
+    emit scaleChanged();
 }
 
 void SpectrumPlot::leaveEvent(QEvent*) {

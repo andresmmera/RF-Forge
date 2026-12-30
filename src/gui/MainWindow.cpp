@@ -1,5 +1,7 @@
 #include "gui/MainWindow.h"
 
+#include <algorithm>
+
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
@@ -20,11 +22,8 @@
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QSet>
-#include <QSpinBox>
-#include <QSplitter>
 #include <QStatusBar>
 #include <QTabBar>
-#include <QTabWidget>
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
@@ -36,6 +35,7 @@
 #include "dsp/ChannelMeasurement.h"
 #include "gui/BlockItem.h"
 #include "gui/CascadePanel.h"
+#include "gui/InstrumentDisplay.h"
 #include "gui/PropertyEditor.h"
 #include "gui/ReportExporter.h"
 #include "gui/Ribbon.h"
@@ -56,9 +56,18 @@ QColor traceColor(int blockId) {
     return colors[blockId % colors.size()];
 }
 
+const char* const kSpectrum = "Spectrum";  ///< First word of every display name: selects its type.
+const char* const kNetwork = "Network";
+
 const char* const kOpenFilter = "RF project (*.rfproj *.rfsim)";
 const char* const kSaveFilter = "RF project (*.rfproj)";
 const char* const kStartupExample = ":/examples/01_lte_transmitter_linearity.rfproj";
+
+/// True if the user ticked a trace that the display would not show by itself.
+bool hasOwnTraces(const QJsonObject& displayState) {
+    const QJsonObject ticks = displayState["traces"].toObject();
+    return std::any_of(ticks.begin(), ticks.end(), [](const QJsonValue& shown) { return shown.toBool(); });
+}
 
 }  // namespace
 
@@ -70,6 +79,10 @@ MainWindow::MainWindow() {
     connect(properties_, &PropertyEditor::parameterChanged, this, &MainWindow::onParameterChanged);
     if (!loadProjectFile(kStartupExample, true)) newProject();
     updateTitle();
+}
+
+MainWindow::~MainWindow() {
+    for (auto& [name, window] : displays_) delete window;  // top-level windows: no parent deletes them
 }
 
 // ---- UI construction --------------------------------------------------------
@@ -85,6 +98,7 @@ void MainWindow::createLayout() {
     });
 
     cellTabs_ = new QTabBar;
+    cellTabs_->setObjectName("cellTabs");
     cellTabs_->setExpanding(false);
     cellTabs_->setMovable(false);
     cellTabs_->setMinimumHeight(30);  // otherwise the layout can collapse the (initially empty) bar
@@ -123,23 +137,23 @@ void MainWindow::createLayout() {
 
     setCentralWidget(schematic);
 
-    // Instruments: display windows are dock widgets, tabbed at the bottom. They can be dragged out
-    // and floated, or placed side by side. "Spectrum 1" and "Network 1" always exist.
+    // Cascade and Log share one low dock area; the instruments are separate windows.
     cascadePanel_ = new CascadePanel;
     logView_ = new QPlainTextEdit;
     logView_->setReadOnly(true);
     logView_->setMaximumBlockCount(500);
-    spectrumDisplay("Spectrum 1");
-    networkDisplay("Network 1");
-    for (auto [title, widget] : {std::pair<QString, QWidget*>{"Cascade", cascadePanel_}, {"Log", logView_}}) {
+    auto addDock = [this](const QString& title, QWidget* widget) {
         auto* dock = new QDockWidget(title, this);
         dock->setObjectName("dock_" + title);
-        dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
         dock->setWidget(widget);
-        addBottomDock(dock);
-    }
-    spectrumDocks_["Spectrum 1"]->raise();
-    resizeDocks({bottomAnchor_}, {400}, Qt::Vertical);
+        addDockWidget(Qt::BottomDockWidgetArea, dock);
+        return dock;
+    };
+    QDockWidget* cascadeDock = addDock("Cascade", cascadePanel_);
+    logDock_ = addDock("Log", logView_);
+    tabifyDockWidget(cascadeDock, logDock_);
+    cascadeDock->raise();
+    resizeDocks({cascadeDock}, {170}, Qt::Vertical);
 
     // Right: property editor.
     properties_ = new PropertyEditor;
@@ -147,6 +161,7 @@ void MainWindow::createLayout() {
     scroll->setWidgetResizable(true);
     scroll->setWidget(properties_);
     auto* propertiesDock = new QDockWidget(tr("Properties"), this);
+    propertiesDock->setObjectName("dock_Properties");
     propertiesDock->setWidget(scroll);
     propertiesDock->setMinimumWidth(290);
     addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
@@ -156,8 +171,10 @@ void MainWindow::createLayout() {
 void MainWindow::createActions() {
     auto* file = menuBar()->addMenu(tr("&File"));
     auto* cell = menuBar()->addMenu(tr("&Cell"));
-    auto* viewMenu = menuBar()->addMenu(tr("&View"));
+    viewMenu_ = menuBar()->addMenu(tr("&View"));
     auto* sim = menuBar()->addMenu(tr("&Simulation"));
+    displaysMenu_ = menuBar()->addMenu(tr("&Displays"));
+    connect(displaysMenu_, &QMenu::aboutToShow, this, &MainWindow::populateDisplaysMenu);
     auto* help = menuBar()->addMenu(tr("&Help"));
     auto* toolbar = addToolBar(tr("Main"));
     toolbar->setMovable(false);
@@ -185,25 +202,35 @@ void MainWindow::createActions() {
     addAction(cell, tr("&Sheet properties (title block)…"), QKeySequence(Qt::Key_F4), &MainWindow::editSheet, false);
     addAction(cell, tr("D&elete cell"), QKeySequence(), &MainWindow::deleteCell, false);
 
-    viewMenu->addAction(tr("Zoom to &content"), QKeySequence(Qt::CTRL | Qt::Key_9), this, [this] {
+    viewMenu_->addAction(tr("Zoom to &content"), QKeySequence(Qt::CTRL | Qt::Key_9), this, [this] {
         if (SchematicScene* s = currentScene()) view_->fitArea(s->itemsBoundingRect().adjusted(-60, -60, 60, 60));
     });
-    viewMenu->addAction(tr("Zoom to fit &sheet"), QKeySequence(Qt::CTRL | Qt::Key_0), this, [this] {
+    viewMenu_->addAction(tr("Zoom to fit &sheet"), QKeySequence(Qt::CTRL | Qt::Key_0), this, [this] {
         if (SchematicScene* s = currentScene()) view_->fitArea(s->sheetRect().adjusted(-20, -20, 20, 20));
     });
-    viewMenu->addAction(tr("Zoom &in"), QKeySequence::ZoomIn, this, [this] { view_->zoomBy(1.25); });
-    viewMenu->addAction(tr("Zoom &out"), QKeySequence::ZoomOut, this, [this] { view_->zoomBy(0.8); });
+    viewMenu_->addAction(tr("Zoom &in"), QKeySequence::ZoomIn, this, [this] { view_->zoomBy(1.25); });
+    viewMenu_->addAction(tr("Zoom &out"), QKeySequence::ZoomOut, this, [this] { view_->zoomBy(0.8); });
+
+    viewMenu_->addSeparator();  // panels of the main window can be hidden to leave more room for the schematic
+    for (QDockWidget* dock : findChildren<QDockWidget*>()) viewMenu_->addAction(dock->toggleViewAction());
 
     toolbar->addSeparator();
-    addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true)
-        ->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
-    addAction(sim, tr("Run &network analysis (S-parameters)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true)
-        ->setToolTip(tr("Sweep S-parameters for the Network Analyzer blocks of this cell (F6)"));
+    QAction* runSpectrum = addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true);
+    runSpectrum->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
+    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
+    runNetwork->setToolTip(tr("Sweep S-parameters for the Network Analyzer blocks of this cell (F6)"));
+    for (QAction* run : {runSpectrum, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
     autoRunAction_->setCheckable(true);
     autoRunAction_->setChecked(true);
     autoRunAction_->setToolTip(tr("Repeat the last analysis (spectrum or S-parameters) whenever something changes"));
     toolbar->addAction(autoRunAction_);
+    auto* displaysButton = new QToolButton;
+    displaysButton->setText(tr("Displays"));
+    displaysButton->setToolTip(tr("Open, close or add spectrum and network displays"));
+    displaysButton->setMenu(displaysMenu_);
+    displaysButton->setPopupMode(QToolButton::InstantPopup);
+    toolbar->addWidget(displaysButton);
     rerunTimer_ = new QTimer(this);
     rerunTimer_->setSingleShot(true);
     rerunTimer_->setInterval(300);  // debounce: wait until the user stops editing
@@ -237,17 +264,7 @@ void MainWindow::createActions() {
     toolbar->addWidget(fftSizeCombo_);
     connect(fftSizeCombo_, &QComboBox::currentIndexChanged, this, [this] {
         recomputeSpectra();
-        updatePlot();
-    });
-
-    toolbar->addWidget(new QLabel(tr("  Range ")));
-    rangeSpin_ = new QSpinBox;
-    rangeSpin_->setRange(30, 250);
-    rangeSpin_->setValue(100);
-    rangeSpin_->setSuffix(" dB");
-    toolbar->addWidget(rangeSpin_);
-    connect(rangeSpin_, &QSpinBox::valueChanged, this, [this](int db) {
-        for (auto& [name, display] : spectrumDisplays_) display->setDynamicRangeDb(db);
+        updateDisplays();
     });
 }
 
@@ -305,10 +322,9 @@ void MainWindow::updateSheetNumbers() {
 void MainWindow::destroyCellViews() {
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
-    clearDisplayMarkers();
-    for (auto& [name, display] : spectrumDisplays_) display->setTraces({}, {});
+    shownCell_ = nullptr;
+    while (!displays_.empty()) removeDisplay(displays_.begin()->first);
     cascadePanel_->setResults({});
-    for (auto& [name, view] : networkDisplays_) view->setSweeps({});
     for (CellView& v : views_) {
         v.scene->disconnect();
         delete v.scene;
@@ -332,7 +348,8 @@ void MainWindow::rebuildCellViews(int selectIndex) {
 
 void MainWindow::onCellSelected(int index) {
     properties_->setBlock(nullptr);
-    clearDisplayMarkers();
+    storeDisplays();  // of the cell shown until now
+    shownCell_ = nullptr;
     if (index < 0 || index >= static_cast<int>(views_.size())) {
         view_->setScene(nullptr);
         return;
@@ -340,8 +357,17 @@ void MainWindow::onCellSelected(int index) {
     CellView& v = views_[static_cast<std::size_t>(index)];
     view_->setScene(v.scene);
     logView_->setPlainText(v.log);
-    updatePlot();
-    updateNetworkDisplays();
+    shownCell_ = &project_.cell(index);
+    for (auto& [name, window] : displays_) window->setState(shownCell_->displays.value(name).toObject());
+    updateDisplays();
+    updateDisplayTitles();
+    const std::set<QString> open = v.openDisplays;
+    for (auto& [name, window] : displays_) {
+        if (!open.count(name)) window->hide();
+    }
+    for (const QString& name : open) {
+        if (displays_.count(name)) showDisplay(name);
+    }
 
     if (v.needsFit) {  // deferred: the view must have its final size first
         v.needsFit = false;
@@ -358,6 +384,7 @@ void MainWindow::newCell() { addCellView(project_.addCell(), true); }
 void MainWindow::duplicateCell() {
     const int i = cellTabs_->currentIndex();
     if (i < 0) return;
+    storeDisplays();  // the copy gets the same display settings
     addCellView(project_.duplicateCell(i), true);
 }
 
@@ -373,6 +400,7 @@ void MainWindow::renameCell() {
         return;
     }
     cellTabs_->setTabText(i, name);
+    updateDisplayTitles();
     views_[static_cast<std::size_t>(i)].scene->update();  // the title block shows the cell name
 }
 
@@ -401,6 +429,7 @@ void MainWindow::deleteCell() {
     }
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
+    shownCell_ = nullptr;
     CellView& v = views_[static_cast<std::size_t>(i)];
     v.scene->disconnect();
     delete v.scene;                     // scene before circuit: its items point into the circuit
@@ -439,8 +468,8 @@ void MainWindow::simulateCell(CellView& v) {
 void MainWindow::runSimulation() { doSimulation(true); }
 void MainWindow::runNetworkAnalysis() { doNetworkAnalysis(true); }
 
-/// Time-domain run of the current cell. `interactive` (user pressed Run) also brings the first
-/// spectrum display to the front; the automatic re-run leaves the window arrangement alone.
+/// Time-domain run of the current cell. `interactive` (user pressed Run) also opens the spectrum
+/// displays that have traces; the automatic re-run leaves the window arrangement alone.
 void MainWindow::doSimulation(bool interactive) {
     CellView* v = currentView();
     if (!v || v->scene->circuit().blocks().empty()) return;
@@ -450,8 +479,8 @@ void MainWindow::doSimulation(bool interactive) {
     v->lastRun = RunKind::Spectrum;  // this is what is repeated after the next change
 
     logView_->setPlainText(v->log);
-    updatePlot();
-    if (interactive && spectrumDocks_.count("Spectrum 1")) spectrumDocks_["Spectrum 1"]->raise();
+    updateDisplays();
+    if (interactive) openDisplaysWithTraces(kSpectrum);
     statusBar()->showMessage(interactive ? tr("Simulation finished") : tr("Spectrum updated automatically"), 4000);
 }
 
@@ -465,11 +494,13 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
 
     v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + v->network.log.join('\n');
     logView_->setPlainText(v->log);
-    updateNetworkDisplays();
+    updateDisplays();
     if (interactive) {
-        // bring the display of the first analyzer to the front
-        for (const auto& [name, dock] : networkDocks_) {
-            if (name == "Network 1" || networkDisplays_.count(name)) { dock->raise(); break; }
+        if (v->network.sweeps.empty()) {  // the log says why
+            logDock_->show();
+            logDock_->raise();
+        } else {
+            openDisplaysWithTraces(kNetwork);
         }
     }
     statusBar()->showMessage(v->network.sweeps.empty() ? tr("No S-parameters: see the Log window")
@@ -486,91 +517,156 @@ void MainWindow::recomputeSpectra() {
 
 // ---- Display windows -----------------------------------------------------------------------
 
-/// All bottom docks are tabbed with the first one; the user can drag a tab out into its own window.
-void MainWindow::addBottomDock(QDockWidget* dock) {
-    if (bottomAnchor_) {
-        tabifyDockWidget(bottomAnchor_, dock);
-    } else {
-        addDockWidget(Qt::BottomDockWidgetArea, dock);
-        bottomAnchor_ = dock;
+/// The displays of a cell: "Spectrum 1" and "Network 1", those selected by a scope or analyzer, those
+/// the user added and those in which the user ticked extra traces.
+std::set<QString> MainWindow::displayNames() {
+    std::set<QString> names = {QString(kSpectrum) + " 1", QString(kNetwork) + " 1"};
+    CellView* v = currentView();
+    if (!v || !shownCell_) return names;
+    for (const auto& block : v->scene->circuit().blocks()) {
+        if (const auto* scope = dynamic_cast<const ScopeBlock*>(block.get())) names.insert(scope->displayName());
+        else if (const auto* na = dynamic_cast<const NetworkAnalyzerBlock*>(block.get())) names.insert(na->displayName());
     }
+    for (auto it = shownCell_->displays.constBegin(); it != shownCell_->displays.constEnd(); ++it) {
+        const QJsonObject state = it.value().toObject();
+        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork);
+        const bool live = displays_.count(it.key());  // then the window knows better than the stored state
+        if (known && (state["added"].toBool() || (!live && hasOwnTraces(state)))) names.insert(it.key());
+    }
+    for (const auto& [name, window] : displays_) {
+        if (hasOwnTraces(window->state())) names.insert(name);
+    }
+    return names;
 }
 
-/// The spectrum display with this name; created (and docked) on first use.
-SpectrumDisplay* MainWindow::spectrumDisplay(const QString& name) {
-    const auto it = spectrumDisplays_.find(name);
-    if (it != spectrumDisplays_.end()) return it->second;
-    auto* display = new SpectrumDisplay;
-    display->setDynamicRangeDb(rangeSpin_ ? rangeSpin_->value() : 100);
-    auto* dock = new QDockWidget(name, this);
-    dock->setObjectName("dock_" + name);
-    dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
-    dock->setWidget(display);
-    addBottomDock(dock);
-    spectrumDisplays_[name] = display;
-    spectrumDocks_[name] = dock;
-    return display;
+/// The display window with this name; created (hidden, with the cell's stored settings) on first use.
+InstrumentDisplay* MainWindow::display(const QString& name) {
+    const auto it = displays_.find(name);
+    if (it != displays_.end()) return it->second;
+    InstrumentDisplay* window = nullptr;
+    if (name.startsWith(kNetwork)) window = new SParamView;
+    else window = new SpectrumDisplay(project_.settings.value("rangeDb").toDouble(100));
+    window->setObjectName(name);
+    if (displayGeometry_.count(name)) window->restoreGeometry(displayGeometry_[name]);
+    if (shownCell_) window->setState(shownCell_->displays.value(name).toObject());
+    connect(window, &InstrumentDisplay::closedByUser, this, [this, name] { onDisplayClosed(name); });
+    displays_[name] = window;
+    updateDisplayTitles();
+    return window;
 }
 
-SParamView* MainWindow::networkDisplay(const QString& name) {
-    const auto it = networkDisplays_.find(name);
-    if (it != networkDisplays_.end()) return it->second;
-    auto* view = new SParamView;
-    auto* dock = new QDockWidget(name, this);
-    dock->setObjectName("dock_" + name);
-    dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
-    dock->setWidget(view);
-    addBottomDock(dock);
-    networkDisplays_[name] = view;
-    networkDocks_[name] = dock;
-    return view;
+void MainWindow::removeDisplay(const QString& name) {
+    InstrumentDisplay* window = displays_.at(name);
+    displayGeometry_[name] = window->saveGeometry();
+    displays_.erase(name);
+    window->hide();
+    window->deleteLater();
 }
 
-void MainWindow::clearDisplayMarkers() {
-    for (auto& [name, display] : spectrumDisplays_) display->clearMarkers();
+void MainWindow::addDisplay(const QString& prefix) {
+    if (!shownCell_) return;
+    const std::set<QString> taken = displayNames();
+    int number = 1;
+    while (taken.count(QString("%1 %2").arg(prefix).arg(number))) ++number;
+    const QString name = QString("%1 %2").arg(prefix).arg(number);
+    shownCell_->displays[name] = QJsonObject{{"added", true}};
+    updateDisplays();
+    showDisplay(name);
 }
 
-/// Shows each analyzer's sweep in the display it selected; unused displays (except "Network 1") are removed.
-void MainWindow::updateNetworkDisplays() {
-    std::map<QString, std::vector<SParamSweep>> groups;
-    if (CellView* v = currentView()) {
-        for (const SParamSweep& sweep : v->network.sweeps) {
-            const Block* analyzer = v->scene->circuit().block(sweep.analyzerId);
-            const auto* na = dynamic_cast<const NetworkAnalyzerBlock*>(analyzer);
-            groups[na ? na->displayName() : QString("Network 1")].push_back(sweep);
+void MainWindow::showDisplay(const QString& name) {
+    CellView* v = currentView();
+    if (!v) return;
+    InstrumentDisplay* window = display(name);
+    v->openDisplays.insert(name);
+    window->show();
+    window->raise();
+}
+
+/// A closed display stays in the Displays menu, except one the user added and left without traces.
+void MainWindow::onDisplayClosed(const QString& name) {
+    if (CellView* v = currentView()) v->openDisplays.erase(name);
+    if (!shownCell_ || !shownCell_->displays.value(name).toObject().value("added").toBool()) return;
+    if (hasOwnTraces(displays_.at(name)->state()) || displays_.at(name)->hasTraces()) return;
+    shownCell_->displays.remove(name);
+    updateDisplays();
+}
+
+/// After Run: opens every display of a type that shows a trace, or the first one if none does.
+void MainWindow::openDisplaysWithTraces(const QString& prefix) {
+    std::vector<QString> names;
+    for (const auto& [name, window] : displays_) {
+        if (name.startsWith(prefix) && window->hasTraces()) names.push_back(name);
+    }
+    if (names.empty()) names.push_back(prefix + " 1");
+    for (auto it = names.rbegin(); it != names.rend(); ++it) showDisplay(*it);  // the first one ends up on top
+}
+
+void MainWindow::storeDisplays() {
+    if (!shownCell_) return;
+    QJsonObject stored;
+    for (const auto& [name, window] : displays_) {
+        QJsonObject state = window->state();
+        // Forget deleted blocks: a reloaded project may give their id to a new one.
+        QJsonObject ticks = state["traces"].toObject();
+        for (const QString& key : ticks.keys()) {
+            if (!shownCell_->circuit.block(key.section('/', 0, 0).toInt())) ticks.remove(key);
         }
+        if (ticks.isEmpty()) state.remove("traces");
+        else state["traces"] = ticks;
+        if (shownCell_->displays.value(name).toObject().value("added").toBool()) state["added"] = true;
+        if (!state.isEmpty()) stored[name] = state;
     }
-    for (const auto& [name, sweeps] : groups) networkDisplay(name);
-    std::vector<QString> unused;
-    for (const auto& [name, view] : networkDisplays_) {
-        if (!groups.count(name) && name != "Network 1") unused.push_back(name);
-    }
-    for (const QString& name : unused) {
-        QDockWidget* dock = networkDocks_[name];
-        removeDockWidget(dock);
-        dock->deleteLater();
-        networkDocks_.erase(name);
-        networkDisplays_.erase(name);
-    }
-    for (auto& [name, view] : networkDisplays_) view->setSweeps(groups[name]);
+    shownCell_->displays = stored;
 }
 
-/// Distributes the scope traces over the spectrum displays the scopes selected, creates displays
-/// that are now in use and removes the ones that are not ("Spectrum 1" always stays).
-void MainWindow::updatePlot() {
-    std::map<QString, QVector<SpectrumPlot::Trace>> traces;
-    std::map<QString, QVector<ScopeMeasurement>> measurements;
+void MainWindow::updateDisplayTitles() {
+    if (!shownCell_) return;
+    for (auto& [name, window] : displays_) window->setWindowTitle(QString("%1 - %2 - RF-Forge").arg(name, shownCell_->name));
+}
+
+void MainWindow::populateDisplaysMenu() {
+    displaysMenu_->clear();
+    for (const auto& [name, window] : displays_) {
+        QAction* a = displaysMenu_->addAction(name);
+        a->setCheckable(true);
+        a->setChecked(window->isVisible());
+        connect(a, &QAction::triggered, this, [this, name = name](bool open) {
+            if (open) showDisplay(name);
+            else display(name)->close();
+        });
+    }
+    displaysMenu_->addSeparator();
+    displaysMenu_->addAction(tr("New &spectrum display"), this, [this] { addDisplay(kSpectrum); });
+    displaysMenu_->addAction(tr("New &network display"), this, [this] { addDisplay(kNetwork); });
+    displaysMenu_->addSeparator();
+    displaysMenu_->addAction(tr("&Bring all to front"), this, [this] {
+        for (const auto& [name, window] : displays_) {
+            if (window->isVisible()) window->raise();
+        }
+    });
+}
+
+/// Offers every trace of the cell to every display of its type, creates displays that are now in use
+/// and removes the ones that are not.
+void MainWindow::updateDisplays() {
+    struct ScopeTrace {
+        SpectrumDisplay::Source source;
+        QString home;  ///< Display selected by the scope; empty if its trace is hidden.
+    };
+    std::vector<ScopeTrace> scopes;
     std::vector<CascadeResult> cascades;
-    if (CellView* v = currentView()) {
+    CellView* v = currentView();
+    if (v) {
         for (const auto& block : v->scene->circuit().blocks()) {
             const auto* scope = dynamic_cast<const ScopeBlock*>(block.get());
-            if (!scope || !scope->isShown()) continue;
+            if (!scope) continue;
             const auto cached = v->spectra.find(block->id());
             if (cached == v->spectra.end()) continue;  // new/rewired scope: needs a re-run
 
             SpectrumPlot::Trace trace{block->id(), block->name(), cached->second, traceColor(block->id()), {}};
+            ScopeTrace entry;
             const ChannelPlan plan = scope->channelPlan();
-            const QString display = scope->displayName();
             if (plan.enabled) {
                 const ChannelMeasurement m = measureChannels(cached->second, plan);
                 for (const ChannelResult& c : m.channels) {
@@ -578,26 +674,43 @@ void MainWindow::updatePlot() {
                     trace.bands.append({c.centerHz - c.bandwidthHz / 2.0, c.centerHz + c.bandwidthHz / 2.0,
                                         c.isMain, c.isMain ? QString("CH") : c.label});
                 }
-                measurements[display].append({block->name(), trace.color, m});
+                entry.source.measurements.append({block->name(), trace.color, m});
             }
-            traces[display].append(trace);
+            entry.source.trace = trace;
+            if (scope->isShown()) entry.home = scope->displayName();
+            scopes.push_back(std::move(entry));
         }
         cascades = analyzeCascades(v->scene->circuit());  // analytical, needs no simulation
     }
-    for (const auto& [name, list] : traces) spectrumDisplay(name);
-    std::vector<QString> unused;
-    for (const auto& [name, display] : spectrumDisplays_) {
-        if (!traces.count(name) && name != "Spectrum 1") unused.push_back(name);
-    }
-    for (const QString& name : unused) {
-        QDockWidget* dock = spectrumDocks_[name];
-        removeDockWidget(dock);
-        dock->deleteLater();
-        spectrumDocks_.erase(name);
-        spectrumDisplays_.erase(name);
-    }
-    for (auto& [name, display] : spectrumDisplays_) display->setTraces(traces[name], measurements[name]);
     cascadePanel_->setResults(cascades);
+
+    const std::set<QString> names = displayNames();
+    std::vector<QString> unused;
+    for (const auto& [name, window] : displays_) {
+        if (!names.count(name)) unused.push_back(name);
+    }
+    for (const QString& name : unused) removeDisplay(name);
+
+    for (const QString& name : names) {
+        InstrumentDisplay* window = display(name);
+        if (auto* spectrum = qobject_cast<SpectrumDisplay*>(window)) {
+            QVector<SpectrumDisplay::Source> sources;
+            for (const ScopeTrace& s : scopes) {
+                sources.append(s.source);
+                sources.last().shownByDefault = s.home == name;
+            }
+            spectrum->setSources(sources);
+        } else if (auto* network = qobject_cast<SParamView*>(window)) {
+            std::vector<SParamView::Source> sources;
+            if (v) {
+                for (const SParamSweep& sweep : v->network.sweeps) {
+                    const auto* na = dynamic_cast<const NetworkAnalyzerBlock*>(v->scene->circuit().block(sweep.analyzerId));
+                    if (na) sources.push_back({sweep, na->displayName() == name});
+                }
+            }
+            network->setSources(sources);
+        }
+    }
 }
 
 // ---- Reacting to edits -------------------------------------------------------------------------
@@ -614,15 +727,21 @@ void MainWindow::scheduleRerun() {
 }
 
 void MainWindow::onCircuitEdited() {
-    updatePlot();  // removed scopes etc. apply immediately
-    updateNetworkDisplays();
+    updateDisplays();  // removed scopes etc. apply immediately
     scheduleRerun();
 }
 
 void MainWindow::onParameterChanged(const QString& key) {
     if (SchematicScene* scene = currentScene()) scene->refreshBlocks();
-    updatePlot();
-    if (key == "display") updateNetworkDisplays();
+    updateDisplays();
+    if (const Block* block = properties_->block(); block && (key == "display" || key == "visible")) {
+        // The user decided in the properties: this replaces earlier ticks in the trace lists.
+        for (auto& [name, window] : displays_) window->resetTraceChoice(block->id());
+        if (key == "display") {  // show where the trace went
+            const QString name = block->text("display");
+            if (displays_.count(name) && displays_[name]->hasTraces()) showDisplay(name);
+        }
+    }
     // These only change how results are shown or measured, not the simulated signals.
     static const QSet<QString> presentationOnly = {"name", "display", "visible", "channelPreset", "channelOffsetMHz", "adjCount",
                                                     "channelBwMHz", "adjSpacingMHz", "adjBwMHz", "channelReference"};
@@ -670,7 +789,11 @@ bool MainWindow::loadProjectFile(const QString& path, bool isExample) {
     project_ = std::move(loaded);
     const QJsonObject& s = project_.settings;
     if (s.contains("fftSize")) fftSizeCombo_->setCurrentText(QString::number(s["fftSize"].toInt(8192)));
-    if (s.contains("rangeDb")) rangeSpin_->setValue(s["rangeDb"].toInt(100));
+    displayGeometry_.clear();
+    const QJsonObject windows = s["displayWindows"].toObject();
+    for (auto it = windows.begin(); it != windows.end(); ++it) {
+        displayGeometry_[it.key()] = QByteArray::fromBase64(it.value().toString().toLatin1());
+    }
     currentFile_ = (!isExample && path.endsWith(".rfproj")) ? path : QString();  // examples and legacy files are saved as new projects
     rebuildCellViews(0);
     updateTitle();
@@ -698,8 +821,12 @@ bool MainWindow::saveTo(const QString& path) {
         QMessageBox::warning(this, tr("Save"), tr("Cannot write %1").arg(path));
         return false;
     }
-    project_.settings = QJsonObject{{"fftSize", fftSizeCombo_->currentData().toInt()},
-                                    {"rangeDb", rangeSpin_->value()}};
+    storeDisplays();
+    for (const auto& [name, window] : displays_) displayGeometry_[name] = window->saveGeometry();
+    QJsonObject windows;
+    for (const auto& [name, geometry] : displayGeometry_) windows[name] = QString::fromLatin1(geometry.toBase64());
+    project_.settings["fftSize"] = fftSizeCombo_->currentData().toInt();  // "rangeDb" (default range) is kept as loaded
+    project_.settings["displayWindows"] = windows;
     file.write(QJsonDocument(project_.toJson()).toJson());
     currentFile_ = path;
     updateTitle();
@@ -745,7 +872,7 @@ bool MainWindow::exportReportTo(const QString& path, QString* error) {
     }
     const bool ok = exportPdfReport(path, project_.name(), data, error);
     QApplication::restoreOverrideCursor();
-    updatePlot();
+    updateDisplays();
     return ok;
 }
 

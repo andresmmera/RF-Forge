@@ -120,7 +120,7 @@ def blockref():
 def internals():
     lead = 'How the simulator is built, what it assumes, where it stops being valid, and how to add your own block.'
     arch = svg_boxes(760, 250, [
-        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nSpectrumPlot, MarkerPanel,\nSParamView, SmithChart,\nReportExporter', fill='#d6eaf8'),
+        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart),\nReportExporter', fill='#d6eaf8'),
         dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nCascadeAnalysis', fill='#fcf3cf'),
         dict(x=530, y=30, w=210, h=190, text='DSP\n\nFft, Spectrum (Welch)\nAmplifierModel, Noise\nOfdmGenerator, Touchstone\nFrequencyResponse, TwoPort,\nChannelMeasurement', fill='#d5f5e3')],
         arrows=[(230, 125, 275, 125, 'uses'), (485, 125, 530, 125, 'uses')])
@@ -186,7 +186,7 @@ protected:
  ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
  ['Splitter / combiner', 'Ideal power division; outputs independent. Combiner inputs with different windows are resampled onto their union (Kaiser-windowed sinc, 32 taps)', 'Port isolation exists only in the S-parameter model; the combined window is limited to 16 M samples'],
  ['Filters', 'Butterworth, Chebyshev I/II and elliptic magnitude masks, zero phase', 'No group delay; band-stop masks use the lowpass-to-bandstop mapping'],
- ['Displays and re-run', 'Each scope / analyzer selects a display window; the last analysis is repeated 0.3 s after a change', 'Heavy simulations may feel slow with auto re-run on: switch it off in the Simulation menu'],
+ ['Displays and re-run', 'Each scope / analyzer selects a default display window, and each display can add any other trace of the cell; the last analysis is repeated 0.3 s after a change', 'Heavy simulations may feel slow with auto re-run on: switch it off in the Simulation menu'],
  ['OFDM source', 'Correct occupancy, spacing, QAM, CP; no reference signals or windowing', 'Intrinsic ACLR about 41 dB'],
  ['Propagation', 'Large-scale path loss only', 'No fading, Doppler, delay spread, MIMO'],
  ['Spectrum', 'Hann-windowed Welch estimate', 'Dynamic range limited by leakage and FFT size'],

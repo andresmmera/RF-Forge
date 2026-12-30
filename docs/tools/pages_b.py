@@ -280,7 +280,7 @@ def sparams():
 <h2>The Network Analyzer block</h2>
 <ul>
 <li>Its <b>output is port 1</b> (the stimulus), its <b>input is port 2</b>. Wire the output &rarr; device &rarr; input: the loop through the device under test.</li>
-<li>Set start, stop and number of points, and press <kbd>F6</kbd>. The <i>Network analyzer</i> tab shows S11, S21, S12, S22 as <b>magnitude</b>, <b>phase</b> or <b>Smith chart</b>, with markers (peak, min, band) like the spectrum.</li>
+<li>Set start, stop and number of points, and press <kbd>F6</kbd>. The <i>Network 1</i> window shows S11, S21, S12, S22 as <b>magnitude</b>, <b>phase</b> or <b>Smith chart</b>, with markers (peak, min, band) like the spectrum.</li>
 <li>Branches that leave the path (unused splitter outputs) are treated as matched terminations. Mixers translate the frequency along the path (the x axis stays the input frequency).</li>
 <li>The analyzer itself does not accept a Touchstone file: it is the instrument that <i>measures</i> S-parameters, so it has none of its own. Amplifier, attenuator, filter, line, isolator, splitter, combiner, coupler, diplexer, mixer, antenna and path loss all have an S-parameter model. Return-loss and isolation parameters of these models affect the analyzer only, not the time-domain run.</li>
 </ul>

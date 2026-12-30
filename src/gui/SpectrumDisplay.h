@@ -1,37 +1,38 @@
 #pragma once
 /// \file SpectrumDisplay.h
-/// \brief One spectrum-analyzer window: a plot with its own markers and measurement table.
+/// \brief One spectrum-analyzer window: scope traces, markers and channel measurements.
 /// \ingroup gui
 ///
-/// Every Scope selects the display in which its trace appears ("Spectrum 1", "Spectrum 2", ...).
-/// The main window creates one SpectrumDisplay per name in use and shows each in a dock
-/// widget that can be tabbed, moved or floated like a separate window.
+/// Every Scope selects the display in which its trace appears by default ("Spectrum 1",
+/// "Spectrum 2", ...); see InstrumentDisplay for the trace list, scale and markers.
 
 #include <QVector>
-#include <QWidget>
 
 #include "gui/ChannelPanel.h"
-#include "gui/SpectrumPlot.h"
+#include "gui/InstrumentDisplay.h"
 
 namespace rf {
 
-class MarkerPanel;
-
-/// \brief One spectrum-analyzer window: plot, markers and channel table (see the file description).
-class SpectrumDisplay : public QWidget {
+/// \brief One spectrum-analyzer window (see the file description).
+class SpectrumDisplay : public InstrumentDisplay {
     Q_OBJECT
 public:
-    explicit SpectrumDisplay(QWidget* parent = nullptr);
+    /// A scope trace offered to this display.
+    struct Source {
+        SpectrumPlot::Trace trace;
+        bool shownByDefault = false;  ///< The scope selects this display.
+        QVector<ScopeMeasurement> measurements;  ///< Empty if the scope measures no channel.
+    };
 
-    /// \brief Shows the given traces and channel measurements (markers are kept).
-    void setTraces(const QVector<SpectrumPlot::Trace>& traces, const QVector<ScopeMeasurement>& measurements);
-    void setDynamicRangeDb(double db) { plot_->setDynamicRangeDb(db); }
-    void clearMarkers() { plot_->clearMarkers(); }
-    SpectrumPlot* plot() const { return plot_; }
+    /// \param rangeDb default vertical range.
+    explicit SpectrumDisplay(double rangeDb);
+
+    void setSources(const QVector<Source>& sources);
 
 private:
-    SpectrumPlot* plot_;
-    MarkerPanel* markers_;
+    void rebuild() override;
+
+    QVector<Source> sources_;
     ChannelPanel* channels_;
 };
 

@@ -54,8 +54,7 @@ target_link_libraries(rfcore PUBLIC Qt6::Core)
 # ---------------------------------------------------------------------------
 # GUI application: schematic editor + spectrum plot.
 # ---------------------------------------------------------------------------
-add_executable(RF-Forge
-    src/main.cpp
+add_library(rfgui OBJECT
     src/gui/MainWindow.cpp
     src/gui/SchematicScene.cpp
     src/gui/BlockItem.cpp
@@ -71,21 +70,30 @@ add_executable(RF-Forge
     src/gui/SchematicView.cpp
     src/gui/SheetDialog.cpp
     src/gui/CascadePanel.cpp
+    src/gui/InstrumentDisplay.cpp
+    src/gui/ScaleBar.cpp
     src/gui/SpectrumDisplay.cpp
     src/gui/ReportExporter.cpp
     resources.qrc
 )
-target_link_libraries(RF-Forge PRIVATE rfcore Qt6::Widgets)
-target_compile_definitions(RF-Forge PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(rfgui PUBLIC rfcore Qt6::Widgets)
+target_compile_definitions(rfgui PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_executable(RF-Forge src/main.cpp)
+target_link_libraries(RF-Forge PRIVATE rfgui)
 
 # ---------------------------------------------------------------------------
-# Unit tests (plain executable, run with `ctest`).
+# Unit tests (plain executables, run with `ctest`).
 # ---------------------------------------------------------------------------
 enable_testing()
 add_executable(test_models tests/test_models.cpp)
 target_link_libraries(test_models PRIVATE rfcore)
 target_compile_definitions(test_models PRIVATE EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME models COMMAND test_models)
+add_executable(test_displays tests/test_displays.cpp)
+target_link_libraries(test_displays PRIVATE rfgui)
+target_compile_definitions(test_displays PRIVATE EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
+add_test(NAME displays COMMAND test_displays)
+set_tests_properties(displays PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
 # ---------------------------------------------------------------------------
 # Example generator: rebuilds the projects in examples/ (run by hand).

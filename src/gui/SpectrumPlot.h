@@ -53,23 +53,43 @@ public:
         QColor color;
     };
 
+    /// Vertical scale chosen by the user.
+    struct YScale {
+        bool automatic = true;  ///< Follow the data; `top` (and `range`, when fitting to data) are then ignored.
+        double top = 0.0;       ///< Level at the top of the plot.
+        double range = 100.0;   ///< Span from top to bottom.
+    };
+
     explicit SpectrumPlot(QWidget* parent = nullptr);
 
     // ---- Traces ----------------------------------------------------------
     /// Replaces the traces. Markers and zoom are kept.
     void setTraces(const QVector<Trace>& traces);
     const QVector<Trace>& traces() const { return traces_; }
-    /// Vertical span below the highest peak, in dB (when not fitting to data).
-    void setDynamicRangeDb(double db);
     /// Configures the Y axis. `unit` is "dBm" for spectra, "dB" / "deg" for
-    /// S-parameters. With `fitToData` the axis spans the data instead of a
-    /// fixed range below the peak. `note` replaces the footer text.
+    /// S-parameters. With `fitToData` the automatic scale spans the data
+    /// instead of a given range below the peak. `note` replaces the footer text.
     void setYAxis(const QString& unit, const QString& note = QString(), bool fitToData = false);
     QString yUnit() const { return yUnit_; }
     /// Text shown while there are no traces.
     void setPlaceholderText(const QString& text) { placeholder_ = text; update(); }
 
+    // ---- Scale -----------------------------------------------------------
+    void setYScale(const YScale& scale);
+    const YScale& yScale() const { return yScale_; }
+    bool fitsYToData() const { return fitY_; }
+    double yTop() const { return yMax_; }             ///< Top of the axis as drawn.
+    double yRange() const { return yMax_ - yMin_; }   ///< Span of the axis as drawn.
+    /// Shows a given frequency range. Ignored if it is empty or contains no data.
+    void setFrequencyRange(double startHz, double stopHz);
+    void showFullSpan();
+    bool isZoomed() const { return zoomed_; }
+    double viewStartHz() const { return viewMin_; }
+    double viewStopHz() const { return viewMax_; }
+
     // ---- Markers ---------------------------------------------------------
+    const QVector<Marker>& markers() const { return markers_; }
+    void setMarkers(const QVector<Marker>& markers);  ///< Replaces all markers (at most kMaxMarkers).
     int markerCount() const { return static_cast<int>(markers_.size()); }
     int selectedMarker() const { return selected_; }
     Reading reading(int marker) const;
@@ -89,6 +109,8 @@ public:
 signals:
     /// Markers, their readings or the traces they read have changed.
     void markersChanged();
+    /// The visible frequency range or the vertical scale has changed.
+    void scaleChanged();
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -120,7 +142,7 @@ private:
     int selected_ = -1;
     bool dragging_ = false;
 
-    double dynamicRangeDb_ = 100.0;
+    YScale yScale_;
     double dataMin_ = 0.0, dataMax_ = 1.0;  ///< Frequency extent of all traces, Hz.
     double viewMin_ = 0.0, viewMax_ = 1.0;  ///< Visible frequency range, Hz.
     bool zoomed_ = false;

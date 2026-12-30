@@ -329,6 +329,7 @@ static void testProject() {
     a.circuit.connect(src->id(), amp->id());
     b.circuit.addBlock("Network Analyzer", {});
     project.settings = QJsonObject{{"fftSize", 4096}};
+    a.displays = QJsonObject{{"Spectrum 1", QJsonObject{{"added", true}}}};
 
     Project loaded;
     QString error;
@@ -340,6 +341,7 @@ static void testProject() {
     CHECK_NEAR(loaded.cell(0).circuit.blocks()[0]->number("powerDbm"), -3.5, 1e-12, "Parameters are kept");
     CHECK_NEAR(loaded.cell(0).circuit.blocks()[0]->text("mode") == "Multitone" ? 1 : 0, 1, 0, "Choice parameters are kept");
     CHECK_NEAR(loaded.settings["fftSize"].toInt(), 4096, 0, "Project settings are kept");
+    CHECK_NEAR(loaded.cell(0).displays == a.displays && loaded.cell(1).displays.isEmpty() ? 1 : 0, 1, 0, "Display settings are kept per cell");
 
     // Duplicate: independent copy with a unique name.
     Project::Cell& copy = project.duplicateCell(0);

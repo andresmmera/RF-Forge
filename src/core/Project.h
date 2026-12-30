@@ -8,7 +8,7 @@
 ///
 /// File format (".rfproj", JSON):
 ///   { "version": 2, "name": ..., "settings": {...},
-///     "cells": [ { "name": ..., "circuit": {circuit JSON} }, ... ] }
+///     "cells": [ { "name": ..., "circuit": {circuit JSON}, "displays": {...} }, ... ] }
 /// Legacy single-circuit files (".rfsim", version 1) load as a one-cell project.
 
 #include <memory>
@@ -30,6 +30,9 @@ public:
         QString name;
         SheetInfo sheet;  ///< Paper size and title block fields.
         Circuit circuit;
+        /// Settings of the instrument windows for this cell, by display name ("Spectrum 1": {...}).
+        /// Written and read by the GUI; the engine does not use them.
+        QJsonObject displays;
     };
 
     /// Project name (the file name when saved).

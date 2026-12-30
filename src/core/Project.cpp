@@ -31,6 +31,7 @@ Project::Cell& Project::duplicateCell(int index) {
     const QString base = cell(index).name + " copy";
     Cell& copy = addCell(base);
     copy.sheet = cell(index).sheet;
+    copy.displays = cell(index).displays;
     copy.circuit.fromJson(circuit, nullptr);  // round-trips data we just produced
     return copy;
 }
@@ -45,7 +46,11 @@ bool Project::renameCell(int index, const QString& name) {
 
 QJsonObject Project::toJson() const {
     QJsonArray cellArray;
-    for (const auto& c : cells_) cellArray.append(QJsonObject{{"name", c->name}, {"sheet", c->sheet.toJson()}, {"circuit", c->circuit.toJson()}});
+    for (const auto& c : cells_) {
+        QJsonObject o{{"name", c->name}, {"sheet", c->sheet.toJson()}, {"circuit", c->circuit.toJson()}};
+        if (!c->displays.isEmpty()) o["displays"] = c->displays;
+        cellArray.append(o);
+    }
     return QJsonObject{{"version", 2},
                        {"name", name_},
                        {"settings", settings},
@@ -63,6 +68,7 @@ bool Project::fromJson(const QJsonObject& root, QString* error) {
             const QJsonObject o = v.toObject();
             Cell& c = addCell(o["name"].toString());
             if (o.contains("sheet")) c.sheet = SheetInfo::fromJson(o["sheet"].toObject());
+            c.displays = o["displays"].toObject();
             if (!c.circuit.fromJson(o["circuit"].toObject(), error)) {
                 cells_.clear();
                 return false;

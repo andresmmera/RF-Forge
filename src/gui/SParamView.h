@@ -1,43 +1,46 @@
 #pragma once
 /// \file SParamView.h
 /// Network-analyzer display: S11 / S21 / S12 / S22 as magnitude (dB), phase
-/// (degrees) or Smith chart, with markers on the rectangular plots.
+/// (degrees) or Smith chart, with markers on the rectangular plots. See
+/// InstrumentDisplay for the trace list, scale and markers.
 
 #include <vector>
 
-#include <QWidget>
-
 #include "core/NetworkAnalysis.h"
+#include "gui/InstrumentDisplay.h"
 
-class QCheckBox;
 class QComboBox;
 class QStackedWidget;
 
 namespace rf {
 
-class MarkerPanel;
 class SmithChart;
-class SpectrumPlot;
 
 /// \brief Network analyzer display: magnitude, phase or Smith chart.
-class SParamView : public QWidget {
+class SParamView : public InstrumentDisplay {
     Q_OBJECT
 public:
-    explicit SParamView(QWidget* parent = nullptr);
+    /// The sweep of one analyzer, offered to this display.
+    struct Source {
+        SParamSweep sweep;
+        bool shownByDefault = false;  ///< The analyzer selects this display (then S11 and S21 are shown).
+    };
 
-    /// Shows the sweeps (replaces the previous ones). Markers are kept.
-    void setSweeps(const std::vector<SParamSweep>& sweeps);
+    SParamView();
+
+    void setSources(const std::vector<Source>& sources);
+    QJsonObject state() const override;
+    void setState(const QJsonObject& state) override;
 
 private:
-    void rebuild();
+    void rebuild() override;
 
-    std::vector<SParamSweep> sweeps_;
+    std::vector<Source> sources_;
     QComboBox* display_;
-    QCheckBox* parameterBoxes_[4];  ///< S11, S21, S12, S22
     QStackedWidget* stack_;
-    SpectrumPlot* plot_;
     SmithChart* smith_;
-    MarkerPanel* markers_;
+    bool phase_ = false;                ///< The plot's axis is in degrees.
+    SpectrumPlot::YScale otherScale_;   ///< Scale of the quantity (magnitude / phase) not on the plot now.
 };
 
 }  // namespace rf

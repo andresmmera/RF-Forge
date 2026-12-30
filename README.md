@@ -33,7 +33,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 | Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, antenna, radio channel**, ADC, scope, network analyzer |
 | Propagation | Free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa / UMi / InH |
 | S-parameters | Every block with an input can use a **Touchstone** (.sNp) file; VNA with magnitude, phase, Smith chart, markers |
-| Measurements | Several **display windows** (each scope and analyzer picks its window; tabbed or floating), markers, zoom, channel power, ACLR, cascade (Friis) table; the last analysis **re-runs automatically** after every change |
+| Measurements | Separate **display windows** for spectra and S-parameters, each with its own traces, scale and markers (saved with the project), channel power, ACLR, cascade (Friis) table; the last analysis **re-runs automatically** after every change |
 | Reports | Multi-page PDF: schematics with title blocks, block tables, cascade budgets, scope plots with channel/ACLR tables, S-parameter plots |
 | Docs | 14-chapter HTML manual (`docs/html`), Doxygen API docs (`docs/api/html`) |
 
@@ -42,10 +42,10 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/dsp      FFT, spectrum, amplifier model, noise, OFDM, Touchstone, channel measurement, two-port math
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
-    src/gui      main window, ribbon, schematic scene (sheet/grid/title block), plots, panels, PDF exporter
+    src/gui      main window, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels, PDF exporter
     examples/    nine example projects + sample Touchstone files (embedded in the program);
                  examples/extra/ has more projects that are not in the menu (multiband LTE repeater)
-    tests/       engine tests (110+ checks, also loads and runs every example)
+    tests/       engine tests (110+ checks, also loads and runs every example) and display-window tests
     tools/       make_examples (rebuilds the examples), dump_blocks (feeds the block reference)
     docs/        html/ manual, Doxyfile + mainpage.dox, tools/build_docs.py (regenerates the manual)
 

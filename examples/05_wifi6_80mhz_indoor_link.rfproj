@@ -260,9 +260,9 @@
             },
             "name": "Indoor link",
             "sheet": {
-                "author": "RF Spectrum Simulator",
+                "author": "RF-Forge",
                 "comment": "Press F5. An 80 MHz 802.11ax signal (78.125 kHz subcarriers) is amplified by a PA, filtered, radiated (3 dBi), attenuated by the 3GPP InH office channel at 15 m (NLOS) and received. Check the ACLR at the PA output against the Wi-Fi spectral mask needs, and the received signal versus the noise floor. Try: increase the distance until the received signal approaches the noise floor.",
-                "company": "RF Spectrum Simulator - examples",
+                "company": "RF-Forge - examples",
                 "date": "2026-12-28",
                 "revision": "1.0",
                 "size": "A3",

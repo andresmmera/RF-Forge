@@ -80,7 +80,7 @@ def getting_started():
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>
-''' + callout('key', 'Command line', 'The program can also write a report without opening a window: <pre>RfSpectrumSim --export-pdf report.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for automated documentation of design variants.') + '''
+''' + callout('key', 'Command line', 'The program can also write a report without opening a window: <pre>RF-Forge --export-pdf report.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for automated documentation of design variants.') + '''
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
  ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],

@@ -139,7 +139,7 @@ private:
         painter_.setPen(QColor("#555"));
         painter_.setFont(pixelFont(19));
         painter_.drawText(QRect(70, 30, page_.width() - 140, 34), Qt::AlignLeft | Qt::AlignVCenter,
-                          "RF Spectrum Simulator  ·  " + project_);
+                          "RF-Forge  ·  " + project_);
         painter_.drawText(QRect(70, 30, page_.width() - 140, 34), Qt::AlignRight | Qt::AlignVCenter,
                           QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm"));
         painter_.setPen(QPen(QColor("#aaa"), 1.2));
@@ -400,7 +400,7 @@ bool exportPdfReport(const QString& path, const QString& projectName, const std:
     writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Millimeter);
     writer.setResolution(150);
     writer.setTitle("RF System Report - " + projectName);
-    writer.setCreator("RF Spectrum Simulator");
+    writer.setCreator("RF-Forge");
 
     Report report(writer, projectName);
     writeCover(report, projectName, cells);

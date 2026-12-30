@@ -28,5 +28,5 @@ for fn, title, group, _ in CHAPTERS:
     lib.PAGES.append((fn, title, group))
 for fn, title, group, fn_build in CHAPTERS:
     lead, body = fn_build()
-    lib.write_page(fn, 'RF Spectrum Simulator' if fn == 'index.html' else title, lead, body)
+    lib.write_page(fn, 'RF-Forge' if fn == 'index.html' else title, lead, body)
 print('wrote %d pages to %s' % (len(CHAPTERS), os.path.abspath(lib.OUT)))

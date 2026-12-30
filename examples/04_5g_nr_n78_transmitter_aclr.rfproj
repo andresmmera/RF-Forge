@@ -243,9 +243,9 @@
             },
             "name": "Transmitter",
             "sheet": {
-                "author": "RF Spectrum Simulator",
+                "author": "RF-Forge",
                 "comment": "Press F5. A 500 MHz IF signal is up-converted with a 3.0 GHz LO (sum), filtered, amplified by a driver and a PA that is driven into compression. The Channel / ACLR tab shows the ACLR at the PA output, and the antenna scope shows the effect of the output filter. Try: reduce the driver gain by 6 dB (back-off) and compare ACLR; the regulation limit for 5G NR base stations is about 45 dB.",
-                "company": "RF Spectrum Simulator - examples",
+                "company": "RF-Forge - examples",
                 "date": "2026-12-28",
                 "revision": "1.0",
                 "size": "A3",

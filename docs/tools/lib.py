@@ -64,7 +64,7 @@ def table(headers, rows, numeric=()):
     return '<table><tr>%s</tr>%s</table>' % (h, body)
 
 def nav_html(current):
-    out = ['<nav><h1>RF Spectrum Simulator</h1><div class="sub">Learn communication systems by simulating them</div>']
+    out = ['<nav><h1>RF-Forge</h1><div class="sub">Learn communication systems by simulating them</div>']
     group = None
     for fn, title, grp in PAGES:
         if grp != group:
@@ -81,7 +81,7 @@ def write_page(filename, title, lead, body):
         '&larr; <a href="%s">%s</a>' % (prev[0], esc(prev[1])) if prev else '',
         '<a href="%s">%s</a> &rarr;' % (nxt[0], esc(nxt[1])) if nxt else '')
     doc = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-           '<title>%s - RF Spectrum Simulator</title><style>%s</style></head><body>%s<main><h1 class="title">%s</h1><p class="lead">%s</p>%s%s</main></body></html>'
+           '<title>%s - RF-Forge</title><style>%s</style></head><body>%s<main><h1 class="title">%s</h1><p class="lead">%s</p>%s%s</main></body></html>'
            % (esc(title), CSS, nav_html(filename), esc(title), lead, body, pager))
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, filename), 'w', encoding='utf-8') as f:

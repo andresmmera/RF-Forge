@@ -76,7 +76,7 @@ bool Project::fromJson(const QJsonObject& root, QString* error) {
             return false;
         }
     } else {
-        if (error) *error = "Not an RF Spectrum Simulator project file.";
+        if (error) *error = "Not an RF-Forge project file.";
         return false;
     }
     if (cells_.empty()) addCell("Cell 1");  // a project always has at least one cell

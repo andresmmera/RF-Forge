@@ -5,12 +5,12 @@
 #include "gui/MainWindow.h"
 
 /// Usage:
-///   RfSpectrumSim                                   start the GUI (opens the first example)
-///   RfSpectrumSim project.rfproj                    start the GUI with a project
-///   RfSpectrumSim --export-pdf out.pdf [project]    headless: write the PDF report and exit
+///   RF-Forge                                   start the GUI (opens the first example)
+///   RF-Forge project.rfproj                    start the GUI with a project
+///   RF-Forge --export-pdf out.pdf [project]    headless: write the PDF report and exit
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
-    QApplication::setApplicationName("RF Spectrum Simulator");
+    QApplication::setApplicationName("RF-Forge");
     const QStringList args = QCoreApplication::arguments();
 
     rf::MainWindow window;

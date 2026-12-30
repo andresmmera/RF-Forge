@@ -1,6 +1,6 @@
 ! 5G NR n78 band-pass filter (3300-3800 MHz) - synthetic example data
 ! 4th-order Butterworth-like response, 1.2 dB insertion loss, 0.8 ns group delay,
-! reflective out of band (|S11|^2 = 1 - |S21|^2).  Generated for the RF Spectrum Simulator examples.
+! reflective out of band (|S11|^2 = 1 - |S21|^2).  Generated for the RF-Forge examples.
 # MHz S DB R 50
 3000.00  -0.006 -54.00  -28.602 -144.00  -28.602 -144.00  -0.006 -54.00
 3005.00  -0.006 -55.44  -28.285 -145.44  -28.285 -145.44  -0.006 -55.44

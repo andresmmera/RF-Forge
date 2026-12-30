@@ -1,4 +1,4 @@
-# RF Spectrum Simulator (Qt6 / C++17)
+# RF-Forge (Qt6 / C++17)
 
 Block-diagram simulator for RF and communication systems. Draw a schematic of sources, amplifiers,
 filters, mixers, cables, antennas and radio channels; connect **scopes** anywhere to see spectra,
@@ -15,7 +15,7 @@ CATV, ...).
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build -j
-    ./build/RfSpectrumSim              # opens the first example; press F5
+    ./build/RF-Forge              # opens the first example; press F5
 
 Requirements: Qt 6 (Widgets), CMake >= 3.16, a C++17 compiler. Nothing else.
 Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
@@ -59,7 +59,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     cmake --build build --target doc                     # Doxygen API documentation
 
     # headless PDF report (CI, batch documentation)
-    QT_QPA_PLATFORM=offscreen ./build/RfSpectrumSim --export-pdf report.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
+    QT_QPA_PLATFORM=offscreen ./build/RF-Forge --export-pdf report.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
 
 ## Adding a block
 

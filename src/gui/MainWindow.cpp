@@ -632,7 +632,7 @@ void MainWindow::onParameterChanged(const QString& key) {
 // ---- Project files --------------------------------------------------------------
 
 void MainWindow::updateTitle() {
-    setWindowTitle(QString("RF Spectrum Simulator - %1%2")
+    setWindowTitle(QString("RF-Forge - %1%2")
                        .arg(project_.name(), currentFile_.isEmpty() ? QString() : " [" + currentFile_ + "]"));
 }
 
@@ -769,8 +769,8 @@ void MainWindow::openDocumentation() {
 }
 
 void MainWindow::about() {
-    QMessageBox::about(this, tr("About RF Spectrum Simulator"),
-                       tr("<b>RF Spectrum Simulator</b><br>Block-diagram simulation of RF and communication systems: "
+    QMessageBox::about(this, tr("About RF-Forge"),
+                       tr("<b>RF-Forge</b><br>Block-diagram simulation of RF and communication systems: "
                           "spectra, noise, nonlinearity, S-parameters, link budgets.<br><br>"
                           "Press F1 for the documentation, or open an example from File ▸ Open example."));
 }

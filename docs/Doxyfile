@@ -1,6 +1,6 @@
-# Doxygen configuration for RF Spectrum Simulator.
+# Doxygen configuration for RF-Forge.
 # Run from the project root:  doxygen docs/Doxyfile     (or: cmake --build build --target doc)
-PROJECT_NAME           = "RF Spectrum Simulator"
+PROJECT_NAME           = "RF-Forge"
 PROJECT_BRIEF          = "Block-diagram simulator for RF and communication systems"
 OUTPUT_DIRECTORY       = docs/api
 INPUT                  = src docs/mainpage.dox tools tests

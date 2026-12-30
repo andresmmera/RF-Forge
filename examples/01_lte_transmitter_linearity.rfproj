@@ -186,9 +186,9 @@
             },
             "name": "Transmitter",
             "sheet": {
-                "author": "RF Spectrum Simulator",
+                "author": "RF-Forge",
                 "comment": "Press F5. An LTE 20 MHz signal (-10 dBm) is amplified by 20 dB into compression. Compare the three scopes: the Channel / ACLR tab shows how the amplifier degrades ACLR, and the band-pass filter removes the far-out regrowth. Try: lower the source power by 6 dB and watch ACLR improve; raise OIP3 and watch the intermodulation shrink.",
-                "company": "RF Spectrum Simulator - examples",
+                "company": "RF-Forge - examples",
                 "date": "2026-12-28",
                 "revision": "1.0",
                 "size": "A3",
@@ -316,9 +316,9 @@
             },
             "name": "S-parameters",
             "sheet": {
-                "author": "RF Spectrum Simulator",
+                "author": "RF-Forge",
                 "comment": "Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. Use the Smith chart display and the markers on S21 to read the passband gain and the 3 dB bandwidth.",
-                "company": "RF Spectrum Simulator - examples",
+                "company": "RF-Forge - examples",
                 "date": "2026-12-28",
                 "revision": "1.0",
                 "size": "A3",

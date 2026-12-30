@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(RfSpectrumSim VERSION 0.1.0 LANGUAGES CXX)
+project(RF-Forge VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -54,7 +54,7 @@ target_link_libraries(rfcore PUBLIC Qt6::Core)
 # ---------------------------------------------------------------------------
 # GUI application: schematic editor + spectrum plot.
 # ---------------------------------------------------------------------------
-add_executable(RfSpectrumSim
+add_executable(RF-Forge
     src/main.cpp
     src/gui/MainWindow.cpp
     src/gui/SchematicScene.cpp
@@ -75,8 +75,8 @@ add_executable(RfSpectrumSim
     src/gui/ReportExporter.cpp
     resources.qrc
 )
-target_link_libraries(RfSpectrumSim PRIVATE rfcore Qt6::Widgets)
-target_compile_definitions(RfSpectrumSim PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(RF-Forge PRIVATE rfcore Qt6::Widgets)
+target_compile_definitions(RF-Forge PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 # ---------------------------------------------------------------------------
 # Unit tests (plain executable, run with `ctest`).

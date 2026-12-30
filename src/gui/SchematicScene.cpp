@@ -315,7 +315,7 @@ void SchematicScene::drawTitleBlock(QPainter* p) {
         p->drawText(r.adjusted(7, 12, -4, -2), Qt::AlignVCenter | Qt::AlignLeft, value);
     };
     field(QRectF(tb.left(), tb.top(), tb.width(), r1), "Title", s.title.isEmpty() ? cell_.name : s.title, 20, true);
-    field(QRectF(tb.left(), y1, tb.width() / 2, r2), "Company", s.company.isEmpty() ? "RF Spectrum Simulator" : s.company, 13);
+    field(QRectF(tb.left(), y1, tb.width() / 2, r2), "Company", s.company.isEmpty() ? "RF-Forge" : s.company, 13);
     field(QRectF(tb.center().x(), y1, tb.width() / 2, r2), "Author", s.author, 13);
     field(QRectF(tb.left(), y2, x1 - tb.left(), r3), "Cell", cell_.name, 13);
     field(QRectF(x1, y2, x2 - x1, r3), "Date", s.date, 13);

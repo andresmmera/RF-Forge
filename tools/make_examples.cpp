@@ -58,8 +58,8 @@ Project::Cell& newCell(Project& project, const QString& name, const QString& tit
     Project::Cell& cell = project.addCell(name);
     cell.sheet.size = size;
     cell.sheet.title = title;
-    cell.sheet.company = "RF Spectrum Simulator - examples";
-    cell.sheet.author = "RF Spectrum Simulator";
+    cell.sheet.company = "RF-Forge - examples";
+    cell.sheet.author = "RF-Forge";
     cell.sheet.revision = "1.0";
     cell.sheet.comment = comment;
     return cell;

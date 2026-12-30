@@ -1,5 +1,5 @@
 /**
-@mainpage RF Spectrum Simulator - API documentation
+@mainpage RF-Forge - API documentation
 
 Block-diagram simulator for RF and communication systems: spectra, noise, nonlinearity,
 S-parameters, link budgets. This is the **developer documentation** generated from the source

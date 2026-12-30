@@ -138,6 +138,7 @@ static void testCircuit() {
 
 static Signal multitone(int tones, int notch, bool randomPhases) {
     SourceBlock src(1);
+    src.setParameter("thermalNoise", "Off");  // ideal tones
     src.setParameter("mode", "Multitone");
     src.setParameter("toneCount", tones);
     src.setParameter("notchTone", notch);
@@ -424,6 +425,7 @@ static void testTouchstone() {
 
 static void testNoise() {
     SourceBlock src(1);
+    CHECK_NEAR(src.text("thermalNoise") == "On" ? 1 : 0, 1, 0, "Sources are noisy by default");
     src.setParameter("powerDbm", -150.0);  // signal far below the noise
     src.setParameter("thermalNoise", "On");
     QStringList log;
@@ -592,6 +594,7 @@ static void testPropagation() {
     // A complete link: Tx power -10 dBm, 10 dBi at both ends, 1 km free space at 2140 MHz.
     Circuit c;
     Block* src = c.addBlock("Source", {});
+    src->setParameter("thermalNoise", "Off");  // signal level only
     Block* tx = c.addBlock("Antenna", {});
     Block* ch = c.addBlock("Path Loss", {});
     Block* rx = c.addBlock("Antenna", {});

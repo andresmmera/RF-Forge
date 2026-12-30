@@ -1,8 +1,17 @@
 import json, os
 from lib import *
 
+# What each architecture of examples/index.json teaches.
+ABOUT = {
+ 'Superheterodyne receivers': 'Filters are easier to make at a low, fixed frequency, and the gain is shared between two frequencies, which helps stability. The price is the <b>image frequency</b>: the mixer also converts the signal on the other side of the LO, so a filter must remove it <i>before</i> the mixer. Start with 09, which isolates that problem; 02 is a complete receiver whose ADC samples the IF; in 06 the converter sits at the dish (an LNB), so that the cable to the house carries the low IF instead of 11.7 GHz.',
+ 'Heterodyne transmitters': 'The mixer produces the sum and the difference of the two frequencies, and the RF filter must keep only one. The last amplifier sets the output power and most of the distortion.',
+ 'RF amplifier chains (no mixer)': 'There is no image and there are no mixer products, so what remains is gain, noise and <b>distortion</b>. Example 01 is the output stage of a transmitter with one narrow signal: third-order products next to the channel matter. Example 07 is a cable network that carries many octaves: second-order products fall inside the band as well.',
+ 'Radio links, end to end': 'The question is whether enough signal arrives: transmitted power, antenna gains, path loss and receiver noise. The frequency conversion inside both radios is left out. Example 06 is also a complete link, but it is listed with the receivers because of its LNB.',
+ 'Building blocks and circuits': 'Example 08 tries splitters, couplers, a mixer and a diplexer one at a time; example 10 goes one level down and builds a filter and an LNA from components.',
+}
+
 def examples():
-    lead = 'Ten ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
+    lead = 'Ten ready-made projects, each a small lesson, grouped by RF architecture. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
     ex = [
      ('01', 'LTE transmitter linearity (ACLR)', 'ui_transmitter_aclr.png', 'Chapters 4, 5',
       'A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
@@ -66,15 +75,40 @@ def examples():
        'Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell.',
        'Change <code>gm</code> in the LNA circuit and return to <i>Front-end</i>: it is simulated again with the new gain.'],
       'The LNA is matched when R<sub>f</sub> = g<sub>m</sub> Z<sub>0</sub>&sup2;. Halve both g<sub>m</sub> and R<sub>f</sub>: what gain do you expect, and does the match survive? (S21 = 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;2.5, 8 dB; it does.)')]
-    body = ''
-    for num, title, shot, chapters, desc, obs, question in ex:
-        body += '<h2>%s &mdash; %s</h2><p><i>Chapters: %s.</i> %s</p>' % (num, title, chapters, desc)
-        body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in obs) + '</ul>'
-        body += callout('try', 'Question', question)
+    by_number = {e[0]: e for e in ex}
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'examples', 'index.json'), encoding='utf-8') as f:
+        groups = json.load(f)['architectures']  # the same file makes the File > Open example menu
+    chain = lambda g: esc(g['chain']).replace('&gt;', '&rarr;')
+    numbers = lambda g: [name.split('_')[0] for name in g['examples']]
+    assert sorted(n for g in groups for n in numbers(g)) == sorted(by_number), 'examples/index.json and this page list different examples'
+    body = '<h2>The examples by architecture</h2><p>The <b>architecture</b> of a radio is the order of its blocks and the frequencies at which it filters, amplifies and digitizes. The menu has one submenu for each group of this table; the numbers are the same in the menu and in this manual.</p>'
+    body += table(['Architecture', 'Signal path', 'Examples'],
+                  [['<b>%s</b>' % esc(g['name']), chain(g) or '&ndash;', '<br>'.join('%s %s' % (n, by_number[n][1]) for n in numbers(g))] for g in groups]
+                  + [['<b>On-frequency repeaters</b>', 'Donor antenna &rarr; one filter and amplifier chain per band &rarr; combiner &rarr; PA &rarr; service antenna', 'Multiband LTE repeater (a file, not in the menu)']])
+    body += """<h2>Architectures without an example</h2>
+<p>No example covers these common architectures yet. The last column says whether the present blocks are enough to draw one.</p>""" + table(['Architecture', 'Idea', 'With the present blocks'], [
+     ['Double-conversion superheterodyne', 'Two mixers: a high first IF puts the image far away, a low second IF makes the channel filter easy', 'Yes: two Mixer blocks, each followed by its IF filter'],
+     ['Direct RF sampling receiver', 'Filter, LNA and an ADC at RF; the conversion is digital', 'Partly: the ADC accepts an RF signal, but its sampling rate and aliasing are not modelled'],
+     ['Direct conversion (zero-IF) receiver', 'The LO is at the carrier; I and Q mixers give baseband directly. No image filter, but DC offset and I/Q imbalance', 'No: needs a quadrature (I/Q) mixer'],
+     ['Low-IF and image-reject receivers (Hartley, Weaver)', 'I and Q paths cancel the image instead of a filter', 'No: needs a quadrature mixer and a phase shifter'],
+     ['Direct conversion (I/Q) transmitter', 'I and Q modulate the carrier directly; LO leakage and I/Q imbalance limit it', 'No: needs a quadrature modulator'],
+     ['High-efficiency transmitters (Doherty, envelope tracking, outphasing, polar)', 'Keep the PA efficient at back-off', 'No: the amplifier has no efficiency or supply model'],
+     ['Phased arrays and beamforming', 'Many antennas with controlled phases', 'No: needs a phase shifter and an array; the Antenna block has only a total gain'],
+    ])
+    for g in groups:
+        body += '<h2>%s</h2><p>%s %s</p>' % (esc(g['name']), esc(g['summary']), ABOUT[g['name']])
+        if g['chain']: body += '<p><b>Signal path:</b> %s</p>' % chain(g)
+        for num, title, shot, chapters, desc, obs, question in (by_number[n] for n in numbers(g)):
+            body += '<h3>%s &mdash; %s</h3><p><i>Chapters: %s.</i> %s</p>' % (num, title, chapters, desc)
+            body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in obs) + '</ul>'
+            body += callout('try', 'Question', question)
+    body += '<h2>Pictures</h2>'
     body += figure(img('ui_image_no_filter.png', 'Image frequency'), 'Example 09, cell 1: without an image filter the interferer at 2500 MHz appears at the 500 MHz IF.') + figure(img('ui_image_with_filter.png', 'Image rejection'), 'Example 09, cell 2: with the image filter the IF contains only the wanted signal.') + figure(img('ui_image_sparams.png', 'Image response'), 'Example 09, cell 3: the receiver listens at 3500 MHz and at the image 2500 MHz.')
     body += figure(img('ui_mixer_products.png', 'Mixer products'), 'Example 08, cell 2: the real-passband mixer creates sum and difference products.')
     body += figure(img('ui_circuit_cell.png', 'Circuit-level cell'), 'Example 10: the circuit of the LNA with its S-parameters.')
-    body += '''<h2>Extra: multiband LTE repeater (not in the menu)</h2>
+    body += '''<h2>On-frequency repeaters</h2>
+<p>A repeater receives, amplifies and transmits again at the same frequency. Its gain is limited by the isolation between its two antennas, which this example does not model.</p>
+<h3>Extra: multiband LTE repeater (not in the menu)</h3>
 <p>The file <code>examples/extra/multiband_lte_repeater.rfproj</code> is not listed under <i>Open example</i>: open it with <b>File &#9656; Open project</b>. It models the downlink path of a <b>two-band repeater</b> with <b>five sources</b>: three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz), each &minus;60 dBm at the donor antenna, with thermal noise.</p>
 <ul>
 <li>Each band has its own chain: a combiner that merges the carriers (they come from different sources with different centre frequencies; the combiner resamples them onto a common window), a band filter (Chebyshev I for band 20, elliptic for band 8), an LNA, a gain-control pad and an amplifier. A band combiner, the output PA and an output filter lead to the service antenna.</li>

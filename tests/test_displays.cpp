@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QListWidget>
@@ -308,6 +309,34 @@ static void testGraphs() {
     check(picture(filter, area) == open, "A graph of another cell looks the same");
 }
 
+/// Every embedded example is in one architecture submenu, once, and opens from there.
+static void testExamplesMenu() {
+    MainWindow window;
+    QMenu* examples = nullptr;
+    for (QMenu* menu : window.findChildren<QMenu*>()) {
+        if (menu->title().remove('&') == "Open example") examples = menu;
+    }
+    check(examples != nullptr, "The examples menu exists");
+    if (!examples) return;
+    QStringList numbers;
+    bool grouped = true, opened = true;
+    for (QAction* group : examples->actions()) {
+        if (!group->menu()) { grouped = false; continue; }
+        for (QAction* example : group->menu()->actions()) {
+            const QString number = example->text().section(' ', 0, 0), title = example->text().section("  ", 1);
+            numbers << number;
+            example->trigger();
+            opened = opened && window.windowTitle().contains(title);
+        }
+    }
+    QStringList embedded;
+    for (const QString& file : QDir(":/examples").entryList({"*.rfproj"}, QDir::Files, QDir::Name)) embedded << file.section('_', 0, 0);
+    numbers.sort();
+    check(grouped, "The examples are grouped by architecture");
+    check(!embedded.isEmpty() && numbers == embedded, "Every embedded example is listed once");
+    check(opened, "Every example opens from the menu");
+}
+
 static void testSave() {
     QTemporaryDir dir;
     const QString path = dir.filePath("test.rfproj");
@@ -335,6 +364,7 @@ int main(int argc, char* argv[]) {
     testCells();
     testUpdate();
     testGraphs();
+    testExamplesMenu();
     testSave();
 
     {  // closing the main window ends the program although a display is open

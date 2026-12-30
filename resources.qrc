@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/examples">
+        <file alias="index.json">examples/index.json</file>
         <file alias="01_lte_transmitter_linearity.rfproj">examples/01_lte_transmitter_linearity.rfproj</file>
         <file alias="02_5g_nr_n78_receiver_frontend.rfproj">examples/02_5g_nr_n78_receiver_frontend.rfproj</file>
         <file alias="03_5g_nr_downlink_link_budget.rfproj">examples/03_5g_nr_downlink_link_budget.rfproj</file>

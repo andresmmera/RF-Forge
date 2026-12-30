@@ -22,7 +22,8 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
 * **Press F5** to simulate (spectra), **F6** for the network analyzer, **F1** for the manual,
   **Ctrl+P** for the PDF report.
-* **File > Open example** has ten ready-made projects.
+* **File > Open example** has ten ready-made projects, grouped by RF architecture (superheterodyne receivers,
+  heterodyne transmitters, amplifier chains, radio links, building blocks).
 
 ## Features
 
@@ -45,6 +46,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/blocks   one class per block type
     src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels, PDF exporter
     examples/    ten example projects + sample Touchstone files (embedded in the program);
+                 index.json groups them by architecture for the menu and the manual;
                  examples/extra/ has more projects that are not in the menu (multiband LTE repeater)
     tests/       engine tests (110+ checks, also loads and runs every example) and tests of circuit-level cells and of the main window
     tools/       make_examples (rebuilds the examples), dump_blocks (feeds the block reference)

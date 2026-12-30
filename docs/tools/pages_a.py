@@ -90,7 +90,7 @@ def getting_started():
 <h2>Projects, examples, reports</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
-<li><b>File &#9656; Open example</b> lists the ten shipped examples (chapter 11). They are embedded in the program.</li>
+<li><b>File &#9656; Open example</b> lists the ten shipped examples, grouped by architecture (<a href="11-examples.html">chapter 11</a> explains the groups). They are embedded in the program.</li>
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>

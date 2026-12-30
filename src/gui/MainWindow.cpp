@@ -13,7 +13,9 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -293,15 +295,22 @@ void MainWindow::createActions() {
     });
 }
 
-/// Lists the example projects embedded in the executable (":/examples").
+/// Lists the example projects embedded in the executable (":/examples"), one submenu for each
+/// architecture of examples/index.json. The numbers are those of chapter 11 of the manual.
 void MainWindow::populateExamplesMenu() {
-    const QDir dir(":/examples");
-    for (const QString& name : dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name)) {
-        const QString path = dir.filePath(name);
+    const auto readJson = [](const QString& path) {
         QFile f(path);
-        QString title = name;
-        if (f.open(QIODevice::ReadOnly)) title = QJsonDocument::fromJson(f.readAll()).object()["name"].toString(name);
-        examplesMenu_->addAction(title, this, [this, path] { loadProjectFile(path, true); });
+        return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
+    };
+    examplesMenu_->setToolTipsVisible(true);
+    for (const QJsonValue& entry : readJson(":/examples/index.json")["architectures"].toArray()) {
+        QMenu* group = examplesMenu_->addMenu(entry["name"].toString());
+        group->menuAction()->setToolTip(entry["summary"].toString());
+        for (const QJsonValue& example : entry["examples"].toArray()) {
+            const QString name = example.toString(), path = ":/examples/" + name + ".rfproj";
+            const QString title = name.section('_', 0, 0) + "  " + readJson(path)["name"].toString(name);
+            group->addAction(title, this, [this, path] { loadProjectFile(path, true); });
+        }
     }
 }
 

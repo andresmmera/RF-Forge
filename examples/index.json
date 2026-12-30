@@ -1,0 +1,34 @@
+{
+    "architectures": [
+        {
+            "name": "Superheterodyne receivers",
+            "chain": "RF filter > LNA > image filter > mixer > IF filter > IF amplifier",
+            "summary": "A mixer moves the RF signal to a fixed intermediate frequency (IF), where most of the selectivity and gain are.",
+            "examples": ["02_5g_nr_n78_receiver_frontend", "06_satellite_ku_downlink_lnb", "09_image_frequency_and_rejection"]
+        },
+        {
+            "name": "Heterodyne transmitters",
+            "chain": "IF signal > mixer > RF filter > driver > PA > output filter",
+            "summary": "The signal is generated at an intermediate frequency, moved up to RF by a mixer and then amplified.",
+            "examples": ["04_5g_nr_n78_transmitter_aclr"]
+        },
+        {
+            "name": "RF amplifier chains (no mixer)",
+            "chain": "RF signal > amplifier > filter or splitter",
+            "summary": "The signal is amplified and filtered at its own frequency; nothing is converted.",
+            "examples": ["01_lte_transmitter_linearity", "07_catv_wideband_downstream"]
+        },
+        {
+            "name": "Radio links, end to end",
+            "chain": "PA > filter > antenna > radio channel > antenna > LNA",
+            "summary": "Transmitter, radio channel and receiver input in one budget, all at RF.",
+            "examples": ["03_5g_nr_downlink_link_budget", "05_wifi6_80mhz_indoor_link"]
+        },
+        {
+            "name": "Building blocks and circuits",
+            "chain": "",
+            "summary": "Not a system architecture: the parts that the other examples are made of.",
+            "examples": ["08_rf_building_blocks_lab", "10_circuit_level_cells"]
+        }
+    ]
+}

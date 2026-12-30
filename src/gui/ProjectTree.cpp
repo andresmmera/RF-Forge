@@ -67,7 +67,7 @@ void ProjectTree::setProject(const Project& project, int currentCell) {
     auto* root = new QTreeWidgetItem(tree_, {project.name()});
     root->setExpanded(true);
     for (const CellLevel level : {CellLevel::System, CellLevel::Circuit}) {
-        auto* group = new QTreeWidgetItem(root, {level == CellLevel::System ? tr("System level") : tr("Circuit level")});
+        auto* group = new QTreeWidgetItem(root, {level == CellLevel::System ? tr("System level") : tr("Custom blocks")});
         group->setData(0, LevelRole, static_cast<int>(level));
         for (int i = 0; i < project.cellCount(); ++i) {
             const Project::Cell& cell = project.cell(i);

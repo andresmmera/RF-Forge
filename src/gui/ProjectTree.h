@@ -7,7 +7,7 @@
 ///       System level
 ///         Transmitter        <- click: open the cell
 ///           Power amplifier  <- click: open the cell and select the block
-///       Circuit level
+///       Custom blocks
 ///         Input filter
 ///
 /// The widget only shows the project and reports what the user asks for; MainWindow acts.

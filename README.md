@@ -29,7 +29,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 | Area | What you get |
 |------|--------------|
 | Schematic | Ribbon with block symbols; wires can be dragged from either port; engineering sheet (A4-A1) with 5 mm grid, zone references and a KiCad-style **title block** (title, company, author, date, revision, sheet, comment); multi-port blocks; projects with several **cells**, managed in a **project tree** |
-| Circuit level | Cells made of components: R, L, C, transformer, transmission lines, stubs, coupled lines, controlled source, **S-parameter files**, up to 9 ports. They give S-parameters, carry their own OIP3 / OIP2 / OP1dB / NF, and can be used as a block in a system-level cell |
+| Custom blocks | Circuit-level cells made of components: R, L, C, transformer, transmission lines, stubs, coupled lines, controlled source, **S-parameter files**, up to 9 ports. They give S-parameters, carry their own OIP3 / OIP2 / OP1dB / NF, and can be used as a block in a system-level cell |
 | Sources | LTE, 5G NR (5-400 MHz), Wi-Fi 6 OFDM (several sources can be **combined at different frequencies**); two-tone; multitone / CATV comb (complex or **real passband**); IQ file; thermal noise |
 | Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, antenna, radio channel**, ADC, scope, network analyzer |
 | Propagation | Free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa / UMi / InH |

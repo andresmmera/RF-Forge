@@ -102,6 +102,9 @@ target_link_libraries(test_displays PRIVATE rfgui)
 target_compile_definitions(test_displays PRIVATE EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME displays COMMAND test_displays)
 set_tests_properties(displays PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+if(WIN32)  # the offscreen platform does not look for the system fonts by itself
+    set_tests_properties(displays PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_FONTDIR=C:/Windows/Fonts")
+endif()
 
 # ---------------------------------------------------------------------------
 # Example generator: rebuilds the projects in examples/ (run by hand).

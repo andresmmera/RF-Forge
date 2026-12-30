@@ -329,7 +329,7 @@ static void testSave() {
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
-    std::setvbuf(stdout, nullptr, _IOLBF, 0);
+    std::setvbuf(stdout, nullptr, _IONBF, 0);  // keep the output if a test crashes (MSVC rejects _IOLBF without a size)
     testSpectrum();
     testNetwork();
     testCells();

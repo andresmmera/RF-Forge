@@ -23,19 +23,19 @@
 #include <QSignalBlocker>
 #include <QSet>
 #include <QStatusBar>
-#include <QTabBar>
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 
-#include "blocks/NetworkAnalyzerBlock.h"
+#include "blocks/CellBlock.h"
 #include "blocks/ScopeBlock.h"
 #include "dsp/ChannelMeasurement.h"
 #include "gui/BlockItem.h"
 #include "gui/CascadePanel.h"
 #include "gui/InstrumentDisplay.h"
+#include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
 #include "gui/ReportExporter.h"
 #include "gui/Ribbon.h"
@@ -82,13 +82,17 @@ MainWindow::MainWindow() {
 }
 
 MainWindow::~MainWindow() {
+    for (CellView& v : views_) {  // first: a scene reports its selection to widgets that are deleted later
+        v.scene->disconnect();
+        delete v.scene;
+    }
     for (auto& [name, window] : displays_) delete window;  // top-level windows: no parent deletes them
 }
 
 // ---- UI construction --------------------------------------------------------
 
 void MainWindow::createLayout() {
-    // Ribbon + cell tabs + schematic sheet.
+    // Ribbon + schematic sheet.
     ribbon_ = new Ribbon;
     connect(ribbon_, &Ribbon::blockRequested, this, [this](const QString& typeName) {
         if (SchematicScene* scene = currentScene()) {
@@ -97,45 +101,44 @@ void MainWindow::createLayout() {
         }
     });
 
-    cellTabs_ = new QTabBar;
-    cellTabs_->setObjectName("cellTabs");
-    cellTabs_->setExpanding(false);
-    cellTabs_->setMovable(false);
-    cellTabs_->setMinimumHeight(30);  // otherwise the layout can collapse the (initially empty) bar
-    cellTabs_->setContextMenuPolicy(Qt::CustomContextMenu);
-    auto* addCellButton = new QToolButton;
-    addCellButton->setText("+");
-    addCellButton->setToolTip(tr("New cell"));
-    connect(addCellButton, &QToolButton::clicked, this, &MainWindow::newCell);
-    connect(cellTabs_, &QTabBar::currentChanged, this, &MainWindow::onCellSelected);
-    connect(cellTabs_, &QTabBar::tabBarDoubleClicked, this, [this](int) { renameCell(); });
-    connect(cellTabs_, &QTabBar::customContextMenuRequested, this, [this](const QPoint& pos) {
-        const int tab = cellTabs_->tabAt(pos);
-        if (tab < 0) return;
-        cellTabs_->setCurrentIndex(tab);
-        QMenu menu;
-        menu.addAction(tr("Rename…"), this, &MainWindow::renameCell);
-        menu.addAction(tr("Sheet properties…"), this, &MainWindow::editSheet);
-        menu.addAction(tr("Duplicate"), this, &MainWindow::duplicateCell);
-        menu.addAction(tr("Delete"), this, &MainWindow::deleteCell);
-        menu.exec(cellTabs_->mapToGlobal(pos));
-    });
-
     view_ = new SchematicView;
 
-    auto* tabRow = new QHBoxLayout;
-    tabRow->setContentsMargins(0, 0, 0, 0);
-    tabRow->addWidget(addCellButton);
-    tabRow->addWidget(cellTabs_, 1);
     auto* schematic = new QWidget;
     auto* schematicLayout = new QVBoxLayout(schematic);
     schematicLayout->setContentsMargins(0, 0, 0, 0);
     schematicLayout->setSpacing(2);
     schematicLayout->addWidget(ribbon_);
-    schematicLayout->addLayout(tabRow);
     schematicLayout->addWidget(view_, 1);
 
     setCentralWidget(schematic);
+
+    // Left: project tree.
+    tree_ = new ProjectTree;
+    auto* treeDock = new QDockWidget(tr("Project"), this);
+    treeDock->setObjectName("dock_Project");
+    treeDock->setWidget(tree_);
+    addDockWidget(Qt::LeftDockWidgetArea, treeDock);
+    resizeDocks({treeDock}, {270}, Qt::Horizontal);
+    connect(tree_, &ProjectTree::cellRequested, this, &MainWindow::selectCell);
+    connect(tree_, &ProjectTree::blockRequested, this, [this](int cell, int blockId) {
+        selectCell(cell);
+        if (SchematicScene* scene = currentScene()) scene->selectBlock(blockId);
+    });
+    connect(tree_, &ProjectTree::newCellRequested, this, &MainWindow::newCell);
+    connect(tree_, &ProjectTree::renameRequested, this, &MainWindow::renameCell);
+    connect(tree_, &ProjectTree::duplicateRequested, this, &MainWindow::duplicateCell);
+    connect(tree_, &ProjectTree::deleteRequested, this, &MainWindow::deleteCell);
+    connect(tree_, &ProjectTree::sheetRequested, this, &MainWindow::editSheet);
+    connect(tree_, &ProjectTree::placeRequested, this, [this](int cell) {
+        SchematicScene* scene = currentScene();
+        if (!scene || scene->circuit().level() != CellLevel::System) return;
+        Block* block = scene->addBlock(CellBlock::kTypeName, view_->mapToScene(view_->viewport()->rect().center()));
+        block->setName(project_.cell(cell).name);
+        block->setParameter("cell", project_.cell(cell).name);
+        scene->refreshBlocks();
+        scene->selectBlock(block->id());
+        refreshTree();
+    });
 
     // Cascade and Log share one low dock area; the instruments are separate windows.
     cascadePanel_ = new CascadePanel;
@@ -170,7 +173,6 @@ void MainWindow::createLayout() {
 
 void MainWindow::createActions() {
     auto* file = menuBar()->addMenu(tr("&File"));
-    auto* cell = menuBar()->addMenu(tr("&Cell"));
     viewMenu_ = menuBar()->addMenu(tr("&View"));
     auto* sim = menuBar()->addMenu(tr("&Simulation"));
     displaysMenu_ = menuBar()->addMenu(tr("&Displays"));
@@ -196,11 +198,15 @@ void MainWindow::createActions() {
     file->addSeparator();
     file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
 
-    addAction(cell, tr("&New cell"), QKeySequence(), &MainWindow::newCell, false);
-    addAction(cell, tr("&Duplicate cell"), QKeySequence(), &MainWindow::duplicateCell, false);
-    addAction(cell, tr("&Rename cell…"), QKeySequence(Qt::Key_F2), &MainWindow::renameCell, false);
-    addAction(cell, tr("&Sheet properties (title block)…"), QKeySequence(Qt::Key_F4), &MainWindow::editSheet, false);
-    addAction(cell, tr("D&elete cell"), QKeySequence(), &MainWindow::deleteCell, false);
+    // Shortcuts of the project tree's commands for the open cell.
+    auto cellShortcut = [this](const QString& text, const QKeySequence& key, void (MainWindow::*slot)(int)) {
+        auto* action = new QAction(text, this);
+        action->setShortcut(key);
+        connect(action, &QAction::triggered, this, [this, slot] { (this->*slot)(currentCell_); });
+        QMainWindow::addAction(action);
+    };
+    cellShortcut(tr("Rename cell"), Qt::Key_F2, &MainWindow::renameCell);
+    cellShortcut(tr("Sheet properties"), Qt::Key_F4, &MainWindow::editSheet);
 
     viewMenu_->addAction(tr("Zoom to &content"), QKeySequence(Qt::CTRL | Qt::Key_9), this, [this] {
         if (SchematicScene* s = currentScene()) view_->fitArea(s->itemsBoundingRect().adjusted(-60, -60, 60, 60));
@@ -215,11 +221,11 @@ void MainWindow::createActions() {
     for (QDockWidget* dock : findChildren<QDockWidget*>()) viewMenu_->addAction(dock->toggleViewAction());
 
     toolbar->addSeparator();
-    QAction* runSpectrum = addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true);
-    runSpectrum->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
+    runSpectrumAction_ = addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true);
+    runSpectrumAction_->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
     QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
-    runNetwork->setToolTip(tr("Sweep S-parameters for the Network Analyzer blocks of this cell (F6)"));
-    for (QAction* run : {runSpectrum, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
+    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks"));
+    for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
     autoRunAction_->setCheckable(true);
     autoRunAction_->setChecked(true);
@@ -255,6 +261,16 @@ void MainWindow::createActions() {
     view_->addAction(del);
     toolbar->addAction(del);
 
+    rotateAction_ = new QAction(tr("Rotate"), this);
+    rotateAction_->setShortcut(Qt::Key_R);
+    rotateAction_->setShortcutContext(Qt::WidgetShortcut);
+    rotateAction_->setToolTip(tr("Rotate the selected components (R)"));
+    connect(rotateAction_, &QAction::triggered, this, [this] {
+        if (SchematicScene* scene = currentScene()) scene->rotateSelection();
+    });
+    view_->addAction(rotateAction_);
+    toolbar->addAction(rotateAction_);
+
     // Analyzer settings (apply to every scope).
     toolbar->addSeparator();
     toolbar->addWidget(new QLabel(tr(" FFT size ")));
@@ -283,12 +299,12 @@ void MainWindow::populateExamplesMenu() {
 // ---- Cells ------------------------------------------------------------------------
 
 SchematicScene* MainWindow::currentScene() const {
-    const int i = cellTabs_->currentIndex();
+    const int i = currentCell_;
     return (i >= 0 && i < static_cast<int>(views_.size())) ? views_[static_cast<std::size_t>(i)].scene : nullptr;
 }
 
 MainWindow::CellView* MainWindow::currentView() {
-    const int i = cellTabs_->currentIndex();
+    const int i = currentCell_;
     return (i >= 0 && i < static_cast<int>(views_.size())) ? &views_[static_cast<std::size_t>(i)] : nullptr;
 }
 
@@ -303,14 +319,17 @@ void MainWindow::addCellView(Project::Cell& cell, bool select) {
         if (scene == currentScene()) onCircuitEdited();
     });
     connect(scene, &SchematicScene::titleBlockActivated, this, [this, scene] {
-        if (scene == currentScene()) editSheet();
+        if (scene == currentScene()) editSheet(currentCell_);
     });
+    connect(scene, &SchematicScene::blockActivated, this, &MainWindow::onBlockActivated);
     CellView view;
     view.scene = scene;
-    views_.push_back(std::move(view));  // before addTab: the tab's selection handler indexes views_
-    const int index = cellTabs_->addTab(cell.name);
+    views_.push_back(std::move(view));
     updateSheetNumbers();
-    if (select) cellTabs_->setCurrentIndex(index);
+    if (select) {
+        refreshTree();
+        selectCell(static_cast<int>(views_.size()) - 1);
+    }
 }
 
 void MainWindow::updateSheetNumbers() {
@@ -330,23 +349,44 @@ void MainWindow::destroyCellViews() {
         delete v.scene;
     }
     views_.clear();
-    const QSignalBlocker blocker(cellTabs_);
-    while (cellTabs_->count() > 0) cellTabs_->removeTab(0);
+    currentCell_ = -1;
 }
 
-/// Creates scenes + tabs for every project cell (used after loading).
+/// Creates scenes for every project cell (used after loading).
 void MainWindow::rebuildCellViews(int selectIndex) {
     destroyCellViews();
-    {
-        const QSignalBlocker blocker(cellTabs_);
-        for (int i = 0; i < project_.cellCount(); ++i) addCellView(project_.cell(i), false);
-        cellTabs_->setCurrentIndex(selectIndex);
-    }
-    updateSheetNumbers();
-    onCellSelected(selectIndex);
+    for (int i = 0; i < project_.cellCount(); ++i) addCellView(project_.cell(i), false);
+    refreshTree();
+    selectCell(selectIndex);
 }
 
-void MainWindow::onCellSelected(int index) {
+void MainWindow::refreshTree() { tree_->setProject(project_, currentCell_); }
+
+void MainWindow::selectCell(int index) {
+    if (index == currentCell_) return;
+    currentCell_ = index;
+    showCell(index);
+    tree_->setCurrentCell(index);
+}
+
+void MainWindow::onBlockActivated(Block* block) {
+    if (block->kind() != Block::Kind::Cell) return;
+    for (int i = 0; i < project_.cellCount(); ++i) {
+        if (project_.cell(i).name == block->text("cell") && project_.cell(i).circuit.level() == CellLevel::Circuit) {
+            // Later: the scene that sent the double click is about to leave the view.
+            QTimer::singleShot(0, this, [this, i] { selectCell(i); });
+            return;
+        }
+    }
+}
+
+bool MainWindow::isOutdated(const CellView& v) const {
+    const auto& blocks = v.scene->circuit().blocks();
+    return v.circuitRevision != circuitRevision_ &&
+           std::any_of(blocks.begin(), blocks.end(), [](const auto& b) { return b->kind() == Block::Kind::Cell; });
+}
+
+void MainWindow::showCell(int index) {
     properties_->setBlock(nullptr);
     storeDisplays();  // of the cell shown until now
     shownCell_ = nullptr;
@@ -356,6 +396,11 @@ void MainWindow::onCellSelected(int index) {
     }
     CellView& v = views_[static_cast<std::size_t>(index)];
     view_->setScene(v.scene);
+    v.scene->refreshBlocks();  // circuit-level cells used here may have changed their ports or values
+    const CellLevel level = v.scene->circuit().level();
+    ribbon_->setLevel(level);
+    runSpectrumAction_->setEnabled(level == CellLevel::System);  // a circuit has S-parameters only
+    rotateAction_->setEnabled(level == CellLevel::Circuit);
     logView_->setPlainText(v.log);
     shownCell_ = &project_.cell(index);
     for (auto& [name, window] : displays_) window->setState(shownCell_->displays.value(name).toObject());
@@ -369,6 +414,8 @@ void MainWindow::onCellSelected(int index) {
         if (displays_.count(name)) showDisplay(name);
     }
 
+    if (v.lastRun != RunKind::None && isOutdated(v)) scheduleRerun();
+
     if (v.needsFit) {  // deferred: the view must have its final size first
         v.needsFit = false;
         QTimer::singleShot(0, this, [this, scene = v.scene] {
@@ -379,17 +426,17 @@ void MainWindow::onCellSelected(int index) {
     }
 }
 
-void MainWindow::newCell() { addCellView(project_.addCell(), true); }
+void MainWindow::newCell(CellLevel level) {
+    addCellView(level == CellLevel::Circuit ? project_.addCircuitCell() : project_.addCell(), true);
+}
 
-void MainWindow::duplicateCell() {
-    const int i = cellTabs_->currentIndex();
+void MainWindow::duplicateCell(int i) {
     if (i < 0) return;
     storeDisplays();  // the copy gets the same display settings
     addCellView(project_.duplicateCell(i), true);
 }
 
-void MainWindow::renameCell() {
-    const int i = cellTabs_->currentIndex();
+void MainWindow::renameCell(int i) {
     if (i < 0) return;
     bool ok = false;
     const QString name = QInputDialog::getText(this, tr("Rename cell"), tr("Cell name:"), QLineEdit::Normal,
@@ -399,44 +446,48 @@ void MainWindow::renameCell() {
         QMessageBox::warning(this, tr("Rename cell"), tr("The name is empty or already used by another cell."));
         return;
     }
-    cellTabs_->setTabText(i, name);
+    refreshTree();
     updateDisplayTitles();
-    views_[static_cast<std::size_t>(i)].scene->update();  // the title block shows the cell name
+    properties_->setBlock(properties_->block());  // it may show the old name of a circuit-level cell
+    for (CellView& v : views_) v.scene->update();  // title blocks and Circuit Cell blocks show the name
 }
 
-void MainWindow::editSheet() {
-    const int i = cellTabs_->currentIndex();
+void MainWindow::editSheet(int i) {
     if (i < 0) return;
     SheetDialog dialog(project_.cell(i).sheet, this);
     if (dialog.exec() != QDialog::Accepted) return;
     project_.cell(i).sheet = dialog.result();
-    views_[static_cast<std::size_t>(i)].scene->sheetChanged();
-    if (view_->scene() == views_[static_cast<std::size_t>(i)].scene) {
-        view_->fitArea(views_[static_cast<std::size_t>(i)].scene->sheetRect().adjusted(-20, -20, 20, 20));
-    }
+    SchematicScene* scene = views_[static_cast<std::size_t>(i)].scene;
+    scene->sheetChanged();
+    if (scene == currentScene()) view_->fitArea(scene->sheetRect().adjusted(-20, -20, 20, 20));
 }
 
-void MainWindow::deleteCell() {
-    const int i = cellTabs_->currentIndex();
+void MainWindow::deleteCell(int i) {
     if (i < 0) return;
     if (project_.cellCount() <= 1) {
         QMessageBox::information(this, tr("Delete cell"), tr("A project needs at least one cell."));
         return;
     }
-    if (QMessageBox::question(this, tr("Delete cell"), tr("Delete cell \"%1\" and its schematic?").arg(project_.cell(i).name)) !=
-        QMessageBox::Yes) {
-        return;
-    }
+    QString question = tr("Delete cell \"%1\" and its schematic?").arg(project_.cell(i).name);
+    const QStringList users = project_.usersOfCell(i);
+    if (!users.isEmpty()) question += "\n\n" + tr("These blocks use it and will stop working:") + "\n" + users.join('\n');
+    if (QMessageBox::question(this, tr("Delete cell"), question) != QMessageBox::Yes) return;
+
+    storeDisplays();
+    int next = currentCell_ > i ? currentCell_ - 1 : currentCell_;  // the open cell, or the one after the deleted one
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
     shownCell_ = nullptr;
+    currentCell_ = -1;
+    if (project_.cell(i).circuit.level() == CellLevel::Circuit) ++circuitRevision_;
     CellView& v = views_[static_cast<std::size_t>(i)];
     v.scene->disconnect();
     delete v.scene;                     // scene before circuit: its items point into the circuit
     project_.removeCell(i);
     views_.erase(views_.begin() + i);
     updateSheetNumbers();
-    cellTabs_->removeTab(i);            // selects a neighbour -> onCellSelected()
+    refreshTree();
+    selectCell(std::min(next, project_.cellCount() - 1));
 }
 
 // ---- Simulation and plotting ------------------------------------------------
@@ -461,6 +512,7 @@ void MainWindow::computeSpectra(CellView& v) {
 
 void MainWindow::simulateCell(CellView& v) {
     v.result = rf::runSimulation(v.scene->circuit());
+    v.circuitRevision = circuitRevision_;
     computeSpectra(v);
     v.log = v.result.log.join('\n');
 }
@@ -472,7 +524,7 @@ void MainWindow::runNetworkAnalysis() { doNetworkAnalysis(true); }
 /// displays that have traces; the automatic re-run leaves the window arrangement alone.
 void MainWindow::doSimulation(bool interactive) {
     CellView* v = currentView();
-    if (!v || v->scene->circuit().blocks().empty()) return;
+    if (!v || v->scene->circuit().level() != CellLevel::System || v->scene->circuit().blocks().empty()) return;
     QApplication::setOverrideCursor(Qt::WaitCursor);
     simulateCell(*v);
     QApplication::restoreOverrideCursor();
@@ -489,6 +541,7 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
     if (!v) return;
     QApplication::setOverrideCursor(Qt::WaitCursor);
     v->network = rf::runNetworkAnalysis(v->scene->circuit());
+    v->circuitRevision = circuitRevision_;
     QApplication::restoreOverrideCursor();
     v->lastRun = RunKind::Network;
 
@@ -523,9 +576,10 @@ std::set<QString> MainWindow::displayNames() {
     std::set<QString> names = {QString(kSpectrum) + " 1", QString(kNetwork) + " 1"};
     CellView* v = currentView();
     if (!v || !shownCell_) return names;
+    if (v->scene->circuit().level() == CellLevel::Circuit) names.erase(QString(kSpectrum) + " 1");
     for (const auto& block : v->scene->circuit().blocks()) {
         if (const auto* scope = dynamic_cast<const ScopeBlock*>(block.get())) names.insert(scope->displayName());
-        else if (const auto* na = dynamic_cast<const NetworkAnalyzerBlock*>(block.get())) names.insert(na->displayName());
+        else if (block->kind() == Block::Kind::Analyzer) names.insert(block->text("display"));
     }
     for (auto it = shownCell_->displays.constBegin(); it != shownCell_->displays.constEnd(); ++it) {
         const QJsonObject state = it.value().toObject();
@@ -637,7 +691,10 @@ void MainWindow::populateDisplaysMenu() {
         });
     }
     displaysMenu_->addSeparator();
-    displaysMenu_->addAction(tr("New &spectrum display"), this, [this] { addDisplay(kSpectrum); });
+    const SchematicScene* scene = currentScene();
+    if (scene && scene->circuit().level() == CellLevel::System) {
+        displaysMenu_->addAction(tr("New &spectrum display"), this, [this] { addDisplay(kSpectrum); });
+    }
     displaysMenu_->addAction(tr("New &network display"), this, [this] { addDisplay(kNetwork); });
     displaysMenu_->addSeparator();
     displaysMenu_->addAction(tr("&Bring all to front"), this, [this] {
@@ -704,8 +761,8 @@ void MainWindow::updateDisplays() {
             std::vector<SParamView::Source> sources;
             if (v) {
                 for (const SParamSweep& sweep : v->network.sweeps) {
-                    const auto* na = dynamic_cast<const NetworkAnalyzerBlock*>(v->scene->circuit().block(sweep.analyzerId));
-                    if (na) sources.push_back({sweep, na->displayName() == name});
+                    const Block* analyzer = v->scene->circuit().block(sweep.analyzerId);
+                    if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
                 }
             }
             network->setSources(sources);
@@ -727,12 +784,18 @@ void MainWindow::scheduleRerun() {
 }
 
 void MainWindow::onCircuitEdited() {
+    if (currentScene()->circuit().level() == CellLevel::Circuit) ++circuitRevision_;
+    refreshTree();
     updateDisplays();  // removed scopes etc. apply immediately
     scheduleRerun();
 }
 
 void MainWindow::onParameterChanged(const QString& key) {
-    if (SchematicScene* scene = currentScene()) scene->refreshBlocks();
+    if (SchematicScene* scene = currentScene()) {
+        scene->refreshBlocks();
+        if (scene->circuit().level() == CellLevel::Circuit) ++circuitRevision_;
+    }
+    if (key == "name" || key == "cell") refreshTree();
     updateDisplays();
     if (const Block* block = properties_->block(); block && (key == "display" || key == "visible")) {
         // The user decided in the properties: this replaces earlier ticks in the trace lists.
@@ -785,6 +848,7 @@ bool MainWindow::loadProjectFile(const QString& path, bool isExample) {
     }
     if (loaded.name() == "Untitled") loaded.setName(QFileInfo(path).baseName());
 
+    Block::setDataDirectory(isExample ? QString() : QFileInfo(path).absolutePath());  // for relative S-parameter files
     destroyCellViews();  // scenes must go before the circuits they edit
     project_ = std::move(loaded);
     const QJsonObject& s = project_.settings;
@@ -829,6 +893,8 @@ bool MainWindow::saveTo(const QString& path) {
     project_.settings["displayWindows"] = windows;
     file.write(QJsonDocument(project_.toJson()).toJson());
     currentFile_ = path;
+    Block::setDataDirectory(QFileInfo(path).absolutePath());
+    refreshTree();  // the project may have a new name
     updateTitle();
     statusBar()->showMessage(tr("Saved %1").arg(path), 3000);
     return true;
@@ -853,14 +919,16 @@ bool MainWindow::exportReportTo(const QString& path, QString* error) {
     std::vector<ReportCellData> data;
     for (int i = 0; i < project_.cellCount(); ++i) {
         CellView& v = views_[static_cast<std::size_t>(i)];
+        v.scene->refreshBlocks();
         Circuit& circuit = project_.cell(i).circuit;
         bool hasScope = false, hasAnalyzer = false;
         for (const auto& b : circuit.blocks()) {
             hasScope = hasScope || b->kind() == Block::Kind::Scope;
             hasAnalyzer = hasAnalyzer || b->kind() == Block::Kind::Analyzer;
         }
-        if (hasScope && v.spectra.empty()) simulateCell(v);
-        if (hasAnalyzer && v.network.sweeps.empty()) v.network = rf::runNetworkAnalysis(circuit);
+        const bool outdated = isOutdated(v);
+        if (hasScope && (v.spectra.empty() || outdated)) simulateCell(v);
+        if (hasAnalyzer && (v.network.sweeps.empty() || outdated)) v.network = rf::runNetworkAnalysis(circuit);
 
         ReportCellData d;
         d.cell = &project_.cell(i);

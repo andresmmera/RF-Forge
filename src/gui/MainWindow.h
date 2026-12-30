@@ -4,7 +4,9 @@
 /// \ingroup gui
 ///
 /// A ribbon with the block symbols sits above the schematic. A project is a set
-/// of cells, shown as tabs above the schematic sheet. "Cascade" (gain / noise
+/// of cells, managed in the project tree on the left. System-level cells are block
+/// diagrams; circuit-level cells are circuits of components that give S-parameters
+/// and can be used as a block in the system-level ones. "Cascade" (gain / noise
 /// figure budget) and "Log" are docked below it. The instruments are separate
 /// top-level **display windows**, each with its own traces, scale and markers:
 ///   * "Spectrum N": scope traces, channel power / ACLR. Every Scope chooses its
@@ -34,13 +36,13 @@ class QAction;
 class QComboBox;
 class QDockWidget;
 class QPlainTextEdit;
-class QTabBar;
 class QTimer;
 
 namespace rf {
 
 class CascadePanel;
 class InstrumentDisplay;
+class ProjectTree;
 class PropertyEditor;
 class Ribbon;
 class SchematicScene;
@@ -67,12 +69,13 @@ private slots:
     bool saveProjectAs();
     void exportPdf();
     // Cells
-    void newCell();
-    void duplicateCell();
-    void renameCell();
-    void deleteCell();
-    void editSheet();
-    void onCellSelected(int index);
+    void newCell(rf::CellLevel level);
+    void duplicateCell(int index);
+    void renameCell(int index);
+    void deleteCell(int index);
+    void editSheet(int index);
+    void selectCell(int index);
+    void onBlockActivated(rf::Block* block);  ///< Double click: opens the cell behind a Circuit Cell block.
     // Analysis
     void runSimulation();       ///< Time-domain run of the current cell (F5).
     void runNetworkAnalysis();  ///< S-parameter sweep of the current cell (F6).
@@ -101,6 +104,7 @@ private:
         QString log;
         RunKind lastRun = RunKind::None;
         bool needsFit = true;  ///< Zoom the schematic to fit the first time it is shown.
+        int circuitRevision = 0;  ///< Value of circuitRevision_ when the results were computed.
         std::set<QString> openDisplays;  ///< Display windows that are open while this cell is shown.
     };
 
@@ -127,6 +131,10 @@ private:
     void updateSheetNumbers();
     SchematicScene* currentScene() const;
     CellView* currentView();
+    void refreshTree();
+    void showCell(int index);
+    /// True if the cell uses circuit-level cells that changed after its last run.
+    bool isOutdated(const CellView& view) const;
     const Signal* signalInto(CellView& view, int blockId);
     void simulateCell(CellView& view);
     void computeSpectra(CellView& view);
@@ -141,10 +149,12 @@ private:
 
     Project project_;
     std::vector<CellView> views_;
+    int currentCell_ = -1;     ///< Index of the open cell.
+    int circuitRevision_ = 1;  ///< Counts the edits of circuit-level cells.
     QString currentFile_;
 
     Ribbon* ribbon_ = nullptr;
-    QTabBar* cellTabs_ = nullptr;
+    ProjectTree* tree_ = nullptr;
     SchematicView* view_ = nullptr;
     CascadePanel* cascadePanel_ = nullptr;
     PropertyEditor* properties_ = nullptr;
@@ -154,6 +164,8 @@ private:
     QMenu* displaysMenu_ = nullptr;
     QMenu* viewMenu_ = nullptr;
     QAction* autoRunAction_ = nullptr;
+    QAction* runSpectrumAction_ = nullptr;
+    QAction* rotateAction_ = nullptr;
     QTimer* rerunTimer_ = nullptr;
 
     QDockWidget* logDock_ = nullptr;

@@ -6,6 +6,10 @@ namespace rf {
 
 SimulationResult runSimulation(const Circuit& circuit) {
     SimulationResult result;
+    if (circuit.level() == CellLevel::Circuit) {
+        result.log << "A circuit-level cell has S-parameters only: use it in a system-level cell to see spectra.";
+        return result;
+    }
     std::map<std::pair<int, int>, Signal> outputs;  // (block id, output port) -> signal
     std::set<int> done;
 

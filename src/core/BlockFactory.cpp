@@ -4,6 +4,8 @@
 #include "blocks/AmplifierBlock.h"
 #include "blocks/AntennaBlock.h"
 #include "blocks/AttenuatorBlock.h"
+#include "blocks/CellBlock.h"
+#include "blocks/CircuitElements.h"
 #include "blocks/CombinerBlock.h"
 #include "blocks/CouplerBlock.h"
 #include "blocks/DiplexerBlock.h"
@@ -28,6 +30,12 @@ struct Entry {
 
 template <class T>
 std::unique_ptr<Block> makeBlock(int id) { return std::make_unique<T>(id); }
+
+/// Entry of a circuit-level element.
+template <class T>
+Entry element(Block::Kind kind, const char* tab, const char* group, const char* tooltip) {
+    return {{T::kTypeName, kind, tab, group, tooltip, CellLevel::Circuit}, &makeBlock<T>};
+}
 
 /// The single place where block types are registered.
 const std::vector<Entry>& registry() {
@@ -69,6 +77,29 @@ const std::vector<Entry>& registry() {
           "Spectrum probe: connect to any output; channel power, ACLR, markers"}, &makeBlock<ScopeBlock>},
         {{NetworkAnalyzerBlock::kTypeName, Block::Kind::Analyzer, "Instruments", "Analyzers",
           "Network analyzer: S-parameters of the device between its two ports"}, &makeBlock<NetworkAnalyzerBlock>},
+
+        {{CellBlock::kTypeName, Block::Kind::Cell, "Cells", "Hierarchy",
+          "Uses a circuit-level cell of this project: port 1 is the input, the other ports are outputs"}, &makeBlock<CellBlock>},
+
+        element<ResistorElement>(Block::Kind::Resistor, "Components", "Lumped", "Resistor"),
+        element<InductorElement>(Block::Kind::Inductor, "Components", "Lumped", "Inductor, ideal or with a quality factor"),
+        element<CapacitorElement>(Block::Kind::Capacitor, "Components", "Lumped", "Capacitor, ideal or with a quality factor"),
+        element<TransformerElement>(Block::Kind::Transformer, "Components", "Lumped", "Ideal transformer"),
+        element<TransmissionLineElement>(Block::Kind::TransmissionLine, "Components", "Transmission lines",
+                                         "Transmission line: impedance, electrical or physical length, loss"),
+        element<StubElement>(Block::Kind::Stub, "Components", "Transmission lines", "Open or short-circuited stub"),
+        element<CoupledLinesElement>(Block::Kind::CoupledLines, "Components", "Transmission lines",
+                                     "Coupled lines given by their even- and odd-mode impedances"),
+        element<VccsElement>(Block::Kind::Vccs, "Components", "Devices",
+                             "Voltage-controlled current source, for transistor small-signal models"),
+        element<SParameterFileElement>(Block::Kind::SParameterFile, "Components", "Devices",
+                                       "Component described by a Touchstone file (.s1p, .s2p, ... .sNp)"),
+        element<PortElement>(Block::Kind::Port, "Components", "Terminals", "Numbered port of the cell"),
+        element<GroundElement>(Block::Kind::Ground, "Components", "Terminals", "Ground"),
+        element<SweepElement>(Block::Kind::Analyzer, "Components", "Cell data",
+                              "Frequency sweep of the S-parameters and the display that shows them"),
+        element<NonlinearElement>(Block::Kind::Nonlinear, "Components", "Cell data",
+                                  "OIP3, OIP2, OP1dB and noise figure of the cell when it is used in a system"),
     };
     return entries;
 }
@@ -95,9 +126,7 @@ std::unique_ptr<Block> create(const QString& typeName, int id) {
         if (e.info.typeName == typeName) {
             auto block = e.make(id);
             block->setName(QString("%1 %2").arg(typeName).arg(id));
-            // Every block with an input accepts a Touchstone file, except the analyzer: it is the instrument that
-            // measures the S-parameters, so it has none of its own.
-            if (block->hasInput() && block->kind() != Block::Kind::Analyzer) block->enableSParameterFile();
+            if (block->acceptsSParameterFile()) block->enableSParameterFile();
             return block;
         }
     }

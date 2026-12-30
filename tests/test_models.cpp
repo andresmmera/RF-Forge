@@ -261,13 +261,13 @@ static void testNetworkAnalysis() {
     CHECK_NEAR(static_cast<double>(r.sweeps.size()), 1, 0, "Network analysis produced one sweep");
     const SParamSweep& s = r.sweeps.front();
     // In the filter passband (2140 MHz, index 140): +20 dB amp, -10 dB pad, -1 dB filter = +9 dB.
-    CHECK_NEAR(20 * std::log10(std::abs(s.s21[140])), 9.0, 0.5, "Cascaded S21 in the passband");
+    CHECK_NEAR(20 * std::log10(std::abs(s.s(2, 1)[140])), 9.0, 0.5, "Cascaded S21 in the passband");
     // Far out of band the filter attenuates strongly.
-    CHECK_NEAR(20 * std::log10(std::abs(s.s21[0])) < -20.0 ? 1 : 0, 1, 0, "S21 falls out of band");
+    CHECK_NEAR(20 * std::log10(std::abs(s.s(2, 1)[0])) < -20.0 ? 1 : 0, 1, 0, "S21 falls out of band");
     // Out of band the filter reflects: S11 approaches the input match of the amp chain, never above 1.
     bool passive = true;
     for (std::size_t i = 0; i < s.freqHz.size(); ++i) {
-        if (std::abs(s.s11[i]) > 1.0 + 1e-9 || std::abs(s.s22[i]) > 1.0 + 1e-9) passive = false;
+        if (std::abs(s.s(1, 1)[i]) > 1.0 + 1e-9 || std::abs(s.s(2, 2)[i]) > 1.0 + 1e-9) passive = false;
     }
     CHECK_NEAR(passive ? 1 : 0, 1, 0, "Reflection coefficients stay <= 1");
 
@@ -282,8 +282,8 @@ static void testNetworkAnalysis() {
     pads.connect(a->id(), b->id());
     pads.connect(b->id(), v2->id());
     const SParamSweep p = runNetworkAnalysis(pads).sweeps.front();
-    CHECK_NEAR(20 * std::log10(std::abs(p.s21[0])), -10.0, 0.01, "6 dB + 4 dB pads = -10 dB");
-    CHECK_NEAR(std::abs(p.s21[0] - p.s12[0]), 0.0, 1e-12, "Passive pads are reciprocal");
+    CHECK_NEAR(20 * std::log10(std::abs(p.s(2, 1)[0])), -10.0, 0.01, "6 dB + 4 dB pads = -10 dB");
+    CHECK_NEAR(std::abs(p.s(2, 1)[0] - p.s(1, 2)[0]), 0.0, 1e-12, "Passive pads are reciprocal");
 
     // A disconnected port is reported instead of crashing.
     Circuit open;
@@ -313,7 +313,7 @@ static void testNetworkAnalysis() {
     v3->setParameter("points", 200);
     const SParamSweep rs = runNetworkAnalysis(rip).sweeps.front();
     double lo = 1e9, hi = -1e9;
-    for (const Complex& v : rs.s22) { lo = std::min(lo, std::abs(v)); hi = std::max(hi, std::abs(v)); }
+    for (const Complex& v : rs.s(2, 2)) { lo = std::min(lo, std::abs(v)); hi = std::max(hi, std::abs(v)); }
     CHECK_NEAR(hi - lo > 0.01 ? 1 : 0, 1, 0, "Line delay produces S22 ripple");
 }
 
@@ -552,7 +552,7 @@ static void testMixer() {
     c.connect(mx->id(), flt->id());
     c.connect(flt->id(), vna->id());
     const SParamSweep sw = runNetworkAnalysis(c).sweeps.front();
-    CHECK_NEAR(20 * std::log10(std::abs(sw.s21[200])) - 20 * std::log10(std::abs(sw.s21[0])) > 20.0 ? 1 : 0, 1, 0,
+    CHECK_NEAR(20 * std::log10(std::abs(sw.s(2, 1)[200])) - 20 * std::log10(std::abs(sw.s(2, 1)[0])) > 20.0 ? 1 : 0, 1, 0,
                "Analyzer follows the frequency through a mixer");
 }
 
@@ -659,13 +659,13 @@ static void testNetworkWithSplitterAndFile() {
     c.connect(spl->id(), 1, att->id(), 0);          // the path leaves through output 2; output 1 is unused
     c.connect(att->id(), 0, vna->id(), 0);
     const SParamSweep s = runNetworkAnalysis(c).sweeps.front();
-    CHECK_NEAR(20 * std::log10(std::abs(s.s21[0])), -3.31 - 10.0, 0.15, "S21 through one splitter output");
+    CHECK_NEAR(20 * std::log10(std::abs(s.s(2, 1)[0])), -3.31 - 10.0, 0.15, "S21 through one splitter output");
 
     const QString path = writeTemp("pad6.s2p", "# GHz S RI R 50\n0.1 0 0 0.5 0 0.5 0 0 0\n10 0 0 0.5 0 0.5 0 0 0\n");
     att->setParameter("sparamSource", "Touchstone file");
     att->setParameter("sparamFile", path);
     const SParamSweep f = runNetworkAnalysis(c).sweeps.front();
-    CHECK_NEAR(20 * std::log10(std::abs(f.s21[0])), -3.31 - 6.02, 0.15, "Touchstone file used in the S-parameter cascade");
+    CHECK_NEAR(20 * std::log10(std::abs(f.s(2, 1)[0])), -3.31 - 6.02, 0.15, "Touchstone file used in the S-parameter cascade");
 }
 
 static void testSheetAndProjectPorts() {

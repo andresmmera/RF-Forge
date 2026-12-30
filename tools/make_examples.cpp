@@ -54,15 +54,50 @@ Block* scope(Project::Cell& cell, Block* from, int fromPort, double x, double y,
     return s;
 }
 
-Project::Cell& newCell(Project& project, const QString& name, const QString& title, const QString& comment, const QString& size = "A3") {
-    Project::Cell& cell = project.addCell(name);
+void describe(Project::Cell& cell, const QString& title, const QString& comment, const QString& size) {
     cell.sheet.size = size;
     cell.sheet.title = title;
     cell.sheet.company = "RF-Forge - examples";
     cell.sheet.author = "RF-Forge";
     cell.sheet.revision = "1.0";
     cell.sheet.comment = comment;
+}
+
+Project::Cell& newCell(Project& project, const QString& name, const QString& title, const QString& comment, const QString& size = "A3") {
+    Project::Cell& cell = project.addCell(name);
+    describe(cell, title, comment, size);
     return cell;
+}
+
+/// A circuit-level cell; its ports P1 and P2 are moved to the given places.
+Project::Cell& newCircuit(Project& project, const QString& name, const QString& title, const QString& comment, QPointF p1, QPointF p2) {
+    Project::Cell& cell = project.addCircuitCell(name);
+    describe(cell, title, comment, "A4");
+    for (const auto& b : cell.circuit.blocks()) {
+        if (b->kind() == Block::Kind::Port) b->setPosition(b->number("port") == 1 ? p1 : p2);
+    }
+    return cell;
+}
+
+/// The block with this name.
+Block* named(Project::Cell& cell, const QString& name) {
+    for (const auto& b : cell.circuit.blocks()) if (b->name() == name) return b.get();
+    throw std::runtime_error("no block " + name.toStdString());
+}
+
+/// Joins two pins of circuit-level elements (numbered from 1).
+void join(Project::Cell& cell, Block* a, int pinA, Block* b, int pinB) {
+    auto pin = [](Block* e, int n) { return n <= e->inputCount() ? Pin{e->id(), false, n - 1} : Pin{e->id(), true, n - 1 - e->inputCount()}; };
+    if (!cell.circuit.join(pin(a, pinA), pin(b, pinB))) throw std::runtime_error("cannot join " + a->name().toStdString() + " and " + b->name().toStdString());
+}
+
+/// A component drawn vertically at (x, y): pin 1 on top, joined to `node`; pin 2 to ground.
+Block* shunt(Project::Cell& cell, const QString& type, double x, double y, const QString& name, const Params& params, Block* node, int nodePin) {
+    Block* e = add(cell, type, x, y, name, params);
+    e->setRotation(90);
+    join(cell, node, nodePin, e, 1);
+    join(cell, e, 2, add(cell, "Ground", x, y + 60, "Ground"), 1);
+    return e;
 }
 
 Params lteSource(double centerMHz, double powerDbm, bool noise = false) {
@@ -361,6 +396,79 @@ Project buildingBlocks() {
 }
 
 
+Project circuitCells() {
+    Project p;
+    p.setName("Circuit-level cells: LC filter and LNA");
+    p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 120}};
+
+    auto& rx = newCell(p, "Front-end", "Receiver front-end made of two circuit-level cells",
+        "Press F5. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects "
+        "the interferer at 1800 MHz. The LNA takes its gain from the circuit and its OIP3, OIP2, OP1dB and noise figure from the "
+        "Nonlinear Parameters block of its cell. Try: change a capacitor of the filter and come back to this cell.");
+    Block* wanted = add(rx, "Source", 60, 200, "Wanted signal", {{"mode", "LTE/NR-like OFDM"}, {"preset", kLte}, {"centerMHz", 2140}, {"powerDbm", -45},
+                                                               {"thermalNoise", "On"}, {"oversampling", "8"}});
+    Block* blocker = add(rx, "Source", 60, 340, "Interferer", {{"mode", "LTE/NR-like OFDM"}, {"preset", kLte}, {"centerMHz", 1800}, {"powerDbm", -30},
+                                                              {"oversampling", "8"}});
+    Block* sum = add(rx, "Combiner", 260, 260, "Antenna");
+    Block* filter = add(rx, "Circuit Cell", 460, 260, "Band filter");
+    Block* lna = add(rx, "Circuit Cell", 660, 260, "LNA");
+    wire(rx, wanted, 0, sum, 0); wire(rx, blocker, 0, sum, 1);
+    wire(rx, sum, filter); wire(rx, filter, lna);
+    const Params at2140 = {{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 2140}};
+    scope(rx, sum, 0, 420, 460, "Scope: antenna", kLte, at2140);
+    scope(rx, lna, 0, 820, 460, "Scope: LNA out", kLte, at2140);
+
+    auto& bench = newCell(p, "Front-end S-parameters", "Network analyzer bench of the front-end",
+        "Press F6. The analyzer sweeps both circuits in cascade, including the reflections between them.");
+    Block* vna = add(bench, "Network Analyzer", 60, 440, "VNA", {{"startMHz", 1500}, {"stopMHz", 2800}, {"points", 651}});
+    Block* f2 = add(bench, "Circuit Cell", 260, 200, "Band filter");
+    Block* a2 = add(bench, "Circuit Cell", 460, 200, "LNA");
+    wire(bench, vna, f2); wire(bench, f2, a2); wire(bench, a2, vna);
+
+    // Third-order Chebyshev band-pass filter, 0.1 dB ripple, 2140 MHz, 250 MHz wide.
+    auto& lc = newCircuit(p, "LC band-pass", "Third-order LC band-pass filter, 2140 MHz",
+        "Press F6. Chebyshev prototype, 0.1 dB ripple, 250 MHz wide. The inductors have Q = 80, which sets the insertion loss.", {140, 380}, {980, 380});
+    const double pi = 3.14159265358979, w0 = 2 * pi * 2140e6, fbw = 250.0 / 2140.0, z0 = 50.0, g1 = 1.0316, g2 = 1.1474;
+    const auto round3 = [](double v) { return QString::number(v, 'g', 4).toDouble(); };
+    const Params shuntL = {{"nH", round3(fbw * z0 / (w0 * g1) * 1e9)}, {"q", 80}}, shuntC = {{"pF", round3(g1 / (fbw * w0 * z0) * 1e12)}, {"q", 400}};
+    Block *in = named(lc, "P1"), *out = named(lc, "P2");
+    Block* ls = add(lc, "Inductor", 480, 380, "L2", {{"nH", round3(g2 * z0 / (fbw * w0) * 1e9)}, {"q", 80}});
+    Block* cs = add(lc, "Capacitor", 640, 380, "C2", {{"pF", round3(fbw / (w0 * z0 * g2) * 1e12)}, {"q", 400}});
+    join(lc, in, 1, ls, 1); join(lc, ls, 2, cs, 1); join(lc, cs, 2, out, 1);
+    shunt(lc, "Inductor", 220, 460, "L1", shuntL, in, 1);
+    shunt(lc, "Capacitor", 340, 460, "C1", shuntC, in, 1);
+    shunt(lc, "Inductor", 760, 460, "L3", shuntL, out, 1);
+    shunt(lc, "Capacitor", 880, 460, "C3", shuntC, out, 1);
+    named(lc, "Sweep")->setParameter("startMHz", 1500);
+    named(lc, "Sweep")->setParameter("stopMHz", 2800);
+
+    // Shunt-feedback amplifier: matched to 50 ohm when Rf = gm Z0^2, then S21 = 1 - Rf / Z0.
+    auto& amp = newCircuit(p, "Feedback LNA", "Shunt-feedback LNA, small-signal equivalent circuit",
+        "Press F6. Transistor model (Cgs, gm, Cds) with resistive feedback, matched when Rf = gm x 50 x 50. S-parameters are linear: "
+        "the OIP3, OIP2, OP1dB and noise figure of the cell are in the Nonlinear Parameters block.", {140, 400}, {980, 400});
+    in = named(amp, "P1"); out = named(amp, "P2");
+    Block* cin = add(amp, "Capacitor", 260, 400, "Cin", {{"pF", 22}});
+    Block* line = add(amp, "Transmission Line", 400, 400, "Input line", {{"z0", 50}, {"degrees", 20}, {"refMHz", 2140}});
+    Block* gm = add(amp, "VCCS", 640, 420, "gm", {{"gmMs", 140}, {"delayPs", 2}});
+    Block* rf = add(amp, "Resistor", 640, 300, "Rf", {{"ohms", 350}});
+    Block* cout = add(amp, "Capacitor", 860, 400, "Cout", {{"pF", 22}});
+    join(amp, in, 1, cin, 1); join(amp, cin, 2, line, 1); join(amp, line, 2, gm, 1);
+    join(amp, rf, 1, gm, 1); join(amp, rf, 2, gm, 3); join(amp, gm, 3, cout, 1); join(amp, cout, 2, out, 1);
+    join(amp, gm, 2, add(amp, "Ground", 600, 480, "Ground"), 1);
+    join(amp, gm, 4, add(amp, "Ground", 680, 480, "Ground"), 1);
+    shunt(amp, "Capacitor", 520, 480, "Cgs", {{"pF", 0.25}}, line, 2);
+    shunt(amp, "Capacitor", 760, 480, "Cds", {{"pF", 0.12}}, cout, 1);
+    named(amp, "Sweep")->setParameter("startMHz", 500);
+    named(amp, "Sweep")->setParameter("stopMHz", 4000);
+    for (const auto& [key, value] : Params{{"model", "Nonlinear"}, {"oip3Dbm", 28}, {"oip2Dbm", 42}, {"op1dBDbm", 17}, {"noise", "Given"}, {"noiseFigureDb", 1.8}}) {
+        named(amp, "Nonlinear")->setParameter(key, value);
+    }
+
+    for (Block* b : {filter, f2}) b->setParameter("cell", "LC band-pass");
+    for (Block* b : {lna, a2}) b->setParameter("cell", "Feedback LNA");
+    return p;
+}
+
 /// Multiband LTE repeater (downlink): five carriers in two bands, per-band filter and amplifier chains,
 /// a band combiner, the output PA and filter. Shipped as a file only (examples/extra), not in the menu.
 Project lteRepeater() {
@@ -540,6 +648,7 @@ int main(int argc, char** argv) {
         v.emplace_back("07_catv_wideband_downstream", catv());
         v.emplace_back("08_rf_building_blocks_lab", buildingBlocks());
         v.emplace_back("09_image_frequency_and_rejection", imageFrequency());
+        v.emplace_back("10_circuit_level_cells", circuitCells());
         return v;
     }();
 

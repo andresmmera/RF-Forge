@@ -1,5 +1,8 @@
 #include "gui/Ribbon.h"
 
+#include <algorithm>
+
+#include <QFontMetrics>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -8,6 +11,7 @@
 
 #include "core/BlockFactory.h"
 #include "gui/BlockSymbols.h"
+#include "gui/Style.h"
 
 namespace rf {
 
@@ -48,7 +52,9 @@ Ribbon::Ribbon(QWidget* parent) : QTabWidget(parent) {
                 button->setToolTip("<b>" + e.typeName + "</b><br>" + e.tooltip);
                 button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
                 button->setAutoRaise(true);
-                button->setFixedSize(66, 64);
+                button->setFont(pixelFont(11));
+                const int textWidth = QFontMetrics(button->font()).size(0, label).width();
+                button->setFixedSize(std::max(66, textWidth + 12), 68);
                 const QString type = e.typeName;
                 connect(button, &QToolButton::clicked, this, [this, type] { emit blockRequested(type); });
                 buttonRow->addWidget(button);
@@ -69,7 +75,16 @@ Ribbon::Ribbon(QWidget* parent) : QTabWidget(parent) {
         QString label = tab;
         label.replace("&", "&&");  // a single & would be read as a keyboard mnemonic
         addTab(page, label);
+        for (const auto& e : BlockFactory::catalog()) {
+            if (e.ribbonTab == tab) { pageLevels_.append(e.level); break; }
+        }
     }
+    setLevel(CellLevel::System);
+}
+
+void Ribbon::setLevel(CellLevel level) {
+    for (int i = 0; i < count(); ++i) setTabVisible(i, pageLevels_[i] == level);
+    if (!isTabVisible(currentIndex())) setCurrentIndex(static_cast<int>(pageLevels_.indexOf(level)));
 }
 
 }  // namespace rf

@@ -9,6 +9,7 @@
         <file alias="07_catv_wideband_downstream.rfproj">examples/07_catv_wideband_downstream.rfproj</file>
         <file alias="08_rf_building_blocks_lab.rfproj">examples/08_rf_building_blocks_lab.rfproj</file>
         <file alias="09_image_frequency_and_rejection.rfproj">examples/09_image_frequency_and_rejection.rfproj</file>
+        <file alias="10_circuit_level_cells.rfproj">examples/10_circuit_level_cells.rfproj</file>
         <file alias="touchstone/n78_bandpass_filter.s2p">examples/touchstone/n78_bandpass_filter.s2p</file>
         <file alias="touchstone/lna_3p5ghz.s2p">examples/touchstone/lna_3p5ghz.s2p</file>
         <file alias="touchstone/coax_25m.s2p">examples/touchstone/coax_25m.s2p</file>

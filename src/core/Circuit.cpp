@@ -10,7 +10,8 @@ namespace rf {
 
 Block* Circuit::insertBlock(const QString& typeName, int id, const QPointF& position) {
     std::unique_ptr<Block> block = BlockFactory::create(typeName, id);
-    if (!block) return nullptr;
+    if (!block || block->level() != level_) return nullptr;
+    block->setCellLibrary(library_);
     block->setPosition(position);
     blocks_.push_back(std::move(block));
     nextBlockId_ = std::max(nextBlockId_, id + 1);
@@ -33,6 +34,7 @@ void Circuit::removeBlock(int blockId) {
 }
 
 bool Circuit::canConnect(int fromBlock, int fromPort, int toBlock, int toPort) const {
+    if (level_ != CellLevel::System) return false;
     const Block* from = block(fromBlock);
     const Block* to = block(toBlock);
     if (!from || !to || fromBlock == toBlock) return false;
@@ -69,6 +71,24 @@ const Connection* Circuit::connect(int fromBlock, int toBlock) {
     return connect(fromBlock, 0, toBlock, firstFreeInput(toBlock));
 }
 
+bool Circuit::pinExists(const Pin& pin) const {
+    const Block* b = block(pin.block);
+    return b && pin.index >= 0 && pin.index < (pin.isOutput ? b->outputCount() : b->inputCount());
+}
+
+bool Circuit::canJoin(const Pin& a, const Pin& b) const {
+    if (level_ != CellLevel::Circuit || a.block == b.block || !pinExists(a) || !pinExists(b)) return false;
+    return std::none_of(connections_.begin(), connections_.end(), [&](const Connection& c) {
+        return (c.start() == a && c.end() == b) || (c.start() == b && c.end() == a);
+    });
+}
+
+const Connection* Circuit::join(const Pin& a, const Pin& b) {
+    if (!canJoin(a, b)) return nullptr;
+    connections_.push_back({nextConnectionId_++, a.block, a.index, b.block, b.index, !a.isOutput, b.isOutput});
+    return &connections_.back();
+}
+
 void Circuit::removeConnection(int connectionId) {
     connections_.erase(std::remove_if(connections_.begin(), connections_.end(),
                                       [&](const Connection& c) { return c.id == connectionId; }),
@@ -78,9 +98,7 @@ void Circuit::removeConnection(int connectionId) {
 std::vector<int> Circuit::pruneConnections() {
     std::vector<int> removed;
     for (auto it = connections_.begin(); it != connections_.end();) {
-        const Block* from = block(it->fromBlock);
-        const Block* to = block(it->toBlock);
-        const bool valid = from && to && it->fromPort < from->outputCount() && it->toPort < to->inputCount();
+        const bool valid = pinExists(it->start()) && pinExists(it->end());
         if (valid) {
             ++it;
         } else {
@@ -110,23 +128,30 @@ QJsonObject Circuit::toJson() const {
     for (const auto& b : blocks_) {
         QJsonObject params;
         for (const Parameter& p : b->parameters()) params[p.key] = QJsonValue::fromVariant(p.value);
-        blockArray.append(QJsonObject{{"id", b->id()},
-                                      {"type", b->typeName()},
-                                      {"name", b->name()},
-                                      {"x", b->position().x()},
-                                      {"y", b->position().y()},
-                                      {"parameters", params}});
+        QJsonObject o{{"id", b->id()},
+                      {"type", b->typeName()},
+                      {"name", b->name()},
+                      {"x", b->position().x()},
+                      {"y", b->position().y()},
+                      {"parameters", params}};
+        if (b->rotation() != 0) o["rotation"] = b->rotation();
+        blockArray.append(o);
     }
     QJsonArray connArray;
     for (const Connection& c : connections_) {
-        connArray.append(QJsonObject{{"from", c.fromBlock}, {"fromPort", c.fromPort},
-                                     {"to", c.toBlock}, {"toPort", c.toPort}});
+        QJsonObject o{{"from", c.fromBlock}, {"fromPort", c.fromPort}, {"to", c.toBlock}, {"toPort", c.toPort}};
+        if (c.fromIsInput) o["fromIsInput"] = true;
+        if (c.toIsOutput) o["toIsOutput"] = true;
+        connArray.append(o);
     }
-    return QJsonObject{{"version", 1}, {"blocks", blockArray}, {"connections", connArray}};
+    QJsonObject root{{"version", 1}, {"blocks", blockArray}, {"connections", connArray}};
+    if (level_ == CellLevel::Circuit) root["level"] = "circuit";
+    return root;
 }
 
 bool Circuit::fromJson(const QJsonObject& root, QString* error) {
     clear();
+    level_ = root["level"].toString() == "circuit" ? CellLevel::Circuit : CellLevel::System;
     for (const QJsonValue& v : root["blocks"].toArray()) {
         const QJsonObject o = v.toObject();
         Block* b = insertBlock(o["type"].toString(), o["id"].toInt(),
@@ -137,6 +162,7 @@ bool Circuit::fromJson(const QJsonObject& root, QString* error) {
             return false;
         }
         b->setName(o["name"].toString(b->name()));
+        b->setRotation(o["rotation"].toInt(0));
         const QJsonObject params = o["parameters"].toObject();
         for (auto it = params.begin(); it != params.end(); ++it) {
             b->setParameter(it.key(), it.value().toVariant());  // unknown keys are ignored
@@ -144,7 +170,10 @@ bool Circuit::fromJson(const QJsonObject& root, QString* error) {
     }
     for (const QJsonValue& v : root["connections"].toArray()) {
         const QJsonObject o = v.toObject();
-        if (!connect(o["from"].toInt(), o["fromPort"].toInt(0), o["to"].toInt(), o["toPort"].toInt(0))) {
+        const Pin from{o["from"].toInt(), !o["fromIsInput"].toBool(), o["fromPort"].toInt(0)};
+        const Pin to{o["to"].toInt(), o["toIsOutput"].toBool(), o["toPort"].toInt(0)};
+        const Connection* wire = level_ == CellLevel::Circuit ? join(from, to) : connect(from.block, from.index, to.block, to.index);
+        if (!wire) {
             if (error) *error = "Invalid connection in file.";
             clear();
             return false;

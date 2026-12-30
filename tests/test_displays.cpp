@@ -1,4 +1,4 @@
-// Tests of the instrument windows (no test framework). Runs the real main window with the
+// Tests of the main window: instrument windows, project tree and circuit cells (no test framework). Runs the real main window with the
 // "offscreen" platform and operates the displays through their widgets, as a user would.
 
 #include <cstdio>
@@ -11,12 +11,17 @@
 #include <QFile>
 #include <QListWidget>
 #include <QMenu>
-#include <QTabBar>
+#include <QMouseEvent>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidget>
 
 #include "gui/InstrumentDisplay.h"
 #include "gui/MainWindow.h"
+#include "gui/ProjectTree.h"
+#include "gui/PropertyEditor.h"
+#include "gui/SchematicScene.h"
+#include "gui/SchematicView.h"
 #include "gui/SParamView.h"
 #include "gui/SpectrumDisplay.h"
 
@@ -42,6 +47,8 @@ static void trigger(MainWindow& window, const QString& text) {
     }
     check(false, qPrintable("menu entry exists: " + text));
 }
+
+static ProjectTree* tree(MainWindow& window) { return window.findChild<ProjectTree*>(); }
 
 static void tick(InstrumentDisplay* d, int row, bool on) {
     d->findChild<QListWidget*>("traceList")->item(row)->setCheckState(on ? Qt::Checked : Qt::Unchecked);
@@ -96,13 +103,11 @@ static void testSpectrum() {
     // Run again, change of cell and back
     trigger(window, "Run spectrum");
     check(two->plot()->yTop() == -20 && two->plot()->markerCount() == 2, "Scale and markers survive a run");
-    auto* tabs = window.findChild<QTabBar*>("cellTabs");
-    trigger(window, "Duplicate cell");
-    const int copy = tabs->currentIndex();
-    check(copy > 0 && find("Spectrum 2")->plot()->markerCount() == 2, "A duplicated cell gets the display settings");
+    emit tree(window)->duplicateRequested(0);
+    check(find("Spectrum 2")->plot()->markerCount() == 2, "A duplicated cell gets the display settings");
     check(!find("Spectrum 1")->isVisible(), "The displays of the other cell are closed");
     find("Spectrum 2")->plot()->clearMarkers();
-    tabs->setCurrentIndex(0);
+    emit tree(window)->cellRequested(0);
     two = find("Spectrum 2");
     check(two->isVisible() && two->plot()->markerCount() == 2 && two->plot()->yTop() == -20 && two->plot()->isZoomed() &&
               two->plot()->traces().size() == 1,
@@ -122,7 +127,7 @@ static void testNetwork() {
     MainWindow window;
     window.show();
     check(window.openProjectFile(QString(EXAMPLES_DIR) + "/extra/multiband_lte_repeater.rfproj"), "Repeater example loads");
-    window.findChild<QTabBar*>("cellTabs")->setCurrentIndex(1);
+    emit tree(window)->cellRequested(1);
     trigger(window, "Run network analysis");
     InstrumentDisplay *one = find("Network 1"), *two = find("Network 2");
     check(one && two && one->isVisible() && two->isVisible(), "Each analyzer opens its own display");
@@ -144,6 +149,89 @@ static void testNetwork() {
     check(restored.state() == state && !state.isEmpty(), "Network display settings round trip");
     restored.setState({});
     check(restored.state().isEmpty(), "An empty state restores the defaults");
+}
+
+/// Presses the mouse at one point of the schematic and releases it at another (scene coordinates).
+static void drag(MainWindow& window, const QPointF& from, const QPointF& to) {
+    auto* view = window.findChild<SchematicView*>();
+    auto send = [&](QEvent::Type type, const QPointF& scenePos, Qt::MouseButtons buttons) {
+        const QPointF p = view->mapFromScene(scenePos);
+        QMouseEvent e(type, p, view->viewport()->mapToGlobal(p), type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton, buttons, Qt::NoModifier);
+        QCoreApplication::sendEvent(view->viewport(), &e);
+    };
+    send(QEvent::MouseButtonPress, from, Qt::LeftButton);
+    send(QEvent::MouseMove, to, Qt::LeftButton);
+    send(QEvent::MouseButtonRelease, to, Qt::NoButton);
+}
+
+static QTreeWidgetItem* treeItem(MainWindow& window, const QString& text) {
+    const auto items = window.findChild<QTreeWidget*>("projectTree")->findItems(text, Qt::MatchExactly | Qt::MatchRecursive);
+    return items.isEmpty() ? nullptr : items.first();
+}
+
+static void testCells() {
+    MainWindow window;
+    window.show();
+    auto* view = window.findChild<SchematicView*>();
+    auto scene = [&] { return qobject_cast<SchematicScene*>(view->scene()); };
+    check(treeItem(window, "Power amplifier") != nullptr, "The tree lists the blocks of a cell");
+
+    emit tree(window)->newCellRequested(CellLevel::Circuit);
+    const int circuitCell = 2;
+    check(scene()->circuit().level() == CellLevel::Circuit && scene()->circuit().blocks().size() == 4, "A new circuit cell opens with its ports and data");
+    check(!scene()->addBlock("Amplifier", {}), "System blocks are refused in a circuit cell");
+    view->fitArea(scene()->sheetRect());
+    // P1 (pin at 240, 300) and P2 (pin at 760, 300) are part of the new cell.
+    scene()->addBlock("Resistor", {500, 300});
+    Block* shunt = scene()->addBlock("Capacitor", {500, 440});
+    scene()->selectBlock(shunt->id());
+    trigger(window, "Rotate");
+    check(shunt->rotation() == 90, "Rotate turns the selected component");
+    drag(window, {240, 300}, {460, 300});
+    drag(window, {760, 300}, {540, 300});  // started from the port: any direction works
+    check(scene()->circuit().connections().size() == 2, "Pins are wired by dragging");
+    drag(window, {500, 400}, {340, 300});
+    check(scene()->circuit().connections().size() == 3, "A wire can end on another wire");
+    trigger(window, "Run network analysis");
+    check(find("Network 1")->isVisible() && find("Network 1")->plot()->traces().size() == 2, "A circuit cell shows its S-parameters");
+    check(listed(find("Network 1")) == 4 && !find("Spectrum 1"), "It has no spectrum display");
+
+    // Use it in the system cell.
+    emit tree(window)->cellRequested(0);
+    emit tree(window)->placeRequested(circuitCell);
+    const Block* user = scene()->circuit().blocks().back().get();
+    check(user->kind() == Block::Kind::Cell && user->text("cell") == user->name(), "A circuit cell is placed from the tree");
+    emit scene()->blockActivated(const_cast<Block*>(user));
+    QCoreApplication::processEvents();
+    check(scene()->circuit().level() == CellLevel::Circuit, "Double-clicking the block opens its circuit");
+    emit tree(window)->duplicateRequested(circuitCell);
+    check(scene()->circuit().level() == CellLevel::Circuit && scene()->circuit().connections().size() == 3, "Duplicating keeps the circuit");
+    QTreeWidgetItem* resistor = treeItem(window, "Power amplifier");
+    emit window.findChild<QTreeWidget*>("projectTree")->itemClicked(resistor, 0);
+    check(scene()->circuit().level() == CellLevel::System && scene()->selectedItems().size() == 1, "Clicking a block in the tree selects it in its cell");
+}
+
+/// A change in a circuit cell reaches the results of the system cell that uses it.
+static void testUpdate() {
+    MainWindow window;
+    window.show();
+    check(window.openProjectFile(QString(EXAMPLES_DIR) + "/10_circuit_level_cells.rfproj"), "Circuit example loads");
+    trigger(window, "Run spectrum");
+    auto peak = [&] {
+        const auto traces = find("Spectrum 1")->plot()->traces();
+        const auto& power = traces.last().spectrum.powerDbm;
+        return *std::max_element(power.begin(), power.end());
+    };
+    const double before = peak();
+    emit window.findChild<QTreeWidget*>("projectTree")->itemClicked(treeItem(window, "gm"), 0);
+    auto* editor = window.findChild<PropertyEditor*>();
+    check(editor->block() && editor->block()->name() == "gm", "A component is edited from the tree");
+    editor->findChild<QDoubleSpinBox*>()->setValue(20);
+    emit tree(window)->cellRequested(0);
+    QEventLoop loop;  // the re-run starts 0.3 s later
+    QTimer::singleShot(600, &loop, &QEventLoop::quit);
+    loop.exec();
+    check(peak() < before - 3, "The system cell is simulated again when its circuit changed");
 }
 
 static void testSave() {
@@ -170,6 +258,8 @@ int main(int argc, char* argv[]) {
     std::setvbuf(stdout, nullptr, _IOLBF, 0);
     testSpectrum();
     testNetwork();
+    testCells();
+    testUpdate();
     testSave();
 
     {  // closing the main window ends the program although a display is open

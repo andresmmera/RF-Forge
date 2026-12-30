@@ -1,8 +1,11 @@
 #include "gui/SchematicScene.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <QGraphicsSceneMouseEvent>
+#include <QGraphicsView>
+#include <QLineF>
 #include <QPainter>
 
 #include "gui/BlockItem.h"
@@ -57,7 +60,14 @@ void SchematicScene::sheetChanged() {
 // ---- Model <-> items ------------------------------------------------------------
 
 Block* SchematicScene::addBlock(const QString& typeName, const QPointF& position) {
-    Block* block = circuit_.addBlock(typeName, position);
+    // Blocks are added in the middle of the view: do not hide one behind another.
+    QPointF free = position;
+    auto taken = [&] {
+        return std::any_of(circuit_.blocks().begin(), circuit_.blocks().end(),
+                           [&](const auto& b) { return QLineF(b->position(), free).length() < BlockItem::kGrid; });
+    };
+    while (taken()) free += QPointF(2 * BlockItem::kGrid, 2 * BlockItem::kGrid);
+    Block* block = circuit_.addBlock(typeName, free);
     if (block) {
         addBlockItem(block);
         emit circuitEdited();
@@ -81,6 +91,28 @@ bool SchematicScene::connectPorts(int fromBlock, int fromPort, int toBlock, int 
     return true;
 }
 
+bool SchematicScene::joinPins(const Pin& a, const Pin& b) {
+    const Connection* c = circuit_.join(a, b);
+    if (!c) return false;
+    addWireItem(*c);
+    emit circuitEdited();
+    return true;
+}
+
+void SchematicScene::rotateSelection() {
+    for (QGraphicsItem* item : selectedItems()) {
+        if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) b->rotateBlock();
+    }
+}
+
+void SchematicScene::selectBlock(int blockId) {
+    const auto it = blockItems_.find(blockId);
+    if (it == blockItems_.end()) return;
+    clearSelection();
+    it->second->setSelected(true);
+    for (QGraphicsView* view : views()) view->ensureVisible(it->second);
+}
+
 void SchematicScene::addBlockItem(Block* block) {
     auto* item = new BlockItem(block);
     addItem(item);
@@ -90,7 +122,7 @@ void SchematicScene::addBlockItem(Block* block) {
 void SchematicScene::addWireItem(const Connection& c) {
     BlockItem* from = blockItems_.at(c.fromBlock);
     BlockItem* to = blockItems_.at(c.toBlock);
-    auto* wire = new WireItem(from->outputPort(c.fromPort), to->inputPort(c.toPort), c.id);
+    auto* wire = new WireItem(from->port(c.start()), to->port(c.end()), c.id);
     from->addWire(wire);
     to->addWire(wire);
     addItem(wire);
@@ -164,8 +196,16 @@ void SchematicScene::onSelectionChanged() {
 // ---- Wire drawing interaction ---------------------------------------------------
 
 PortItem* SchematicScene::portAt(const QPointF& scenePos) const {
-    for (QGraphicsItem* item : items(scenePos)) {
+    const qreal r = circuit_.level() == CellLevel::Circuit ? 7.0 : 0.5;  // component pins are drawn small
+    for (QGraphicsItem* item : items(QRectF(scenePos - QPointF(r, r), QSizeF(2 * r, 2 * r)))) {
         if (auto* port = qgraphicsitem_cast<PortItem*>(item)) return port;
+    }
+    return nullptr;
+}
+
+PortItem* SchematicScene::wireEndAt(const QPointF& scenePos) const {
+    for (QGraphicsItem* item : items(scenePos)) {
+        if (auto* wire = qgraphicsitem_cast<WireItem*>(item); wire && wire->connectionId() >= 0) return wire->from();
     }
     return nullptr;
 }
@@ -199,6 +239,12 @@ void SchematicScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* event) {
         PortItem* target = portAt(event->scenePos());
         delete pendingWire_;
         pendingWire_ = nullptr;
+        if (circuit_.level() == CellLevel::Circuit) {  // any two pins; a wire can also end on another wire
+            if (!target) target = wireEndAt(event->scenePos());
+            if (target && target != start) joinPins(start->pin(), target->pin());
+            event->accept();
+            return;
+        }
         // A wire joins one output and one input, whichever end the user started from.
         if (target && target != start && target->isOutput() != start->isOutput()) {
             const PortItem* output = start->isOutput() ? start : target;
@@ -216,6 +262,13 @@ void SchematicScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) {
         emit titleBlockActivated();
         event->accept();
         return;
+    }
+    for (QGraphicsItem* item : items(event->scenePos())) {
+        if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) {
+            event->accept();
+            emit blockActivated(b->block());  // may replace the scene shown in the view
+            return;
+        }
     }
     QGraphicsScene::mouseDoubleClickEvent(event);
 }

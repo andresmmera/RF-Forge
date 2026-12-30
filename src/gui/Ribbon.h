@@ -8,6 +8,9 @@
 /// to add that block to the current schematic.
 
 #include <QTabWidget>
+#include <QVector>
+
+#include "core/Block.h"
 
 namespace rf {
 
@@ -17,9 +20,15 @@ class Ribbon : public QTabWidget {
 public:
     explicit Ribbon(QWidget* parent = nullptr);
 
+    /// \brief Shows the pages with the blocks of a cell level.
+    void setLevel(CellLevel level);
+
 signals:
     /// The user clicked a block button.
     void blockRequested(const QString& typeName);
+
+private:
+    QVector<CellLevel> pageLevels_;
 };
 
 }  // namespace rf

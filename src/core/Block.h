@@ -42,13 +42,24 @@ struct StageSpec {
     double op1dBDbm = std::numeric_limits<double>::infinity();
 };
 
+class CellLibrary;
+
+/// \brief What a cell's schematic describes, and in which cells a block may be placed.
+enum class CellLevel {
+    System,  ///< Signal flow between matched blocks: spectra, cascade budget, S-parameters of a path.
+    Circuit  ///< Electrical network of components: S-parameters between its ports.
+};
+
 /// \brief Base class of all schematic elements (see the file description).
 class Block {
 public:
     /// \brief Selects the symbol and colour drawn in the schematic and ribbon.
     enum class Kind {
         Source, Amplifier, Attenuator, Filter, Scope, Line, Tilt, Analyzer,
-        Splitter, Combiner, Coupler, Diplexer, Isolator, Mixer, Antenna, PathLoss, Adc
+        Splitter, Combiner, Coupler, Diplexer, Isolator, Mixer, Antenna, PathLoss, Adc, Cell,
+        // Circuit-level cells:
+        Resistor, Inductor, Capacitor, TransmissionLine, Stub, CoupledLines, Transformer, Vccs,
+        SParameterFile, Ground, Port, Nonlinear
     };
 
     explicit Block(int id) : id_(id) {}
@@ -67,6 +78,9 @@ public:
     QPointF position() const { return position_; }
     /// Sets the position (kept in sync by the schematic item).
     void setPosition(const QPointF& p) { position_ = p; }
+    /// Clockwise rotation of the symbol: 0, 90, 180 or 270 degrees (circuit-level elements only).
+    int rotation() const { return rotation_; }
+    void setRotation(int degrees) { rotation_ = ((degrees / 90 * 90) % 360 + 360) % 360; }
 
     // ---- Description supplied by subclasses ------------------------------
     virtual Kind kind() const = 0;
@@ -74,6 +88,15 @@ public:
     virtual QString typeName() const = 0;
     /// One- or two-line description of the current settings, drawn inside the block.
     virtual QString summary() const = 0;
+    /// Level of the cells in which the block can be placed.
+    virtual CellLevel level() const { return CellLevel::System; }
+    /// Whether BlockFactory offers a Touchstone file in place of the block's model. The analyzer
+    /// has none: it is the instrument that measures the S-parameters.
+    virtual bool acceptsSParameterFile() const { return hasInput() && kind() != Kind::Analyzer; }
+    /// Gives the block access to the project's circuit-level cells (called when it joins a circuit).
+    virtual void setCellLibrary(const CellLibrary* /*library*/) {}
+    /// Updates choices that depend on the rest of the project (called before the block is edited).
+    virtual void updateChoices() {}
     /// Number of input ports (0 for sources). Parameters may change it (e.g. splitter ways).
     virtual int inputCount() const { return 1; }
     /// Number of output ports.
@@ -143,6 +166,7 @@ public:
 
 protected:
     void addParameter(const Parameter& p) { parameters_.append(p); }
+    void setChoices(const QString& key, const QStringList& choices);
 
     /// \brief Built-in S-parameter model of input 0 -> output 0. Default: throws.
     virtual TwoPort modelTwoPort(double freqHz) const;
@@ -166,6 +190,7 @@ private:
     int id_;
     QString name_;
     QPointF position_;
+    int rotation_ = 0;
     QVector<Parameter> parameters_;
     mutable std::shared_ptr<const Touchstone> touchstone_;
     mutable QString touchstonePath_;

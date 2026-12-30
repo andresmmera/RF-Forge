@@ -30,7 +30,10 @@ add_library(rfcore STATIC
     src/core/Project.cpp
     src/core/NetworkAnalysis.cpp
     src/core/CascadeAnalysis.cpp
+    src/core/CircuitSolver.cpp
     src/blocks/SourceBlock.cpp
+    src/blocks/CellBlock.cpp
+    src/blocks/CircuitElements.cpp
     src/blocks/AmplifierBlock.cpp
     src/blocks/AttenuatorBlock.cpp
     src/blocks/FilterBlock.cpp
@@ -59,6 +62,7 @@ add_library(rfgui OBJECT
     src/gui/SchematicScene.cpp
     src/gui/BlockItem.cpp
     src/gui/WireItem.cpp
+    src/gui/ProjectTree.cpp
     src/gui/PropertyEditor.cpp
     src/gui/SpectrumPlot.cpp
     src/gui/MarkerPanel.cpp
@@ -89,6 +93,9 @@ add_executable(test_models tests/test_models.cpp)
 target_link_libraries(test_models PRIVATE rfcore)
 target_compile_definitions(test_models PRIVATE EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME models COMMAND test_models)
+add_executable(test_circuits tests/test_circuits.cpp)
+target_link_libraries(test_circuits PRIVATE rfcore)
+add_test(NAME circuits COMMAND test_circuits)
 add_executable(test_displays tests/test_displays.cpp)
 target_link_libraries(test_displays PRIVATE rfgui)
 target_compile_definitions(test_displays PRIVATE EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")

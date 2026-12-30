@@ -64,7 +64,13 @@ public:
     bool connectBlocks(int fromBlock, int toBlock);
     /// \brief Connects specific ports. Returns false if the topology rules forbid it.
     bool connectPorts(int fromBlock, int fromPort, int toBlock, int toPort);
+    /// \brief Joins two pins of a circuit-level schematic.
+    bool joinPins(const Pin& a, const Pin& b);
     void deleteSelection();
+    /// \brief Turns the selected component symbols by 90 degrees.
+    void rotateSelection();
+    /// \brief Selects one block and scrolls to it.
+    void selectBlock(int blockId);
 
     /// \brief Redraws all blocks and re-creates ports after parameter changes
     /// (e.g. a splitter's number of outputs).
@@ -75,6 +81,8 @@ signals:
     void circuitEdited();
     /// The single selected block, or nullptr if none / several are selected.
     void blockSelected(rf::Block* block);
+    /// The user double-clicked a block.
+    void blockActivated(rf::Block* block);
     /// The user double-clicked the title block.
     void titleBlockActivated();
 
@@ -87,6 +95,7 @@ protected:
 
 private:
     PortItem* portAt(const QPointF& scenePos) const;
+    PortItem* wireEndAt(const QPointF& scenePos) const;  ///< A pin of the wire at this point.
     void addBlockItem(Block* block);
     void addWireItem(const Connection& connection);
     void removeWireItem(int connectionId, bool removeFromCircuit);

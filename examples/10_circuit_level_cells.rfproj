@@ -1,0 +1,782 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Wanted signal",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "8",
+                            "phases": "Random",
+                            "powerDbm": -45,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 50,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "Interferer",
+                        "parameters": {
+                            "centerMHz": 1800,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "8",
+                            "phases": "Random",
+                            "powerDbm": -30,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 50,
+                            "thermalNoise": "Off",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 340
+                    },
+                    {
+                        "id": 3,
+                        "name": "Antenna",
+                        "parameters": {
+                            "excessLossDb": 0.3,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 260,
+                        "y": 260
+                    },
+                    {
+                        "id": 4,
+                        "name": "Band filter",
+                        "parameters": {
+                            "cell": "LC band-pass"
+                        },
+                        "type": "Circuit Cell",
+                        "x": 460,
+                        "y": 260
+                    },
+                    {
+                        "id": 5,
+                        "name": "LNA",
+                        "parameters": {
+                            "cell": "Feedback LNA"
+                        },
+                        "type": "Circuit Cell",
+                        "x": 660,
+                        "y": 260
+                    },
+                    {
+                        "id": 6,
+                        "name": "Scope: antenna",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 2140,
+                            "channelPreset": "LTE 20 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 420,
+                        "y": 460
+                    },
+                    {
+                        "id": 7,
+                        "name": "Scope: LNA out",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 2140,
+                            "channelPreset": "LTE 20 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 820,
+                        "y": 460
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Front-end",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects the interferer at 1800 MHz. The LNA takes its gain from the circuit and its OIP3, OIP2, OP1dB and noise figure from the Nonlinear Parameters block of its cell. Try: change a capacitor of the filter and come back to this cell.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Receiver front-end made of two circuit-level cells"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "VNA",
+                        "parameters": {
+                            "display": "Network 1",
+                            "points": 651,
+                            "startMHz": 1500,
+                            "stopMHz": 2800
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 440
+                    },
+                    {
+                        "id": 2,
+                        "name": "Band filter",
+                        "parameters": {
+                            "cell": "LC band-pass"
+                        },
+                        "type": "Circuit Cell",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "LNA",
+                        "parameters": {
+                            "cell": "Feedback LNA"
+                        },
+                        "type": "Circuit Cell",
+                        "x": 460,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Front-end S-parameters",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. The analyzer sweeps both circuits in cascade, including the reflections between them.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Network analyzer bench of the front-end"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "P1",
+                        "parameters": {
+                            "port": 1,
+                            "z0": 50
+                        },
+                        "type": "Port",
+                        "x": 140,
+                        "y": 380
+                    },
+                    {
+                        "id": 2,
+                        "name": "P2",
+                        "parameters": {
+                            "port": 2,
+                            "z0": 50
+                        },
+                        "rotation": 180,
+                        "type": "Port",
+                        "x": 980,
+                        "y": 380
+                    },
+                    {
+                        "id": 3,
+                        "name": "Sweep",
+                        "parameters": {
+                            "display": "Network 1",
+                            "points": 601,
+                            "startMHz": 1500,
+                            "stopMHz": 2800
+                        },
+                        "type": "S-Parameter Sweep",
+                        "x": 160,
+                        "y": 100
+                    },
+                    {
+                        "id": 4,
+                        "name": "Nonlinear",
+                        "parameters": {
+                            "model": "Linear",
+                            "noise": "From the losses (passive)",
+                            "noiseFigureDb": 3,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 31,
+                            "op1dBDbm": 20
+                        },
+                        "type": "Nonlinear Parameters",
+                        "x": 360,
+                        "y": 100
+                    },
+                    {
+                        "id": 5,
+                        "name": "L2",
+                        "parameters": {
+                            "nH": 36.52,
+                            "q": 80
+                        },
+                        "type": "Inductor",
+                        "x": 480,
+                        "y": 380
+                    },
+                    {
+                        "id": 6,
+                        "name": "C2",
+                        "parameters": {
+                            "pF": 0.1514,
+                            "q": 400
+                        },
+                        "type": "Capacitor",
+                        "x": 640,
+                        "y": 380
+                    },
+                    {
+                        "id": 7,
+                        "name": "L1",
+                        "parameters": {
+                            "nH": 0.4211,
+                            "q": 80
+                        },
+                        "rotation": 90,
+                        "type": "Inductor",
+                        "x": 220,
+                        "y": 460
+                    },
+                    {
+                        "id": 8,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 220,
+                        "y": 520
+                    },
+                    {
+                        "id": 9,
+                        "name": "C1",
+                        "parameters": {
+                            "pF": 13.13,
+                            "q": 400
+                        },
+                        "rotation": 90,
+                        "type": "Capacitor",
+                        "x": 340,
+                        "y": 460
+                    },
+                    {
+                        "id": 10,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 340,
+                        "y": 520
+                    },
+                    {
+                        "id": 11,
+                        "name": "L3",
+                        "parameters": {
+                            "nH": 0.4211,
+                            "q": 80
+                        },
+                        "rotation": 90,
+                        "type": "Inductor",
+                        "x": 760,
+                        "y": 460
+                    },
+                    {
+                        "id": 12,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 760,
+                        "y": 520
+                    },
+                    {
+                        "id": 13,
+                        "name": "C3",
+                        "parameters": {
+                            "pF": 13.13,
+                            "q": 400
+                        },
+                        "rotation": 90,
+                        "type": "Capacitor",
+                        "x": 880,
+                        "y": 460
+                    },
+                    {
+                        "id": 14,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 880,
+                        "y": 520
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toIsOutput": true,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    }
+                ],
+                "level": "circuit",
+                "version": 1
+            },
+            "name": "LC band-pass",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. Chebyshev prototype, 0.1 dB ripple, 250 MHz wide. The inductors have Q = 80, which sets the insertion loss.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A4",
+                "title": "Third-order LC band-pass filter, 2140 MHz"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "P1",
+                        "parameters": {
+                            "port": 1,
+                            "z0": 50
+                        },
+                        "type": "Port",
+                        "x": 140,
+                        "y": 400
+                    },
+                    {
+                        "id": 2,
+                        "name": "P2",
+                        "parameters": {
+                            "port": 2,
+                            "z0": 50
+                        },
+                        "rotation": 180,
+                        "type": "Port",
+                        "x": 980,
+                        "y": 400
+                    },
+                    {
+                        "id": 3,
+                        "name": "Sweep",
+                        "parameters": {
+                            "display": "Network 1",
+                            "points": 601,
+                            "startMHz": 500,
+                            "stopMHz": 4000
+                        },
+                        "type": "S-Parameter Sweep",
+                        "x": 160,
+                        "y": 100
+                    },
+                    {
+                        "id": 4,
+                        "name": "Nonlinear",
+                        "parameters": {
+                            "model": "Nonlinear",
+                            "noise": "Given",
+                            "noiseFigureDb": 1.8,
+                            "oip2Dbm": 42,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 17
+                        },
+                        "type": "Nonlinear Parameters",
+                        "x": 360,
+                        "y": 100
+                    },
+                    {
+                        "id": 5,
+                        "name": "Cin",
+                        "parameters": {
+                            "pF": 22,
+                            "q": 0
+                        },
+                        "type": "Capacitor",
+                        "x": 260,
+                        "y": 400
+                    },
+                    {
+                        "id": 6,
+                        "name": "Input line",
+                        "parameters": {
+                            "degrees": 20,
+                            "epsEff": 1,
+                            "lengthMm": 20,
+                            "lengthMode": "Electrical",
+                            "lossDb": 0,
+                            "refMHz": 2140,
+                            "z0": 50
+                        },
+                        "type": "Transmission Line",
+                        "x": 400,
+                        "y": 400
+                    },
+                    {
+                        "id": 7,
+                        "name": "gm",
+                        "parameters": {
+                            "delayPs": 2,
+                            "gmMs": 140
+                        },
+                        "type": "VCCS",
+                        "x": 640,
+                        "y": 420
+                    },
+                    {
+                        "id": 8,
+                        "name": "Rf",
+                        "parameters": {
+                            "ohms": 350
+                        },
+                        "type": "Resistor",
+                        "x": 640,
+                        "y": 300
+                    },
+                    {
+                        "id": 9,
+                        "name": "Cout",
+                        "parameters": {
+                            "pF": 22,
+                            "q": 0
+                        },
+                        "type": "Capacitor",
+                        "x": 860,
+                        "y": 400
+                    },
+                    {
+                        "id": 10,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 600,
+                        "y": 480
+                    },
+                    {
+                        "id": 11,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 680,
+                        "y": 480
+                    },
+                    {
+                        "id": 12,
+                        "name": "Cgs",
+                        "parameters": {
+                            "pF": 0.25,
+                            "q": 0
+                        },
+                        "rotation": 90,
+                        "type": "Capacitor",
+                        "x": 520,
+                        "y": 480
+                    },
+                    {
+                        "id": 13,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 520,
+                        "y": 540
+                    },
+                    {
+                        "id": 14,
+                        "name": "Cds",
+                        "parameters": {
+                            "pF": 0.12,
+                            "q": 0
+                        },
+                        "rotation": 90,
+                        "type": "Capacitor",
+                        "x": 760,
+                        "y": 480
+                    },
+                    {
+                        "id": 15,
+                        "name": "Ground",
+                        "parameters": {
+                        },
+                        "type": "Ground",
+                        "x": 760,
+                        "y": 540
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromIsInput": true,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toIsOutput": true,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toIsOutput": true,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromIsInput": true,
+                        "fromPort": 1,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 1,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromIsInput": true,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 14,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    }
+                ],
+                "level": "circuit",
+                "version": 1
+            },
+            "name": "Feedback LNA",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. Transistor model (Cgs, gm, Cds) with resistive feedback, matched when Rf = gm x 50 x 50. S-parameters are linear: the OIP3, OIP2, OP1dB and noise figure of the cell are in the Nonlinear Parameters block.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A4",
+                "title": "Shunt-feedback LNA, small-signal equivalent circuit"
+            }
+        }
+    ],
+    "name": "Circuit-level cells: LC filter and LNA",
+    "settings": {
+        "fftSize": 8192,
+        "rangeDb": 120
+    },
+    "version": 2
+}

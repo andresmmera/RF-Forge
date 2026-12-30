@@ -111,4 +111,38 @@ QString AmplifierModel::consistencyWarning() const {
     return QString();
 }
 
+Signal amplifySignal(const Signal& in, const AmplifierModel& model, QStringList& log) {
+    if (in.isReal) {  // wideband mode: the real polynomial produces CSO / IM2 exactly
+        log << "note: real-passband model (even-order products such as CSO are included)";
+        Signal out = in;
+        for (Sample& x : out.samples) x = Sample(model.amplifyReal(x.real()), 0.0);
+        return out;
+    }
+
+    // The IM2 / DC product lives at true frequency ~0 Hz, i.e. at baseband
+    // offset -fc. It can only be shown if that offset is inside the simulated
+    // bandwidth; otherwise it is outside the window and is dropped.
+    const double fc = in.centerFreqHz;
+    const double fs = in.sampleRateHz;
+    const bool secondOrderVisible = std::abs(fc) < fs / 2.0;
+    if (!secondOrderVisible) {
+        log << "note: IM2/DC product lies outside the simulated bandwidth (not shown)";
+    }
+    const double phaseStep = -2.0 * kPi * fc / fs;
+
+    Signal out;
+    out.sampleRateHz = fs;
+    out.centerFreqHz = fc;
+    out.samples.resize(in.samples.size());
+    for (std::size_t n = 0; n < in.samples.size(); ++n) {
+        const Sample x = in.samples[n];
+        Sample y = model.amplify(x);
+        if (secondOrderVisible) {
+            y += model.secondOrderProduct(x) * std::polar(1.0, phaseStep * static_cast<double>(n));
+        }
+        out.samples[n] = y;
+    }
+    return out;
+}
+
 }  // namespace rf

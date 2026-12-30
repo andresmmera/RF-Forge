@@ -36,6 +36,12 @@ bool Block::setParameter(const QString& key, const QVariant& value) {
     return false;
 }
 
+void Block::setChoices(const QString& key, const QStringList& choices) {
+    for (Parameter& p : parameters_) {
+        if (p.key == key) p.choices = choices;
+    }
+}
+
 const Parameter& Block::require(const QString& key) const {
     for (const Parameter& p : parameters_) {
         if (p.key == key) return p;
@@ -54,7 +60,7 @@ double Block::number(const QString& key) const { return require(key).value.toDou
 QString Block::text(const QString& key) const { return require(key).value.toString(); }
 
 bool Block::shouldShowParameter(const QString& key) const {
-    if (key == "sparamFile") return text("sparamSource") == kFileSource;
+    if (key == "sparamFile" && hasParameter("sparamSource")) return text("sparamSource") == kFileSource;
     return isParameterVisible(key);
 }
 

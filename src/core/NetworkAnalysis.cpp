@@ -1,6 +1,7 @@
 #include "core/NetworkAnalysis.h"
 
 #include <set>
+#include <stdexcept>
 
 #include "core/CircuitSolver.h"
 

@@ -75,13 +75,13 @@ static void testOfdmPowerAndSpectrum() {
 static void testP1dB() {
     const AmplifierModel m({10.0, 15.0, 30.0, 60.0});  // G=10, OP1dB=15, OIP3=30
     const double pin = 15.0 - 10.0 + 1.0;              // input-referred P1dB = 6 dBm
-    const double small = dbmToWatts(-40.0), big = dbmToWatts(pin);
+    const double low = dbmToWatts(-40.0), big = dbmToWatts(pin);
     auto gainDb = [&](double pw) {
         const double pout = std::norm(m.amplify(Sample(std::sqrt(pw), 0)));
         return 10.0 * std::log10(pout / pw);
     };
-    CHECK_NEAR(gainDb(small), 10.0, 0.01, "Small-signal gain");
-    CHECK_NEAR(gainDb(small) - gainDb(big), 1.0, 0.01, "Gain compression at P1dB is 1 dB");
+    CHECK_NEAR(gainDb(low), 10.0, 0.01, "Small-signal gain");
+    CHECK_NEAR(gainDb(low) - gainDb(big), 1.0, 0.01, "Gain compression at P1dB is 1 dB");
 }
 
 static void testIp3() {
@@ -239,8 +239,8 @@ static void testChannelPowerAndAclr() {
 
     // A band beyond the simulated bandwidth is flagged, not silently wrong.
     plan.spacingHz = 500e6;
-    const ChannelMeasurement far = measureChannels(computeSpectrum(tones, 8192), plan);
-    CHECK_NEAR(far.channels[1].inSpan ? 1 : 0, 0, 0, "Out-of-span adjacent channel is flagged");
+    const ChannelMeasurement outside = measureChannels(computeSpectrum(tones, 8192), plan);
+    CHECK_NEAR(outside.channels[1].inSpan ? 1 : 0, 0, 0, "Out-of-span adjacent channel is flagged");
 }
 
 static void testNetworkAnalysis() {

@@ -1,6 +1,7 @@
 #include "blocks/CellBlock.h"
 
 #include <algorithm>
+#include <functional>
 #include <stdexcept>
 
 #include "blocks/CircuitElements.h"

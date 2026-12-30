@@ -1,5 +1,8 @@
 #include "blocks/CircuitElements.h"
 
+#include <algorithm>
+#include <stdexcept>
+
 #include <QFileInfo>
 #include <QRegularExpression>
 

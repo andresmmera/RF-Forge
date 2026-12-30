@@ -79,11 +79,11 @@ add_library(rfgui OBJECT
     src/gui/ScaleBar.cpp
     src/gui/SpectrumDisplay.cpp
     src/gui/ReportExporter.cpp
-    resources.qrc
 )
 target_link_libraries(rfgui PUBLIC rfcore Qt6::Widgets)
 target_compile_definitions(rfgui PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-add_executable(RF-Forge src/main.cpp)
+# resources.qrc goes in each program, not in rfgui: Visual Studio cannot find the compiled resources of an object library.
+add_executable(RF-Forge src/main.cpp resources.qrc)
 target_link_libraries(RF-Forge PRIVATE rfgui)
 
 # ---------------------------------------------------------------------------
@@ -97,7 +97,7 @@ add_test(NAME models COMMAND test_models)
 add_executable(test_circuits tests/test_circuits.cpp)
 target_link_libraries(test_circuits PRIVATE rfcore)
 add_test(NAME circuits COMMAND test_circuits)
-add_executable(test_displays tests/test_displays.cpp)
+add_executable(test_displays tests/test_displays.cpp resources.qrc)
 target_link_libraries(test_displays PRIVATE rfgui)
 target_compile_definitions(test_displays PRIVATE EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME displays COMMAND test_displays)

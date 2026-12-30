@@ -367,7 +367,7 @@ static void testProject() {
 static QString writeTemp(const QString& name, const QString& content) {
     const QString path = QDir::temp().filePath(name);
     QFile f(path);
-    f.open(QIODevice::WriteOnly);
+    CHECK_NEAR(f.open(QIODevice::WriteOnly) ? 1 : 0, 1, 0, "File opens");
     f.write(content.toUtf8());
     return path;
 }
@@ -692,7 +692,7 @@ static void testExamples() {
     CHECK_NEAR(files.size() >= 9 ? 1 : 0, 1, 0, "At least 8 menu examples and the repeater are shipped");
     for (const QString& name : files) {
         QFile f(dir.filePath(name));
-        f.open(QIODevice::ReadOnly);
+        CHECK_NEAR(f.open(QIODevice::ReadOnly) ? 1 : 0, 1, 0, "File opens");
         QByteArray json = f.readAll();
         json.replace(":/examples", QByteArray(EXAMPLES_DIR));  // resource paths -> real folder
         Project project;

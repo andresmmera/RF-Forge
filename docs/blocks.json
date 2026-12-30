@@ -1420,5 +1420,564 @@
         "tab": "Instruments",
         "tooltip": "Network analyzer: S-parameters of the device between its two ports",
         "type": "Network Analyzer"
+    },
+    {
+        "group": "Hierarchy",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                ],
+                "default": "",
+                "key": "cell",
+                "label": "Circuit-level cell",
+                "type": "choice",
+                "unit": ""
+            }
+        ],
+        "tab": "Cells",
+        "tooltip": "Uses a circuit-level cell of this project: port 1 is the input, the other ports are outputs",
+        "type": "Circuit Cell"
+    },
+    {
+        "group": "Lumped",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 50,
+                "key": "ohms",
+                "label": "Resistance",
+                "max": 1000000000,
+                "min": 0,
+                "type": "number",
+                "unit": "Ω"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Resistor",
+        "type": "Resistor"
+    },
+    {
+        "group": "Lumped",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 5,
+                "key": "nH",
+                "label": "Inductance",
+                "max": 1000000000,
+                "min": 0,
+                "type": "number",
+                "unit": "nH"
+            },
+            {
+                "default": 0,
+                "key": "q",
+                "label": "Quality factor (0 = lossless)",
+                "max": 1000000,
+                "min": 0,
+                "type": "number",
+                "unit": ""
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Inductor, ideal or with a quality factor",
+        "type": "Inductor"
+    },
+    {
+        "group": "Lumped",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 1,
+                "key": "pF",
+                "label": "Capacitance",
+                "max": 1000000000,
+                "min": 0,
+                "type": "number",
+                "unit": "pF"
+            },
+            {
+                "default": 0,
+                "key": "q",
+                "label": "Quality factor (0 = lossless)",
+                "max": 1000000,
+                "min": 0,
+                "type": "number",
+                "unit": ""
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Capacitor, ideal or with a quality factor",
+        "type": "Capacitor"
+    },
+    {
+        "group": "Lumped",
+        "inputs": 2,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 1,
+                "key": "ratio",
+                "label": "Turns ratio primary : secondary",
+                "max": 1000,
+                "min": 0.001,
+                "type": "number",
+                "unit": ": 1"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Ideal transformer",
+        "type": "Transformer"
+    },
+    {
+        "group": "Transmission lines",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 50,
+                "key": "z0",
+                "label": "Characteristic impedance",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "Ω"
+            },
+            {
+                "choices": [
+                    "Electrical",
+                    "Physical"
+                ],
+                "default": "Electrical",
+                "key": "lengthMode",
+                "label": "Length given as",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 90,
+                "key": "degrees",
+                "label": "Electrical length (at reference)",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "°"
+            },
+            {
+                "default": 20,
+                "key": "lengthMm",
+                "label": "Physical length",
+                "max": 10000000,
+                "min": 0,
+                "type": "number",
+                "unit": "mm"
+            },
+            {
+                "default": 1,
+                "key": "epsEff",
+                "label": "Effective permittivity",
+                "max": 1000,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 0,
+                "key": "lossDb",
+                "label": "Loss (at reference, ∝ √f)",
+                "max": 1000,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 2000,
+                "key": "refMHz",
+                "label": "Reference frequency",
+                "max": 1000000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Transmission line: impedance, electrical or physical length, loss",
+        "type": "Transmission Line"
+    },
+    {
+        "group": "Transmission lines",
+        "inputs": 1,
+        "outputs": 0,
+        "parameters": [
+            {
+                "choices": [
+                    "Open",
+                    "Short"
+                ],
+                "default": "Open",
+                "key": "end",
+                "label": "Far end",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 50,
+                "key": "z0",
+                "label": "Characteristic impedance",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "Ω"
+            },
+            {
+                "choices": [
+                    "Electrical",
+                    "Physical"
+                ],
+                "default": "Electrical",
+                "key": "lengthMode",
+                "label": "Length given as",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 45,
+                "key": "degrees",
+                "label": "Electrical length (at reference)",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "°"
+            },
+            {
+                "default": 20,
+                "key": "lengthMm",
+                "label": "Physical length",
+                "max": 10000000,
+                "min": 0,
+                "type": "number",
+                "unit": "mm"
+            },
+            {
+                "default": 1,
+                "key": "epsEff",
+                "label": "Effective permittivity",
+                "max": 1000,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 0,
+                "key": "lossDb",
+                "label": "Loss (at reference, ∝ √f)",
+                "max": 1000,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 2000,
+                "key": "refMHz",
+                "label": "Reference frequency",
+                "max": 1000000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Open or short-circuited stub",
+        "type": "Stub"
+    },
+    {
+        "group": "Transmission lines",
+        "inputs": 2,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 69,
+                "key": "z0e",
+                "label": "Even-mode impedance",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "Ω"
+            },
+            {
+                "default": 36,
+                "key": "z0o",
+                "label": "Odd-mode impedance",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "Ω"
+            },
+            {
+                "choices": [
+                    "Electrical",
+                    "Physical"
+                ],
+                "default": "Electrical",
+                "key": "lengthMode",
+                "label": "Length given as",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 90,
+                "key": "degrees",
+                "label": "Electrical length (at reference)",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "°"
+            },
+            {
+                "default": 20,
+                "key": "lengthMm",
+                "label": "Physical length",
+                "max": 10000000,
+                "min": 0,
+                "type": "number",
+                "unit": "mm"
+            },
+            {
+                "default": 1,
+                "key": "epsEff",
+                "label": "Effective permittivity",
+                "max": 1000,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 0,
+                "key": "lossDb",
+                "label": "Loss (at reference, ∝ √f)",
+                "max": 1000,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 2000,
+                "key": "refMHz",
+                "label": "Reference frequency",
+                "max": 1000000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Coupled lines given by their even- and odd-mode impedances",
+        "type": "Coupled Lines"
+    },
+    {
+        "group": "Devices",
+        "inputs": 2,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 50,
+                "key": "gmMs",
+                "label": "Transconductance",
+                "max": 1000000,
+                "min": -1000000,
+                "type": "number",
+                "unit": "mS"
+            },
+            {
+                "default": 0,
+                "key": "delayPs",
+                "label": "Delay",
+                "max": 1000000,
+                "min": 0,
+                "type": "number",
+                "unit": "ps"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Voltage-controlled current source, for transistor small-signal models",
+        "type": "VCCS"
+    },
+    {
+        "group": "Devices",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Component described by a Touchstone file (.s1p, .s2p, ... .sNp)",
+        "type": "S-Parameter File"
+    },
+    {
+        "group": "Terminals",
+        "inputs": 0,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": 1,
+                "key": "port",
+                "label": "Port number",
+                "max": 9,
+                "min": 1,
+                "type": "number",
+                "unit": ""
+            },
+            {
+                "default": 50,
+                "key": "z0",
+                "label": "Reference impedance",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "Ω"
+            }
+        ],
+        "tab": "Components",
+        "tooltip": "Numbered port of the cell",
+        "type": "Port"
+    },
+    {
+        "group": "Terminals",
+        "inputs": 1,
+        "outputs": 0,
+        "parameters": [
+        ],
+        "tab": "Components",
+        "tooltip": "Ground",
+        "type": "Ground"
+    },
+    {
+        "group": "Cell data",
+        "inputs": 0,
+        "outputs": 0,
+        "parameters": [
+            {
+                "choices": [
+                    "Network 1",
+                    "Network 2",
+                    "Network 3",
+                    "Network 4"
+                ],
+                "default": "Network 1",
+                "key": "display",
+                "label": "Display (window)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 100,
+                "key": "startMHz",
+                "label": "Start frequency",
+                "max": 1000000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 6000,
+                "key": "stopMHz",
+                "label": "Stop frequency",
+                "max": 1000000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 601,
+                "key": "points",
+                "label": "Sweep points",
+                "max": 20001,
+                "min": 2,
+                "type": "number",
+                "unit": ""
+            }
+        ],
+        "tab": "Analysis",
+        "tooltip": "Frequency sweep of the S-parameters and the display that shows them",
+        "type": "S-Parameter Sweep"
+    },
+    {
+        "group": "Cell data",
+        "inputs": 0,
+        "outputs": 0,
+        "parameters": [
+            {
+                "choices": [
+                    "Linear",
+                    "Nonlinear"
+                ],
+                "default": "Linear",
+                "key": "model",
+                "label": "Behaviour",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 31,
+                "key": "oip3Dbm",
+                "label": "OIP3",
+                "max": 150,
+                "min": -50,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 55,
+                "key": "oip2Dbm",
+                "label": "OIP2",
+                "max": 200,
+                "min": -50,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 20,
+                "key": "op1dBDbm",
+                "label": "OP1dB",
+                "max": 150,
+                "min": -50,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "choices": [
+                    "From the losses (passive)",
+                    "Given"
+                ],
+                "default": "From the losses (passive)",
+                "key": "noise",
+                "label": "Noise figure",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 3,
+                "key": "noiseFigureDb",
+                "label": "Noise figure value",
+                "max": 60,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            }
+        ],
+        "tab": "Analysis",
+        "tooltip": "OIP3, OIP2, OP1dB and noise figure of the cell when it is used in a system",
+        "type": "Nonlinear Parameters"
     }
 ]

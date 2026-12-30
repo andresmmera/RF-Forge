@@ -8,6 +8,12 @@
 /// to add that block to the current schematic.
 
 #include <QTabWidget>
+#include <QVector>
+
+#include "core/Block.h"
+
+class QIcon;
+class QToolButton;
 
 namespace rf {
 
@@ -17,9 +23,19 @@ class Ribbon : public QTabWidget {
 public:
     explicit Ribbon(QWidget* parent = nullptr);
 
+    /// \brief Shows the pages with the blocks of a cell level.
+    void setLevel(CellLevel level);
+
 signals:
     /// The user clicked a block button.
     void blockRequested(const QString& typeName);
+    /// The user clicked a graph button; `type` is the first word of the display names it can show.
+    void graphRequested(const QString& type);
+
+private:
+    static QToolButton* makeButton(const QIcon& icon, QString label, const QString& tooltip);
+
+    QVector<CellLevel> pageLevels_;
 };
 
 }  // namespace rf

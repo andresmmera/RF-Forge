@@ -1,6 +1,9 @@
 #include "core/NetworkAnalysis.h"
 
 #include <set>
+#include <stdexcept>
+
+#include "core/CircuitSolver.h"
 
 namespace rf {
 namespace {
@@ -33,9 +36,39 @@ bool searchPath(const Circuit& circuit, const Block& analyzer, int blockId, int 
     return false;
 }
 
+NetworkAnalysisResult sweepCircuit(const Circuit& circuit) {
+    NetworkAnalysisResult result;
+    bool anySweep = false;
+    for (const auto& settings : circuit.blocks()) {
+        if (settings->kind() != Block::Kind::Analyzer) continue;
+        anySweep = true;
+        const double start = settings->number("startMHz") * 1e6, stop = settings->number("stopMHz") * 1e6;
+        const int points = static_cast<int>(settings->number("points"));
+        try {
+            if (stop <= start) throw std::runtime_error("stop frequency must be above start frequency");
+            const CircuitSolver solver(circuit);
+            SParamSweep sweep;
+            sweep.analyzerId = settings->id();
+            sweep.analyzerName = settings->name();
+            sweep.ports = solver.portCount();
+            for (int i = 0; i < points; ++i) {
+                const double f = start + (stop - start) * i / (points - 1);
+                sweep.append(f, solver.solve(f));
+            }
+            result.log << QString("%1: %2 port(s), %3 points").arg(settings->name()).arg(sweep.ports).arg(points);
+            result.sweeps.push_back(std::move(sweep));
+        } catch (const std::exception& e) {
+            result.log << settings->name() + ": ERROR - " + QString::fromUtf8(e.what());
+        }
+    }
+    if (!anySweep) result.log << "No S-Parameter Sweep block in this cell.";
+    return result;
+}
+
 }  // namespace
 
 NetworkAnalysisResult runNetworkAnalysis(const Circuit& circuit) {
+    if (circuit.level() == CellLevel::Circuit) return sweepCircuit(circuit);
     NetworkAnalysisResult result;
     bool anyAnalyzer = false;
 
@@ -73,11 +106,7 @@ NetworkAnalysisResult runNetworkAnalysis(const Circuit& circuit) {
                     total = cascade(total, h.block->twoPortBetween(f, h.inPort, h.outPort));
                     f = h.block->translatedFrequency(f);
                 }
-                sweep.freqHz.push_back(f0);
-                sweep.s11.push_back(total.s11);
-                sweep.s21.push_back(total.s21);
-                sweep.s12.push_back(total.s12);
-                sweep.s22.push_back(total.s22);
+                sweep.append(f0, {total.s11, total.s12, total.s21, total.s22});
             }
         } catch (const std::exception& e) {
             result.log << analyzer->name() + ": ERROR - " + e.what();

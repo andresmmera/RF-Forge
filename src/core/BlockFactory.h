@@ -20,6 +20,7 @@ struct CatalogEntry {
     QString ribbonTab;    ///< Ribbon page ("Sources & Gain", "Passive", ...).
     QString ribbonGroup;  ///< Group heading inside the page.
     QString tooltip;
+    CellLevel level = CellLevel::System;  ///< Cells in which the block can be placed.
 };
 
 /// \brief All block types in ribbon order.

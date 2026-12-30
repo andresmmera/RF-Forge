@@ -4,18 +4,24 @@
 /// \ingroup gui
 ///
 /// A ribbon with the block symbols sits above the schematic. A project is a set
-/// of cells, shown as tabs above the schematic sheet. The instruments are
-/// **display windows** (dock widgets at the bottom, tabbed by default; drag a tab
-/// out to get a separate window):
-///   * "Spectrum 1..6": scope traces, markers, channel power / ACLR. Every Scope
-///     chooses its display in its properties;
-///   * "Network 1..4": S-parameters (magnitude, phase, Smith chart); every Network
-///     Analyzer chooses its display;
-///   * "Cascade" (gain / noise figure budget) and "Log".
+/// of cells, managed in the project tree on the left. System-level cells are block
+/// diagrams; circuit-level cells are circuits of components that give S-parameters
+/// and can be used as a block in the system-level ones. "Cascade" (gain / noise
+/// figure budget) and "Log" are docked below it. The instruments are separate
+/// top-level **display windows**, each with its own traces, scale and markers:
+///   * "Spectrum N": scope traces, channel power / ACLR. Every Scope chooses its
+///     default display in its properties;
+///   * "Network N": S-parameters (magnitude, phase, Smith chart); every Network
+///     Analyzer chooses its default display.
+/// Running an analysis opens the displays that have something to show; the
+/// Displays menu opens, closes and adds displays. Their settings belong to the
+/// cell (Project::Cell::displays) and are saved with the project.
 /// The last simulation type that was run (spectrum or S-parameters) is repeated
 /// automatically after every change (Simulation > Auto re-run).
 
 #include <map>
+#include <memory>
+#include <set>
 #include <vector>
 
 #include <QMainWindow>
@@ -31,25 +37,24 @@ class QAction;
 class QComboBox;
 class QDockWidget;
 class QPlainTextEdit;
-class QSpinBox;
-class QTabBar;
 class QTimer;
 
 namespace rf {
 
 class CascadePanel;
+class InstrumentDisplay;
+class ProjectTree;
 class PropertyEditor;
 class Ribbon;
-class SParamView;
 class SchematicScene;
 class SchematicView;
-class SpectrumDisplay;
 
 /// \brief Main application window (see the file description).
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
     MainWindow();
+    ~MainWindow() override;
 
     /// \brief Loads a project file (or ":/examples/..." resource). Returns false on failure.
     bool openProjectFile(const QString& path);
@@ -65,12 +70,13 @@ private slots:
     bool saveProjectAs();
     void exportPdf();
     // Cells
-    void newCell();
-    void duplicateCell();
-    void renameCell();
-    void deleteCell();
-    void editSheet();
-    void onCellSelected(int index);
+    void newCell(rf::CellLevel level);
+    void duplicateCell(int index);
+    void renameCell(int index);
+    void deleteCell(int index);
+    void editSheet(int index);
+    void selectCell(int index);
+    void onBlockActivated(rf::Block* block);  ///< Double click: opens the cell behind a Circuit Cell block.
     // Analysis
     void runSimulation();       ///< Time-domain run of the current cell (F5).
     void runNetworkAnalysis();  ///< S-parameter sweep of the current cell (F6).
@@ -78,8 +84,8 @@ private slots:
     void onCircuitEdited();
     /// A block name or parameter changed; `key` says which ("name" for the name).
     void onParameterChanged(const QString& key);
-    /// Rebuilds the spectrum displays and the cascade table from cached data (cheap, no FFT).
-    void updatePlot();
+    /// Redraws the displays and the cascade table from cached data (cheap, no FFT).
+    void updateDisplays();
     /// Recomputes the cached spectrum of every scope (after Run or an FFT size change).
     void recomputeSpectra();
     // Help
@@ -99,6 +105,8 @@ private:
         QString log;
         RunKind lastRun = RunKind::None;
         bool needsFit = true;  ///< Zoom the schematic to fit the first time it is shown.
+        int circuitRevision = 0;  ///< Value of circuitRevision_ when the results were computed.
+        std::set<QString> openDisplays;  ///< Display windows that are open while this cell is shown.
     };
 
     void createLayout();
@@ -106,11 +114,24 @@ private:
     void populateExamplesMenu();
 
     // Display windows
-    SpectrumDisplay* spectrumDisplay(const QString& name);
-    SParamView* networkDisplay(const QString& name);
-    void addBottomDock(QDockWidget* dock);
-    void updateNetworkDisplays();
-    void clearDisplayMarkers();
+    std::set<QString> displayNames();  ///< Displays that exist in the current cell.
+    InstrumentDisplay* display(const QString& name);
+    void removeDisplay(const QString& name);
+    void addDisplay(const QString& prefix);  ///< New display "<prefix> N" chosen by the user.
+    void showDisplay(const QString& name);
+    void onDisplayClosed(const QString& name);
+    void openDisplaysWithTraces(const QString& prefix);
+    void storeDisplays();                    ///< Saves the settings of all displays into the shown cell.
+    void updateDisplayTitles();
+    std::unique_ptr<InstrumentDisplay> createDisplay(const QString& name, const Project::Cell& cell) const;
+    /// Gives a display all the traces of a cell that fit its type.
+    static void feedDisplay(InstrumentDisplay& window, const QString& name, const CellView& view);
+    /// Draws the plot of a display for a graph on the sheet of any cell (the PDF report prints them all).
+    void paintGraph(const SchematicScene* scene, const QString& name, QPainter& painter, const QSize& size);
+    void placeGraph(const QString& name);
+    void showGraphMenu(int graphId, const QPoint& screenPos);
+    bool isOnSheet(const QString& name) const;  ///< The shown cell has a graph of this display.
+    void populateDisplaysMenu();
 
     // Cells
     void addCellView(Project::Cell& cell, bool select);
@@ -119,6 +140,10 @@ private:
     void updateSheetNumbers();
     SchematicScene* currentScene() const;
     CellView* currentView();
+    void refreshTree();
+    void showCell(int index);
+    /// True if the cell uses circuit-level cells that changed after its last run.
+    bool isOutdated(const CellView& view) const;
     const Signal* signalInto(CellView& view, int blockId);
     void simulateCell(CellView& view);
     void computeSpectra(CellView& view);
@@ -133,25 +158,29 @@ private:
 
     Project project_;
     std::vector<CellView> views_;
+    int currentCell_ = -1;     ///< Index of the open cell.
+    int circuitRevision_ = 1;  ///< Counts the edits of circuit-level cells.
     QString currentFile_;
 
     Ribbon* ribbon_ = nullptr;
-    QTabBar* cellTabs_ = nullptr;
+    ProjectTree* tree_ = nullptr;
     SchematicView* view_ = nullptr;
     CascadePanel* cascadePanel_ = nullptr;
     PropertyEditor* properties_ = nullptr;
     QPlainTextEdit* logView_ = nullptr;
     QComboBox* fftSizeCombo_ = nullptr;
-    QSpinBox* rangeSpin_ = nullptr;
     QMenu* examplesMenu_ = nullptr;
+    QMenu* displaysMenu_ = nullptr;
+    QMenu* viewMenu_ = nullptr;
     QAction* autoRunAction_ = nullptr;
+    QAction* runSpectrumAction_ = nullptr;
+    QAction* rotateAction_ = nullptr;
     QTimer* rerunTimer_ = nullptr;
 
-    QDockWidget* bottomAnchor_ = nullptr;  ///< First bottom dock; the others are tabbed with it.
-    std::map<QString, QDockWidget*> spectrumDocks_;
-    std::map<QString, SpectrumDisplay*> spectrumDisplays_;
-    std::map<QString, QDockWidget*> networkDocks_;
-    std::map<QString, SParamView*> networkDisplays_;
+    QDockWidget* logDock_ = nullptr;
+    std::map<QString, InstrumentDisplay*> displays_;  ///< By name; top-level windows owned by this class.
+    std::map<QString, QByteArray> displayGeometry_;   ///< Window placement, kept while a display does not exist.
+    Project::Cell* shownCell_ = nullptr;              ///< Cell whose settings the displays hold.
 };
 
 }  // namespace rf

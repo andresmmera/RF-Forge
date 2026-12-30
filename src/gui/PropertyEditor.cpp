@@ -27,12 +27,15 @@ void PropertyEditor::rebuild() {
     if (!block_) {
         auto* hint = new QLabel(tr("Select a block to edit its properties.\n\n"
                                    "Drag from a green output port to a blue input port to wire blocks. "
-                                   "Connect a Scope to any output to plot the spectrum there."));
+                                   "Connect a Scope to any output to plot the spectrum there.\n\n"
+                                   "In a circuit-level cell, drag from pin to pin (or to a wire), and press R to "
+                                   "rotate the selected components."));
         hint->setWordWrap(true);
         form_->addRow(hint);
         return;
     }
 
+    block_->updateChoices();
     auto* nameEdit = new QLineEdit(block_->name());
     connect(nameEdit, &QLineEdit::textEdited, this, [this](const QString& text) {
         block_->setName(text);

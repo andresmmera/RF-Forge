@@ -20,6 +20,7 @@ public:
 
     /// Shows the editor for `block` (nullptr clears it). Not owned.
     void setBlock(Block* block);
+    Block* block() const { return block_; }
 
 signals:
     /// A name ("name") or parameter value was changed by the user; `key` says which.

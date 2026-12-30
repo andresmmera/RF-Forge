@@ -2,7 +2,7 @@ import json, os
 from lib import *
 
 def examples():
-    lead = 'Nine ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
+    lead = 'Ten ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
     ex = [
      ('01', 'LTE transmitter linearity (ACLR)', 'ui_transmitter_aclr.png', 'Chapters 4, 5',
       'A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
@@ -58,7 +58,14 @@ def examples():
       ['Cell 1: the scope <i>before the LNA</i> (Spectrum 1) shows both signals, 1 GHz apart with the LO exactly between them; the scopes <i>wanted alone</i> and <i>interferer alone</i> (Spectrum 3) show &minus;70.1 and &minus;50.0 dBm. At the IF output (Spectrum 2, absolute channel position 500 MHz) there is a single signal of &minus;19.0 dBm: it is the interferer, amplified by the same gain as the wanted signal would have been (&minus;50 &minus; 3 + 18 &minus; 7 &minus; 2 + 25). The wanted signal, 20 dB weaker, is buried underneath.',
        'Cell 2: the image filter attenuates 2500 MHz by 50 dB (and the wanted signal by its 1.5 dB insertion loss). The IF channel power falls to &minus;40.6 dBm: this is the wanted signal alone (&minus;70 &minus; 3 + 18 &minus; 1.5 &minus; 7 &minus; 2 + 25 = &minus;40.5 dBm). The interferer is now about 30 dB <i>below</i> it. The scope <i>after the image filter</i> (Spectrum 1) shows the image already gone before the mixer.',
        'Cell 3 (F6): without the filter the receiver has two equally sensitive passbands, S21 = +9.4 dB at 3500 MHz and at 2500 MHz, mirror images around the LO. With the filter the image passband is at &minus;42.3 dB while the wanted one is at +7.8 dB: 50 dB of image rejection.'],
-      'Move the LO to 4000 MHz (high-side injection). Where is the image now, and does the filter in front of the mixer still protect the receiver? (The image is at 4500 MHz; the filter at 3500 MHz still removes it.) What happens to the spectrum of the wanted signal at the IF? (It is mirrored.)')]
+      'Move the LO to 4000 MHz (high-side injection). Where is the image now, and does the filter in front of the mixer still protect the receiver? (The image is at 4500 MHz; the filter at 3500 MHz still removes it.) What happens to the spectrum of the wanted signal at the IF? (It is mirrored.)'),
+     ('10', 'Circuit-level cells: LC filter and LNA', 'ui_circuit_cell.png', 'Chapters 1, 5, 7, 10',
+      'A receiver front-end whose band filter and LNA are circuits of components. The project tree shows two system-level cells (the front-end and its S-parameter bench) and two circuit-level ones.',
+      ['Open <i>LC band-pass</i> and press F6: at 2140 MHz the insertion loss is 1.8 dB and S11 is &minus;26 dB; at 1800 MHz the loss is 24 dB. Set the Q of the inductors to 0 (lossless) and see how much of the insertion loss they cause.',
+       'Open <i>Feedback LNA</i> and press F6: the gain is 15.6 dB with S11 near &minus;26 dB, both set by the feedback resistor. Its OIP3, OIP2, OP1dB and noise figure are in the Nonlinear Parameters block.',
+       'Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell.',
+       'Change <code>gm</code> in the LNA circuit and return to <i>Front-end</i>: it is simulated again with the new gain.'],
+      'The LNA is matched when R<sub>f</sub> = g<sub>m</sub> Z<sub>0</sub>&sup2;. Halve both g<sub>m</sub> and R<sub>f</sub>: what gain do you expect, and does the match survive? (S21 = 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;2.5, 8 dB; it does.)')]
     body = ''
     for num, title, shot, chapters, desc, obs, question in ex:
         body += '<h2>%s &mdash; %s</h2><p><i>Chapters: %s.</i> %s</p>' % (num, title, chapters, desc)
@@ -66,6 +73,7 @@ def examples():
         body += callout('try', 'Question', question)
     body += figure(img('ui_image_no_filter.png', 'Image frequency'), 'Example 09, cell 1: without an image filter the interferer at 2500 MHz appears at the 500 MHz IF.') + figure(img('ui_image_with_filter.png', 'Image rejection'), 'Example 09, cell 2: with the image filter the IF contains only the wanted signal.') + figure(img('ui_image_sparams.png', 'Image response'), 'Example 09, cell 3: the receiver listens at 3500 MHz and at the image 2500 MHz.')
     body += figure(img('ui_mixer_products.png', 'Mixer products'), 'Example 08, cell 2: the real-passband mixer creates sum and difference products.')
+    body += figure(img('ui_circuit_cell.png', 'Circuit-level cell'), 'Example 10: the circuit of the LNA with its S-parameters.')
     body += '''<h2>Extra: multiband LTE repeater (not in the menu)</h2>
 <p>The file <code>examples/extra/multiband_lte_repeater.rfproj</code> is not listed under <i>Open example</i>: open it with <b>File &#9656; Open project</b>. It models the downlink path of a <b>two-band repeater</b> with <b>five sources</b>: three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz), each &minus;60 dBm at the donor antenna, with thermal noise.</p>
 <ul>
@@ -94,13 +102,21 @@ NOTES = {
  'Path Loss': 'Radio channel: free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa/UMi/InH. Evaluated per frequency bin; an extra loss parameter covers rain, foliage and margins. The Log warns outside a model\'s validity range.',
  'Scope': 'A transparent spectrum probe connected to any output. <i>Channel / ACLR</i> integrates the wanted channel and 1&ndash;3 adjacent channels per side from presets or custom bandwidths. For real signals the offset is an absolute frequency.',
  'Network Analyzer': 'Output = port 1, input = port 2; wire the device between them. Sweeps S-parameters of the path using each block\'s model or Touchstone file, tracking frequency through mixers.',
+ 'Circuit Cell': 'Uses a circuit-level cell of the same project, chosen by name. Port 1 of the circuit is the input, ports 2, 3 &hellip; are the outputs. The time-domain run filters the signal with the circuit\'s complex transmission and then applies the cell\'s OIP3, OIP2 and OP1dB; the network analyzer uses the full S-parameters. Double-click the block to open the circuit.',
+ 'Coupled Lines': 'Two coupled lines given by their even- and odd-mode impedances and a common length. Line A joins pins 1 and 3, line B pins 2 and 4.',
+ 'Transformer': 'Ideal transformer: primary between pins 1 and 2, secondary between pins 3 and 4.',
+ 'VCCS': 'Current source controlled by the voltage between pins 1 and 2. The current g<sub>m</sub>V flows from pin 3 to pin 4 inside the source. The core of a transistor\'s small-signal model.',
+ 'S-Parameter File': 'A component measured or simulated elsewhere. The extension of the file (.s1p, .s2p, .s3p &hellip;) sets the number of pins.',
+ 'Port': 'A terminal of the circuit. Ports are numbered 1, 2, 3 &hellip; without gaps (nine at most), each with its reference impedance.',
+ 'S-Parameter Sweep': 'Frequency range, number of points and network display of the results of a circuit-level cell. Several sweeps can be in one cell.',
+ 'Nonlinear Parameters': 'Output-referred OIP3, OIP2 and OP1dB of a circuit-level cell, and its noise figure. They have no effect on the S-parameters: they are used by the Circuit Cell block. With <i>Linear</i> the cell has no distortion; <i>From the losses</i> computes the noise figure of a passive circuit.',
 }
 
 def blockref():
     lead = 'Every block, its ports and parameters. This page is generated from the program\'s own block catalog, so it always matches the code.'
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blocks.json')
     blocks = json.load(open(path))
-    body = '<p>All blocks that have an input also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
+    body = '<p>All system-level blocks that have an input (except the network analyzer and the circuit cell) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
     for b in blocks:
         ports = '%d input%s, %d output%s' % (b['inputs'], '' if b['inputs'] == 1 else 's', b['outputs'], '' if b['outputs'] == 1 else 's')
         body += '<h2 id="%s">%s</h2><p><i>%s &#9656; %s &middot; %s</i></p><p>%s</p>' % (b['type'].replace(' ', '-'), b['type'], b['tab'], b['group'], ports, NOTES.get(b['type'], b['tooltip']))
@@ -120,7 +136,7 @@ def blockref():
 def internals():
     lead = 'How the simulator is built, what it assumes, where it stops being valid, and how to add your own block.'
     arch = svg_boxes(760, 250, [
-        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nSpectrumPlot, MarkerPanel,\nSParamView, SmithChart,\nReportExporter', fill='#d6eaf8'),
+        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart),\nReportExporter', fill='#d6eaf8'),
         dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nCascadeAnalysis', fill='#fcf3cf'),
         dict(x=530, y=30, w=210, h=190, text='DSP\n\nFft, Spectrum (Welch)\nAmplifierModel, Noise\nOfdmGenerator, Touchstone\nFrequencyResponse, TwoPort,\nChannelMeasurement', fill='#d5f5e3')],
         arrows=[(230, 125, 275, 125, 'uses'), (485, 125, 530, 125, 'uses')])
@@ -161,7 +177,7 @@ protected:
 <h2>Architecture</h2>
 ''' + figure(arch, 'Three layers. The core and DSP libraries depend only on QtCore, so the engine can be tested and run without a GUI (the unit tests and the example generator do exactly that).') + table(['Folder', 'Content'], [
  ['<code>src/dsp</code>', 'FFT, Welch spectrum, amplifier model, noise, OFDM generator, Touchstone reader, frequency-response helper, two-port cascade, channel measurement'],
- ['<code>src/core</code>', 'Block base class, Circuit (blocks + wires with ports), Project (cells + title blocks), Simulator, NetworkAnalysis, CascadeAnalysis, BlockFactory (catalog)'],
+ ['<code>src/core</code>', 'Block base class, Circuit (blocks + wires with ports), Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver (circuit-level cells), CascadeAnalysis, BlockFactory (catalog)'],
  ['<code>src/blocks</code>', 'One class per block type'],
  ['<code>src/gui</code>', 'Main window, ribbon, schematic scene and items (sheet, grid, title block), plots, panels, report exporter'],
  ['<code>tests</code>', 'Unit tests of the engine, including every shipped example'],
@@ -184,9 +200,10 @@ protected:
  ['Mixer', 'Difference mode: if the simulated window contains the LO, components on both sides fold onto |f - LO| (image included); otherwise single-sideband translation. No LO phase noise, leakage or spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled; an image outside the window does not exist. Put the interferer in the window with a combiner'],
  ['Noise', 'White, Gaussian, added per block (Friis model)', 'No 1/f noise, no phase noise'],
  ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
+ ['Circuit cell in a system', 'Linear response of the circuit followed by one memoryless nonlinearity; 50 &Omega; on both sides', 'Distortion is not filtered by the output network of the circuit; mismatch between blocks appears only in the network analyzer'],
  ['Splitter / combiner', 'Ideal power division; outputs independent. Combiner inputs with different windows are resampled onto their union (Kaiser-windowed sinc, 32 taps)', 'Port isolation exists only in the S-parameter model; the combined window is limited to 16 M samples'],
  ['Filters', 'Butterworth, Chebyshev I/II and elliptic magnitude masks, zero phase', 'No group delay; band-stop masks use the lowpass-to-bandstop mapping'],
- ['Displays and re-run', 'Each scope / analyzer selects a display window; the last analysis is repeated 0.3 s after a change', 'Heavy simulations may feel slow with auto re-run on: switch it off in the Simulation menu'],
+ ['Displays and re-run', 'Each scope / analyzer selects a default display window, and each display can add any other trace of the cell; the last analysis is repeated 0.3 s after a change', 'Heavy simulations may feel slow with auto re-run on: switch it off in the Simulation menu'],
  ['OFDM source', 'Correct occupancy, spacing, QAM, CP; no reference signals or windowing', 'Intrinsic ACLR about 41 dB'],
  ['Propagation', 'Large-scale path loss only', 'No fading, Doppler, delay spread, MIMO'],
  ['Spectrum', 'Hann-windowed Welch estimate', 'Dynamic range limited by leakage and FFT size'],

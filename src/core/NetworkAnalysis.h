@@ -9,6 +9,9 @@
 /// contributes its Block::twoPortBetween() model (or its Touchstone file); the
 /// path is cascaded including reflections between blocks, at every sweep
 /// frequency. Mixers translate the frequency along the path.
+///
+/// In a circuit-level cell the circuit between its ports is solved instead (see
+/// CircuitSolver), once for every S-Parameter Sweep block.
 
 #include <vector>
 
@@ -23,7 +26,17 @@ struct SParamSweep {
     int analyzerId = 0;
     QString analyzerName;
     std::vector<double> freqHz;
-    std::vector<Complex> s11, s21, s12, s22;
+    int ports = 2;
+    std::vector<std::vector<Complex>> data;  ///< [(row - 1) * ports + col - 1][point]
+
+    /// S(row, col) versus frequency; ports are numbered from 1.
+    const std::vector<Complex>& s(int row, int col) const { return data[static_cast<std::size_t>((row - 1) * ports + col - 1)]; }
+    /// Appends one frequency; `matrix` is row-major.
+    void append(double f, const std::vector<Complex>& matrix) {
+        freqHz.push_back(f);
+        data.resize(matrix.size());
+        for (std::size_t i = 0; i < matrix.size(); ++i) data[i].push_back(matrix[i]);
+    }
 };
 
 /// \brief Sweeps and log produced by runNetworkAnalysis().

@@ -48,10 +48,15 @@ figcaption { font-size:14px; color:var(--muted); margin-top:6px; }
 <h2>The Network Analyzer block</h2>
 <ul>
 <li>Its <b>output is port 1</b> (the stimulus), its <b>input is port 2</b>. Wire the output &rarr; device &rarr; input: the loop through the device under test.</li>
-<li>Set start, stop and number of points, and press <kbd>F6</kbd>. The <i>Network analyzer</i> tab shows S11, S21, S12, S22 as <b>magnitude</b>, <b>phase</b> or <b>Smith chart</b>, with markers (peak, min, band) like the spectrum.</li>
+<li>Set start, stop and number of points, and press <kbd>F6</kbd>. The <i>Network 1</i> window shows S11, S21, S12, S22 as <b>magnitude</b>, <b>phase</b> or <b>Smith chart</b>, with markers (peak, min, band) like the spectrum.</li>
 <li>Branches that leave the path (unused splitter outputs) are treated as matched terminations. Mixers translate the frequency along the path (the x axis stays the input frequency).</li>
 <li>The analyzer itself does not accept a Touchstone file: it is the instrument that <i>measures</i> S-parameters, so it has none of its own. Amplifier, attenuator, filter, line, isolator, splitter, combiner, coupler, diplexer, mixer, antenna and path loss all have an S-parameter model. Return-loss and isolation parameters of these models affect the analyzer only, not the time-domain run.</li>
 </ul>
+<h2>Circuit-level cells</h2>
+<p>In a circuit-level cell the S-parameters are those of the whole circuit between its <b>Ports</b>, found by nodal analysis: the program writes Kirchhoff's current law for every net and the equations of every component, applies a wave to each port in turn and reads the waves that come out. Any topology is allowed, with one to nine ports, each with its own reference impedance.</p>
+<ul><li>Inductors and capacitors have an optional quality factor, constant with frequency. Lines are given by their impedance and an electrical or physical length, with a loss that grows with &radic;f.</li>
+<li>An S-parameter file may have any number of ports: the number in its extension (.s3p &hellip;) sets the pins of the component. Its reference impedance is taken into account.</li>
+<li>When the cell is used in a system-level cell its S-parameters are referred to 50 &Omega;. Port 1 is the input and the other ports are outputs.</li></ul>
 <h2>Touchstone files</h2>
 <p><b>Every block with an input accepts a Touchstone file</b> (the network analyzer is the exception: it measures them). In <i>Properties &#9656; S-parameters</i> choose <i>Touchstone file</i> and select a <code>.s2p</code> (or <code>.s1p</code>, <code>.s3p</code>, &hellip;) file. The file replaces the built-in model: the network analyzer uses its S11/S21/S12/S22; the time-domain run uses its S21 as the block's complex frequency response (magnitude <i>and</i> phase). For nonlinear blocks (amplifier, mixer) the file sets the gain and its flatness, while compression and intercept points still come from the datasheet-style parameters. Relative file paths are resolved against the project's folder.</p>
 <pre>! 5G NR n78 band-pass filter - synthetic example data

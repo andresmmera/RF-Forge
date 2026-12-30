@@ -1,36 +1,33 @@
 #include "gui/SpectrumDisplay.h"
 
-#include <QHBoxLayout>
-#include <QSplitter>
 #include <QTabWidget>
-
-#include "gui/MarkerPanel.h"
 
 namespace rf {
 
-SpectrumDisplay::SpectrumDisplay(QWidget* parent) : QWidget(parent) {
-    plot_ = new SpectrumPlot;
-    markers_ = new MarkerPanel(plot_);
+SpectrumDisplay::SpectrumDisplay(double rangeDb) : InstrumentDisplay({true, 0.0, rangeDb}) {
     channels_ = new ChannelPanel;
-
-    auto* side = new QTabWidget;
-    side->setMinimumWidth(430);
-    side->addTab(markers_, tr("Markers"));
-    side->addTab(channels_, tr("Channel / ACLR"));
-
-    auto* splitter = new QSplitter(Qt::Horizontal);
-    splitter->addWidget(plot_);
-    splitter->addWidget(side);
-    splitter->setStretchFactor(0, 5);
-    splitter->setStretchFactor(1, 4);
-    splitter->setSizes({800, 600});
-
-    auto* layout = new QHBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(splitter);
+    side_->addTab(channels_, tr("Channel / ACLR"));
+    rebuild();
 }
 
-void SpectrumDisplay::setTraces(const QVector<SpectrumPlot::Trace>& traces, const QVector<ScopeMeasurement>& measurements) {
+void SpectrumDisplay::setSources(const QVector<Source>& sources) {
+    sources_ = sources;
+    rebuild();
+}
+
+void SpectrumDisplay::rebuild() {
+    QVector<Entry> entries;
+    QVector<SpectrumPlot::Trace> traces;
+    QVector<ScopeMeasurement> measurements;
+    for (const Source& s : sources_) {
+        entries.append({QString::number(s.trace.id), s.trace.label, s.trace.color, s.shownByDefault});
+        if (!isShown(entries.last())) continue;
+        traces.append(s.trace);
+        measurements += s.measurements;
+    }
+    setEntries(entries);
+    plot_->setPlaceholderText(sources_.isEmpty() ? tr("Add Scope blocks, connect them to any output, then press Run (F5).")
+                                                 : tr("Tick a trace in the Traces list to draw it here."));
     plot_->setTraces(traces);
     channels_->setMeasurements(measurements);
 }

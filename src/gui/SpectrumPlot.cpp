@@ -14,6 +14,7 @@ namespace rf {
 namespace {
 
 constexpr int kGrabPixels = 8;  ///< How close a click must be to grab a marker.
+constexpr double kMinZoom = 1e-4;   ///< Narrowest view, as a fraction of the full span.
 
 /// Rounds a raw tick step to 1, 2 or 5 times a power of ten.
 double niceStep(double range, int targetTicks) {
@@ -31,7 +32,7 @@ int decimalsForStep(double stepHz) {
 
 }  // namespace
 
-SpectrumPlot::SpectrumPlot(QWidget* parent) : QWidget(parent) {
+SpectrumPlot::SpectrumPlot(QWidget* parent) : PlotCanvas(parent) {
     setMinimumHeight(240);
     setMouseTracking(true);
 }
@@ -45,10 +46,28 @@ void SpectrumPlot::setTraces(const QVector<Trace>& traces) {
     emit markersChanged();  // readings may have changed
 }
 
-void SpectrumPlot::setDynamicRangeDb(double db) {
-    dynamicRangeDb_ = db;
+void SpectrumPlot::setYScale(const YScale& scale) {
+    yScale_ = scale;
     updateRanges();
     update();
+}
+
+void SpectrumPlot::setFrequencyRange(double lo, double hi) {
+    if (!(hi > lo)) return;
+    if (!traces_.isEmpty()) {
+        if (hi <= dataMin_ || lo >= dataMax_ || hi - lo < (dataMax_ - dataMin_) * kMinZoom) return;
+    }
+    viewMin_ = lo;
+    viewMax_ = hi;
+    zoomed_ = true;
+    update();
+    emit scaleChanged();
+}
+
+void SpectrumPlot::showFullSpan() {
+    resetZoom();
+    update();
+    emit scaleChanged();
 }
 
 void SpectrumPlot::setYAxis(const QString& unit, const QString& note, bool fitToData) {
@@ -72,8 +91,16 @@ void SpectrumPlot::updateRanges() {
         low = std::min(low, *std::min_element(t.spectrum.powerDbm.begin(), t.spectrum.powerDbm.end()));
         first = false;
     }
-    if (first) return;
-    if (fitY_) {  // span the data with a little head-room, on round numbers
+    if (first) {  // no data: only a fixed scale is known
+        if (!yScale_.automatic) yMax_ = yScale_.top;
+        if (!yScale_.automatic || !fitY_) yMin_ = yMax_ - yScale_.range;
+        emit scaleChanged();
+        return;
+    }
+    if (!yScale_.automatic) {
+        yMax_ = yScale_.top;
+        yMin_ = yMax_ - yScale_.range;
+    } else if (fitY_) {  // span the data with a little head-room, on round numbers
         const double span = std::max(peak - low, 1.0);
         const double pad = 0.1 * span;
         const double step = niceStep(span + 2 * pad, 8);
@@ -81,10 +108,11 @@ void SpectrumPlot::updateRanges() {
         yMax_ = std::ceil((peak + pad) / step) * step;
     } else {
         yMax_ = std::ceil((peak + 3.0) / 10.0) * 10.0;
-        yMin_ = yMax_ - dynamicRangeDb_;
+        yMin_ = yMax_ - yScale_.range;
     }
     // Keep the user's zoom across re-runs unless it no longer overlaps the data.
     if (!zoomed_ || viewMax_ <= dataMin_ || viewMin_ >= dataMax_) resetZoom();
+    emit scaleChanged();
 }
 
 void SpectrumPlot::resetZoom() {
@@ -116,6 +144,13 @@ SpectrumPlot::Reading SpectrumPlot::reading(int i) const {
     r.levelDbm = t->spectrum.powerDbm[bin];
     r.color = t->color;
     return r;
+}
+
+void SpectrumPlot::setMarkers(const QVector<Marker>& markers) {
+    markers_ = markers.first(std::min<qsizetype>(markers.size(), kMaxMarkers));
+    selected_ = static_cast<int>(markers_.size()) - 1;
+    update();
+    emit markersChanged();
 }
 
 void SpectrumPlot::addMarker() {
@@ -202,7 +237,7 @@ int SpectrumPlot::markerNear(int pixelX) const {
 
 // ---- Coordinates --------------------------------------------------------------
 
-QRect SpectrumPlot::plotRect() const { return QRect(58, 12, width() - 70, height() - 52); }
+QRect SpectrumPlot::plotRect() const { return QRect(58, 12, canvasSize().width() - 70, canvasSize().height() - 52); }
 
 double SpectrumPlot::xToPixel(double f) const {
     const QRect r = plotRect();
@@ -221,37 +256,39 @@ double SpectrumPlot::yToPixel(double dbm) const {
 
 // ---- Painting ------------------------------------------------------------------
 
-void SpectrumPlot::paintEvent(QPaintEvent*) {
-    QPainter p(this);
+void SpectrumPlot::paintPlot(QPainter& p) {
+    const QRect canvas(QPoint(0, 0), canvasSize());
     p.setRenderHint(QPainter::Antialiasing);
     p.setFont(pixelFont(11));
-    p.fillRect(rect(), palette().color(QPalette::Base));
+    p.fillRect(canvas, canvasColor(QPalette::Base));
     if (traces_.isEmpty()) {
-        p.setPen(palette().color(QPalette::PlaceholderText));
-        p.drawText(rect(), Qt::AlignCenter, placeholder_);
+        p.setPen(canvasColor(QPalette::PlaceholderText));
+        p.drawText(canvas.adjusted(12, 0, -12, 0), Qt::AlignCenter | Qt::TextWordWrap, placeholder_);
         return;
     }
     drawAxes(p);
     drawTraces(p);
     drawLegend(p);
     drawMarkers(p);
-    drawCursor(p);
+    if (onSheet()) drawReadings(p);
+    else drawCursor(p);
 }
 
 void SpectrumPlot::drawAxes(QPainter& p) const {
     const QRect r = plotRect();
-    const QColor text = palette().color(QPalette::Text);
+    const QColor text = canvasColor(QPalette::Text);
     QColor grid = text;
     grid.setAlpha(40);
 
     const double yStep = niceStep(yMax_ - yMin_, 10);
+    const int yDecimals = std::clamp(static_cast<int>(std::ceil(-std::log10(yStep) - 1e-9)), 0, 3);
     for (double y = std::ceil(yMin_ / yStep) * yStep; y <= yMax_ + 1e-9; y += yStep) {
         const double py = yToPixel(y);
         p.setPen(grid);
         p.drawLine(QPointF(r.left(), py), QPointF(r.right(), py));
         p.setPen(text);
         p.drawText(QRectF(0, py - 8, r.left() - 4, 16), Qt::AlignRight | Qt::AlignVCenter,
-                   QString::number(y, 'f', 0));
+                   QString::number(y, 'f', yDecimals));
     }
     const double xStep = niceStep((viewMax_ - viewMin_) / 1e6, 8) * 1e6;
     const int decimals = decimalsForStep(xStep);
@@ -288,10 +325,24 @@ void SpectrumPlot::drawTraces(QPainter& p) const {
         }
     }
     for (const Trace& t : traces_) {
+        const auto& f = t.spectrum.freqHz;
+        const auto& power = t.spectrum.powerDbm;
+        // Where many points share a pixel column only its first, lowest, highest and last are drawn:
+        // it looks the same, and the schematic and the PDF stay light.
         QPolygonF line;
-        line.reserve(static_cast<int>(t.spectrum.freqHz.size()));
-        for (std::size_t i = 0; i < t.spectrum.freqHz.size(); ++i) {
-            line << QPointF(xToPixel(t.spectrum.freqHz[i]), yToPixel(t.spectrum.powerDbm[i]));
+        for (std::size_t i = 0; i < f.size();) {
+            const double column = std::floor(2.0 * xToPixel(f[i]));  // half a pixel: graphs may be magnified
+            std::size_t end = i, low = i, high = i;
+            for (; end < f.size() && std::floor(2.0 * xToPixel(f[end])) == column; ++end) {
+                if (power[end] < power[low]) low = end;
+                if (power[end] > power[high]) high = end;
+            }
+            std::size_t previous = f.size();
+            for (std::size_t k : {i, std::min(low, high), std::max(low, high), end - 1}) {
+                if (k != previous) line << QPointF(xToPixel(f[k]), yToPixel(power[k]));
+                previous = k;
+            }
+            i = end;
         }
         p.setPen(QPen(t.color, 1.3));
         p.drawPolyline(line);
@@ -306,7 +357,7 @@ void SpectrumPlot::drawLegend(QPainter& p) const {
         const int x = plotRect().right() - fm.horizontalAdvance(t.label) - 28;
         p.setPen(QPen(t.color, 3));
         p.drawLine(x, y + 7, x + 16, y + 7);
-        p.setPen(palette().color(QPalette::Text));
+        p.setPen(canvasColor(QPalette::Text));
         p.drawText(x + 22, y + fm.ascent(), t.label);
         y += fm.height() + 2;
     }
@@ -315,8 +366,8 @@ void SpectrumPlot::drawLegend(QPainter& p) const {
 void SpectrumPlot::drawMarkers(QPainter& p) const {
     const QRect r = plotRect();
     p.save();
-    p.setClipRect(QRect(r.left() - 1, 0, r.width() + 2, height()));  // horizontal clip only
-    const QColor text = palette().color(QPalette::Text);
+    p.setClipRect(QRect(r.left() - 1, 0, r.width() + 2, canvasSize().height()));  // horizontal clip only
+    const QColor text = canvasColor(QPalette::Text);
     for (int i = 0; i < markers_.size(); ++i) {
         const Reading rd = reading(i);
         if (!rd.valid) continue;
@@ -345,7 +396,7 @@ void SpectrumPlot::drawCursor(QPainter& p) const {
     if (cursorX_ < r.left() || cursorX_ > r.right() || dragging_) return;
 
     const double freq = pixelToFreq(cursorX_);
-    p.setPen(QPen(palette().color(QPalette::Text), 1, Qt::DashLine));
+    p.setPen(QPen(canvasColor(QPalette::Text), 1, Qt::DashLine));
     p.drawLine(cursorX_, r.top(), cursorX_, r.bottom());
 
     const QFontMetrics fm(pixelFont(11));
@@ -358,6 +409,20 @@ void SpectrumPlot::drawCursor(QPainter& p) const {
         p.setPen(t.color);
         p.drawText(r.left() + 6, y + fm.ascent(),
                    QString("%1 %2").arg(t.spectrum.powerDbm[nearestBin(t.spectrum, freq)], 0, 'f', 1).arg(yUnit_));
+    }
+}
+
+void SpectrumPlot::drawReadings(QPainter& p) const {
+    const QFontMetrics fm(pixelFont(11));
+    int y = plotRect().top() + 6;
+    const int decimals = yUnit_ == "deg" ? 1 : 2;
+    for (int i = 0; i < markers_.size(); ++i) {
+        const Reading r = reading(i);
+        if (!r.valid) continue;
+        p.setPen(r.color);
+        p.drawText(plotRect().left() + 6, y + fm.ascent(),
+                   QString("M%1  %2 MHz  %3 %4").arg(i + 1).arg(r.freqHz / 1e6, 0, 'f', 3).arg(r.levelDbm, 0, 'f', decimals).arg(yUnit_));
+        y += fm.height() + 2;
     }
 }
 
@@ -388,10 +453,7 @@ void SpectrumPlot::mouseReleaseEvent(QMouseEvent*) {
     update();
 }
 
-void SpectrumPlot::mouseDoubleClickEvent(QMouseEvent*) {
-    resetZoom();
-    update();
-}
+void SpectrumPlot::mouseDoubleClickEvent(QMouseEvent*) { showFullSpan(); }
 
 void SpectrumPlot::wheelEvent(QWheelEvent* event) {
     if (traces_.isEmpty()) return;
@@ -399,13 +461,14 @@ void SpectrumPlot::wheelEvent(QWheelEvent* event) {
     const double factor = std::pow(0.85, event->angleDelta().y() / 120.0);  // wheel up = zoom in
     double lo = anchor - (anchor - viewMin_) * factor;
     double hi = anchor + (viewMax_ - anchor) * factor;
-    if (hi - lo < (dataMax_ - dataMin_) * 1e-4) return;  // do not zoom past ~10000x
+    if (hi - lo < (dataMax_ - dataMin_) * kMinZoom) return;  // do not zoom past ~10000x
     lo = std::max(lo, dataMin_);
     hi = std::min(hi, dataMax_);
     viewMin_ = lo;
     viewMax_ = hi;
     zoomed_ = (lo > dataMin_ || hi < dataMax_);
     update();
+    emit scaleChanged();
 }
 
 void SpectrumPlot::leaveEvent(QEvent*) {

@@ -47,6 +47,7 @@
 /// ------------------------------------------------------------------------
 
 #include <QString>
+#include <QStringList>
 
 #include "core/Signal.h"
 
@@ -92,5 +93,9 @@ private:
     double b2_ = 0.0, b3_ = 0.0, b5_ = 0.0;
     double clipPositive_ = 0.0, clipNegative_ = 0.0;  ///< Input limits (infinity = none).
 };
+
+/// \brief Passes a signal through the model: real-passband or envelope response, whichever fits the
+/// signal. Notes about products that cannot be shown go to `log`.
+Signal amplifySignal(const Signal& in, const AmplifierModel& model, QStringList& log);
 
 }  // namespace rf

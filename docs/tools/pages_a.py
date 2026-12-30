@@ -42,10 +42,11 @@ def getting_started():
 <figure>''' + img('ui_5g_receiver_cascade.png', 'Receiver example') + '''<figcaption>The 5G receiver example after pressing Run, with the Cascade tab open.</figcaption></figure>
 ''' + table(['Area', 'What it is'], [
  ['<b>Ribbon</b> (top)', 'Tabs <i>Sources &amp; Gain</i>, <i>Passive</i>, <i>Radio</i>, <i>Instruments</i> with the block symbols. Click a symbol to place the block in the middle of the view. Hover for a description.'],
- ['<b>Cell tabs</b>', 'A project contains several <i>cells</i>, each with its own schematic sheet. <b>+</b> adds one; right-click a tab to rename, edit the title block, duplicate or delete. Typical use: one cell for the transmit chain, one for an S-parameter test bench.'],
+ ['<b>Project tree</b> (left)', 'A project contains several <i>cells</i>, each with its own schematic sheet, in two groups: <i>System level</i> and <i>Custom blocks</i>. A <b>system-level</b> cell is a block diagram of matched blocks; a custom block is a <b>circuit-level</b> cell, a circuit of components that gives S-parameters. Click a cell to open it, expand it to see its blocks, click a block to select it. <i>+ System cell</i> and <i>+ Circuit cell</i> add one; right-click a cell to rename, duplicate or delete it, or to edit its title block.'],
  ['<b>Schematic sheet</b>', 'An engineering drawing: double border with zone references (1, 2, 3 &hellip; and A, B, C &hellip;), a 5 mm dot grid (20 px) with a cross every 25 mm, and a <b>title block</b> at the bottom right (title, company, author, date, revision, sheet number, comment). Double-click the title block or press <kbd>F4</kbd> to edit it.'],
  ['<b>Properties</b> (right)', 'Edits the selected block: name, parameters, and the S-parameter source (built-in model or Touchstone file).'],
- ['<b>Display windows</b> (bottom)', 'The instruments. <i>Spectrum 1&hellip;6</i> show scope traces with markers and a channel / ACLR table; <i>Network 1&hellip;4</i> show S-parameters (magnitude, phase, Smith chart); <i>Cascade</i> and <i>Log</i> are shared. They are tabbed by default: <b>drag a tab out</b> to get a separate window, or drop it next to another to see both at once.'],
+ ['<b>Cascade</b> and <b>Log</b> (bottom)', 'The gain / noise figure budget and the messages of the last run. Drag the edge to resize, or hide them (and the properties) in the <i>View</i> menu to give the schematic more room.'],
+ ['<b>Display windows</b> (separate)', 'The instruments, each in a window of its own that can be moved, resized or put on a second monitor. <i>Spectrum 1, 2 &hellip;</i> show scope traces with a channel / ACLR table; <i>Network 1, 2 &hellip;</i> show S-parameters (magnitude, phase, Smith chart). Pressing Run opens the ones that have something to show; the <i>Displays</i> menu opens, closes and adds them.'],
 ])
     body += '''<h2>Building your first system</h2>
 <ol>
@@ -62,21 +63,34 @@ def getting_started():
 <ul><li>An <b>output</b> may drive several inputs (a lossless junction). An <b>input</b> accepts exactly one wire.</li>
 <li>Blocks with several ports (splitter, combiner, coupler, diplexer) show port numbers. Changing the number of splitter outputs adds or removes ports; wires on removed ports disappear.</li>
 <li>Delete: select blocks or wires and press <kbd>Delete</kbd> while the schematic has the focus.</li></ul>
+<h2>Circuit-level cells</h2>
+<p>Use a circuit-level cell for a filter, a matching network or an amplifier stage that you want to describe with components. A new one contains two <b>Ports</b>, an <b>S-Parameter Sweep</b> and the <b>Nonlinear Parameters</b> of the cell.</p>
+<ol>
+<li>Click <b>+ Circuit cell</b> in the project tree. The ribbon now shows components: R, L, C, transformer, transmission line, stub, coupled lines, controlled source, S-parameter file, port and ground. The sweep and the nonlinear parameters are on the page <i>Analysis</i>.</li>
+<li>Click components to place them, press <kbd>R</kbd> to rotate, and drag from pin to pin to wire them. Pins have no direction and accept any number of wires; a wire can also end on another wire. A hollow red pin is not connected.</li>
+<li>Set the frequency range in the sweep block and press <kbd>F6</kbd>: the S-parameters appear in its network display. There is no spectrum at this level.</li>
+<li>To use the circuit in a system, open a system-level cell, right-click the circuit in the tree and choose <i>Place in the open system cell</i> (or add a <b>Circuit Cell</b> block from the ribbon and select the cell in its properties). Double-click the block to open its circuit.</li>
+</ol>
+<p>S-parameters are linear, so OIP3, OIP2, OP1dB and the noise figure of the circuit cannot come from them. Enter them in the <b>Nonlinear Parameters</b> block: they are used when the cell is part of a system. Leave it <i>Linear</i> for passive circuits; their noise figure is then computed from their losses.</p>
 <h2>Instruments</h2>
 <ul>
 <li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer.</li>
 <li><b>Channel / ACLR set-up.</b> A scope measures the channel at a position that is either an <i>offset from the window centre</i> or an <i>absolute frequency</i> (property <i>Channel position is</i>). Use the absolute frequency after a mixer or a combiner, where the window centre is not where you expect the signal.</li>
 <li><b>Auto re-run</b> (toolbar and <i>Simulation</i> menu, on by default): the <i>last analysis you ran</i> in the cell (spectrum or S-parameters) is repeated automatically about 0.3 s after any change: a parameter, a wire, a new or deleted block. Changes that only affect presentation (block names, display choice, show/hide, channel measurement set-up) just redraw. Switch it off for very heavy simulations and press F5/F6 yourself.</li>
-<li><b>Several displays.</b> Give scopes different <i>Display</i> values to separate signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz): displays are created when a scope uses them and disappear when none does. Network Analyzers choose among <i>Network 1&hellip;4</i> the same way. Each display has its own markers and zoom.</li>
-<li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size. <b>Range</b> sets the vertical span.</li>
+<li><b>Several displays.</b> The <i>Display</i> property of a scope or network analyzer selects the window where its trace appears by default, which separates signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz). <i>Displays &#9656; New spectrum display</i> and <i>New network display</i> add empty windows.</li>
+<li><b>Traces.</b> Every display lists all the scopes (or S-parameters) of the cell in its <i>Traces</i> tab. Tick the ones to draw; the same trace can be in several displays, for example once at full span and once zoomed in.</li>
+<li><b>Scale.</b> The row above each plot sets the scale of that display only. <i>Auto Y</i> follows the data; type a <i>Top</i> level to fix the axis, and a <i>Range</i> for the vertical span. <i>Start</i> and <i>Stop</i> set the frequency range, <i>Full span</i> shows everything. Magnitude and phase of a network display keep separate vertical scales.</li>
+<li><b>Graphs on the sheet.</b> <i>Spectrum Graph</i> and <i>Network Graph</i> in the ribbon (page <i>Instruments</i>, or <i>Analysis</i> in a circuit-level cell), or <i>Place in schematic</i> in a display window, put a graph on the schematic. Drag it to move it, drag its bottom right corner to resize it, and press <kbd>Delete</kbd> to remove it. It is a live picture of a display, with its traces, scale and marker values: double-click it to open the display and change them, or right-click it to show another display. Run does not open the window of a display that is on the sheet. Graphs are printed with the schematic in the PDF report.</li>
+<li>Traces, scale and markers of each display belong to the cell and are saved with the project.</li>
+<li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size.</li>
 <li><b>Markers</b>: click the plot to place one, drag to move, type a frequency in the table, or use <i>Peak</i>, <i>Min</i>, <i>&#9664; Peak</i>, <i>Peak &#9654;</i>. The table also shows the band power between marker 1 and 2.</li>
-<li><b>Zoom</b> the spectrum with the mouse wheel, double-click to reset. In the schematic use <kbd>Ctrl</kbd>+wheel, or <b>View</b> menu (<kbd>Ctrl</kbd>+<kbd>9</kbd> zoom to content, <kbd>Ctrl</kbd>+<kbd>0</kbd> whole sheet).</li>
+<li><b>Zoom</b> a plot with the mouse wheel, double-click to reset. In the schematic use <kbd>Ctrl</kbd>+wheel, or <b>View</b> menu (<kbd>Ctrl</kbd>+<kbd>9</kbd> zoom to content, <kbd>Ctrl</kbd>+<kbd>0</kbd> whole sheet).</li>
 </ul>
-<figure>''' + img('ui_repeater_displays.png', 'Display windows') + '''<figcaption>The multiband repeater example: five sources combined, three spectrum displays (tabs along the bottom: Spectrum 1, 2, 3; Network 1; Cascade; Log) and the Auto re-run button in the toolbar.</figcaption></figure>
+<figure>''' + img('ui_repeater_displays.png', 'Display windows') + '''<figcaption>The multiband repeater example: five sources combined, with one of its three spectrum displays in front of the schematic.</figcaption></figure>
 <h2>Projects, examples, reports</h2>
 <ul>
-<li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) and the FFT/range settings in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
-<li><b>File &#9656; Open example</b> lists the nine shipped examples (chapter 11). They are embedded in the program.</li>
+<li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
+<li><b>File &#9656; Open example</b> lists the ten shipped examples (chapter 11). They are embedded in the program.</li>
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>
@@ -84,7 +98,7 @@ def getting_started():
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
  ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
- ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Export PDF report'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic']])
+ ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Export PDF report'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['R', 'Rotate the selected components (circuit-level cells)']])
     return lead, body
 
 def units():

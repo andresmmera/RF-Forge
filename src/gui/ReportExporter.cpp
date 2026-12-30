@@ -216,12 +216,14 @@ void writeBlocks(Report& r, const ReportCellData& d, int number) {
     for (const Connection& c : d.cell->circuit.connections()) {
         const Block* from = d.cell->circuit.block(c.fromBlock);
         const Block* to = d.cell->circuit.block(c.toBlock);
-        wires.push_back({from->name() + " : " + from->outputName(c.fromPort), to->name() + " : " + to->inputName(c.toPort)});
+        auto pinName = [](const Block* b, const Pin& p) { return b->name() + " : " + (p.isOutput ? b->outputName(p.index) : b->inputName(p.index)); };
+        wires.push_back({pinName(from, c.start()), pinName(to, c.end())});
     }
     if (!wires.empty()) {
         r.gap(10);
         r.paragraph("Connections", 24, true);
-        r.table({"From (output)", "To (input)"}, {700, 700}, wires, 17);
+        const bool circuit = d.cell->circuit.level() == CellLevel::Circuit;
+        r.table(circuit ? QStringList{"Pin", "Pin"} : QStringList{"From (output)", "To (input)"}, {700, 700}, wires, 17);
     }
 }
 
@@ -333,25 +335,24 @@ void writeScopes(Report& r, const ReportCellData& d, int number) {
 
 void writeNetwork(Report& r, const ReportCellData& d, int number) {
     if (!d.network || d.network->sweeps.empty()) return;
-    static const char* names[4] = {"S11", "S21", "S12", "S22"};
-    static const char* colors[4] = {"#1f77b4", "#d62728", "#2ca02c", "#ff7f0e"};
+    static const QList<QColor> colors = {"#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#8c564b", "#e377c2", "#17becf", "#bcbd22"};
     for (const SParamSweep& sweep : d.network->sweeps) {
         r.newPage();
         r.heading(QString("%1. %2 — S-parameters (%3)").arg(number).arg(d.cell->name, sweep.analyzerName), 30);
-        const std::vector<Complex>* data[4] = {&sweep.s11, &sweep.s21, &sweep.s12, &sweep.s22};
-
         QVector<SpectrumPlot::Trace> traces;
         QVector<SmithChart::Curve> curves;
-        for (int p = 0; p < 4; ++p) {
+        for (int p = 0; p < sweep.ports * sweep.ports; ++p) {
+            const int row = p % sweep.ports + 1, column = p / sweep.ports + 1;
+            const std::vector<Complex>& values = sweep.s(row, column);
             SpectrumPlot::Trace t;
             t.id = p;
-            t.label = names[p];
-            t.color = QColor(colors[p]);
+            t.label = QString("S%1%2").arg(row).arg(column);
+            t.color = colors[p % colors.size()];
             t.spectrum.freqHz = sweep.freqHz;
             t.spectrum.binWidthHz = sweep.freqHz.size() > 1 ? sweep.freqHz[1] - sweep.freqHz[0] : 1.0;
-            for (const Complex& v : *data[p]) t.spectrum.powerDbm.push_back(20.0 * std::log10(std::max(std::abs(v), 1e-6)));
+            for (const Complex& v : values) t.spectrum.powerDbm.push_back(20.0 * std::log10(std::max(std::abs(v), 1e-6)));
             traces.append(t);
-            if (p == 0 || p == 3) curves.append({names[p], QColor(colors[p]), sweep.freqHz, *data[p]});
+            if (row == column) curves.append({t.label, t.color, sweep.freqHz, values});
         }
         SpectrumPlot plot;
         plot.setYAxis("dB", "Magnitude (dB)", true);
@@ -365,11 +366,13 @@ void writeNetwork(Report& r, const ReportCellData& d, int number) {
         r.gap(h + 12);
 
         // Key numbers of the sweep.
+        if (sweep.ports < 2) continue;
+        const std::vector<Complex>&s11 = sweep.s(1, 1), &s21 = sweep.s(2, 1);
         std::size_t best = 0;
         double worstReturn = 1e9, bestReturn = -1e9;
         for (std::size_t i = 0; i < sweep.freqHz.size(); ++i) {
-            if (std::abs(sweep.s21[i]) > std::abs(sweep.s21[best])) best = i;
-            const double rl = -20.0 * std::log10(std::max(std::abs(sweep.s11[i]), 1e-6));
+            if (std::abs(s21[i]) > std::abs(s21[best])) best = i;
+            const double rl = -20.0 * std::log10(std::max(std::abs(s11[i]), 1e-6));
             worstReturn = std::min(worstReturn, rl);
             bestReturn = std::max(bestReturn, rl);
         }
@@ -377,7 +380,7 @@ void writeNetwork(Report& r, const ReportCellData& d, int number) {
                         .arg(sweep.freqHz.front() / 1e6, 0, 'f', 1)
                         .arg(sweep.freqHz.back() / 1e6, 0, 'f', 1)
                         .arg(sweep.freqHz.size())
-                        .arg(20.0 * std::log10(std::abs(sweep.s21[best])), 0, 'f', 2)
+                        .arg(20.0 * std::log10(std::abs(s21[best])), 0, 'f', 2)
                         .arg(sweep.freqHz[best] / 1e6, 0, 'f', 1)
                         .arg(worstReturn, 0, 'f', 1)
                         .arg(bestReturn, 0, 'f', 1), 19, false, QColor("#444"));

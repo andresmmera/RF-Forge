@@ -33,6 +33,8 @@ public:
     void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 
 private:
+    void updateOrthogonalPath(const QPointF& a, const QPointF& b);
+
     PortItem* from_;
     PortItem* to_;
     int connectionId_;

@@ -12,7 +12,7 @@ engine can be unit tested and run from the command line.
 
 | Layer | Namespace content | Main classes |
 |-------|-------------------|--------------|
-| @ref gui "GUI" | Qt Widgets | rf::MainWindow, rf::Ribbon, rf::SchematicScene, rf::BlockItem, rf::SpectrumPlot, rf::MarkerPanel, rf::SParamView, rf::ReportExporter |
+| @ref gui "GUI" | Qt Widgets | rf::MainWindow, rf::ProjectTree, rf::Ribbon, rf::SchematicScene, rf::BlockItem, rf::InstrumentDisplay, rf::SpectrumDisplay, rf::SParamView, rf::SpectrumPlot, rf::MarkerPanel, rf::ReportExporter |
 | @ref core "Core" | data model and analyses | rf::Project, rf::Circuit, rf::Block, rf::BlockFactory, rf::runSimulation(), rf::runNetworkAnalysis(), rf::analyzeCascades() |
 | @ref dsp "DSP" | signal processing | rf::Signal, rf::computeSpectrum(), rf::AmplifierModel, rf::Touchstone, rf::generateOfdm(), rf::addThermalNoise() |
 | @ref blocks "Blocks" | one class per element | rf::SourceBlock, rf::AmplifierBlock, rf::MixerBlock, rf::PathLossBlock, ... |

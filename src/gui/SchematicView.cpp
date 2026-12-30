@@ -1,5 +1,6 @@
 #include "gui/SchematicView.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <QPainter>

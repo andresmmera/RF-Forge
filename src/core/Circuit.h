@@ -10,6 +10,8 @@
 ///   * a wire goes from an output port to an input port of two different blocks;
 ///   * an input port accepts at most one wire;
 ///   * an output port may feed several wires (ideal, lossless junction).
+/// In a circuit-level schematic the wires join pins without direction, so any pins of two
+/// different blocks can be connected, with any number of wires per pin (canJoin).
 
 #include <memory>
 #include <vector>
@@ -22,13 +24,27 @@
 
 namespace rf {
 
-/// \brief One wire between an output port and an input port.
+/// \brief One port (pin) of a block.
+struct Pin {
+    int block = 0;
+    bool isOutput = false;
+    int index = 0;
+    bool operator==(const Pin& o) const { return block == o.block && isOutput == o.isOutput && index == o.index; }
+};
+
+/// \brief One wire. It goes from an output to an input port, except in circuit-level schematics,
+/// where the two flags tell the side of each pin.
 struct Connection {
     int id = 0;
     int fromBlock = 0;  ///< Block whose output drives the wire.
     int fromPort = 0;   ///< Output port index on that block.
     int toBlock = 0;    ///< Block whose input receives it.
     int toPort = 0;     ///< Input port index on that block.
+    bool fromIsInput = false;  ///< Circuit level only: `fromPort` counts the inputs.
+    bool toIsOutput = false;   ///< Circuit level only: `toPort` counts the outputs.
+
+    Pin start() const { return {fromBlock, !fromIsInput, fromPort}; }
+    Pin end() const { return {toBlock, toIsOutput, toPort}; }
 };
 
 /// \brief Blocks and wires of one schematic (pure data model).
@@ -37,7 +53,14 @@ public:
     /// Creates an empty circuit.
     Circuit() = default;
 
-    /// \brief Creates a block of the given type. Returns nullptr for unknown types.
+    CellLevel level() const { return level_; }
+    /// Set it while the circuit is empty.
+    void setLevel(CellLevel level) { level_ = level; }
+    /// \brief The cells that blocks of this circuit can refer to; must outlive the circuit.
+    void setCellLibrary(const CellLibrary* library) { library_ = library; }
+
+    /// \brief Creates a block of the given type. Returns nullptr for unknown types
+    /// and for types that belong to the other level.
     Block* addBlock(const QString& typeName, const QPointF& position);
     /// \brief Removes a block and every wire attached to it.
     void removeBlock(int blockId);
@@ -48,6 +71,9 @@ public:
     /// \brief Convenience: output 0 of `fromBlock` to the first free input of `toBlock`.
     const Connection* connect(int fromBlock, int toBlock);
     bool canConnect(int fromBlock, int toBlock) const;
+    bool canJoin(const Pin& a, const Pin& b) const;
+    /// \brief Wires two pins of a circuit-level schematic. Returns nullptr if canJoin() is false.
+    const Connection* join(const Pin& a, const Pin& b);
     /// Removes one wire.
     void removeConnection(int connectionId);
     /// \brief Removes wires attached to ports that no longer exist (after a
@@ -71,9 +97,12 @@ public:
 private:
     Block* insertBlock(const QString& typeName, int id, const QPointF& position);
     int firstFreeInput(int blockId) const;
+    bool pinExists(const Pin& pin) const;
 
     std::vector<std::unique_ptr<Block>> blocks_;
     std::vector<Connection> connections_;
+    CellLevel level_ = CellLevel::System;
+    const CellLibrary* library_ = nullptr;
     int nextBlockId_ = 1;
     int nextConnectionId_ = 1;
 };

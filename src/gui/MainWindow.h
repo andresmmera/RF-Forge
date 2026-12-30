@@ -131,6 +131,12 @@ private:
     void paintGraph(const SchematicScene* scene, const QString& name, QPainter& painter, const QSize& size);
     void placeGraph(const QString& name);
     void showGraphMenu(int graphId, const QPoint& screenPos);
+    void editText(int noteId);                 ///< Opens the markdown editor for a text block.
+    void addText(const QPointF& position);     ///< The same for a new one.
+    void pasteImage(const QPointF& position);  ///< Puts the image of the clipboard on the sheet.
+    void showNoteMenu(int noteId, const QPoint& screenPos);
+    void showSheetMenu(const QPointF& position, const QPoint& screenPos);
+    QPointF viewCentre() const;                ///< Middle of the visible part of the sheet.
     bool isOnSheet(const QString& name) const;  ///< The shown cell has a graph of this display.
     void populateDisplaysMenu();
 

@@ -10,13 +10,15 @@
 ///
 /// File format (".rfproj", JSON):
 ///   { "version": 2, "name": ..., "settings": {...},
-///     "cells": [ { "name": ..., "circuit": {circuit JSON}, "displays": {...}, "graphs": [...] }, ... ] }
+///     "cells": [ { "name": ..., "circuit": {circuit JSON}, "displays": {...}, "graphs": [...],
+///                  "notes": [ {"text": markdown | "image": base64 file, "x", "y", "width", "height"}, ... ] }, ... ] }
 /// Legacy single-circuit files (".rfsim", version 1) load as a one-cell project.
 
 #include <map>
 #include <memory>
 #include <vector>
 
+#include <QByteArray>
 #include <QJsonObject>
 #include <QRectF>
 #include <QString>
@@ -36,6 +38,14 @@ public:
         QRectF rect;      ///< Place on the sheet, in scene pixels.
     };
 
+    /// \brief A text block or an image placed on the sheet.
+    struct Note {
+        QString markdown;  ///< The text, if there is no image.
+        QByteArray image;  ///< Image file (PNG or JPEG), stored inside the project.
+        QRectF rect;       ///< Place on the sheet, in scene pixels.
+        bool isImage() const { return !image.isEmpty(); }
+    };
+
     /// \brief One cell: name, sheet information and schematic.
     struct Cell {
         QString name;
@@ -46,8 +56,12 @@ public:
         QJsonObject displays;
         std::map<int, Graph> graphs;  ///< Graphs on the sheet, by an arbitrary id.
 
+        std::map<int, Note> notes;    ///< Text blocks and images on the sheet, by an arbitrary id.
+
         /// Adds a graph and returns its id.
         int addGraph(const Graph& graph);
+        /// Adds a text block or image and returns its id.
+        int addNote(const Note& note);
     };
 
     Project();

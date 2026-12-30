@@ -7,7 +7,8 @@
 /// in sync with it:
 ///   * add blocks (addBlock), move them by dragging (they snap to the grid);
 ///   * wire them by dragging from a green output port to a blue input port;
-///   * select + delete blocks and wires.
+///   * select + delete blocks and wires;
+///   * place graphs, text blocks (markdown) and images around the schematic.
 /// All structural edits go through the Circuit, so the model is always the
 /// source of truth.
 ///
@@ -24,6 +25,7 @@
 
 #include "core/Project.h"
 #include "gui/GraphItem.h"
+#include "gui/NoteItem.h"
 
 namespace rf {
 
@@ -83,6 +85,15 @@ public:
     /// \brief Redraws the graphs of a display.
     void updateGraphs(const QString& display);
 
+    // ---- Text blocks and images ----------------------------------------------
+    /// \brief Adds a text block centred at `position`, moved inside the frame if it sticks out.
+    void addText(const QString& markdown, const QPointF& position);
+    /// \brief Adds an image (PNG or JPEG file) likewise, reduced if it is large. False if it cannot be read.
+    bool addImage(const QByteArray& file, const QPointF& position);
+    /// \brief Replaces the markdown of a text block.
+    void setText(int noteId, const QString& markdown);
+    void removeNote(int noteId);
+
     /// \brief Redraws all blocks and re-creates ports after parameter changes
     /// (e.g. a splitter's number of outputs).
     void refreshBlocks();
@@ -98,6 +109,12 @@ signals:
     void graphActivated(const QString& display);
     /// The user asked for the context menu of a graph.
     void graphMenuRequested(int graphId, const QPoint& screenPos);
+    /// The user double-clicked a text block.
+    void textActivated(int noteId);
+    /// The user asked for the context menu of a text block or image.
+    void noteMenuRequested(int noteId, const QPoint& screenPos);
+    /// The user asked for the context menu of the empty sheet.
+    void sheetMenuRequested(const QPointF& position, const QPoint& screenPos);
     /// The user double-clicked a block.
     void blockActivated(rf::Block* block);
     /// The user double-clicked the title block.
@@ -116,6 +133,8 @@ private:
     PortItem* wireEndAt(const QPointF& scenePos) const;  ///< A pin of the wire at this point.
     void addBlockItem(Block* block);
     void addGraphItem(int graphId);
+    void addNoteItem(int noteId);
+    void placeNote(Project::Note note, const QPointF& centre);
     void addWireItem(const Connection& connection);
     void removeWireItem(int connectionId, bool removeFromCircuit);
     void removeBlockItem(int blockId);
@@ -129,6 +148,7 @@ private:
     std::map<int, BlockItem*> blockItems_;  ///< by block id
     std::map<int, WireItem*> wireItems_;    ///< by connection id
     std::map<int, GraphItem*> graphItems_;  ///< by graph id
+    std::map<int, NoteItem*> noteItems_;    ///< by note id
     GraphItem::Painter graphPainter_;
     WireItem* pendingWire_ = nullptr;       ///< wire being dragged, if any
     int sheetIndex_ = 1, sheetTotal_ = 1;

@@ -333,6 +333,9 @@ static void testProject() {
     project.settings = QJsonObject{{"fftSize", 4096}};
     a.displays = QJsonObject{{"Spectrum 1", QJsonObject{{"added", true}}}};
     a.addGraph({"Spectrum 1", QRectF(100, 200, 520, 320)});
+    const QByteArray file("\x89PNG\0\xff", 6);  // any bytes: the engine does not read images
+    a.addNote({"# Título\n\n**x** < 3 dB", {}, QRectF(20, 40, 360, 90)});
+    a.addNote({{}, file, QRectF(60, 80, 200, 100)});
 
     Project loaded;
     QString error;
@@ -346,6 +349,9 @@ static void testProject() {
     CHECK_NEAR(loaded.settings["fftSize"].toInt(), 4096, 0, "Project settings are kept");
     CHECK_NEAR(loaded.cell(0).displays == a.displays && loaded.cell(1).displays.isEmpty() ? 1 : 0, 1, 0, "Display settings are kept per cell");
     CHECK_NEAR(loaded.cell(0).graphs.size() == 1 && loaded.cell(0).graphs.at(1).rect == QRectF(100, 200, 520, 320) ? 1 : 0, 1, 0, "Graphs are kept");
+    const auto& notes = loaded.cell(0).notes;
+    CHECK_NEAR(notes.size() == 2 && notes.at(1).markdown == a.notes.at(1).markdown && notes.at(1).rect == QRectF(20, 40, 360, 90) ? 1 : 0, 1, 0, "Text blocks are kept");
+    CHECK_NEAR(notes.size() == 2 && notes.at(2).image == file && notes.at(2).isImage() && !notes.at(1).isImage() ? 1 : 0, 1, 0, "Images are kept");
 
     // Duplicate: independent copy with a unique name.
     Project::Cell& copy = project.duplicateCell(0);

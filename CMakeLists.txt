@@ -78,6 +78,9 @@ add_library(rfgui OBJECT
     src/gui/CascadePanel.cpp
     src/gui/ExampleBrowser.cpp
     src/gui/GraphItem.cpp
+    src/gui/MarkdownDialog.cpp
+    src/gui/NoteItem.cpp
+    src/gui/SheetItem.cpp
     src/gui/InstrumentDisplay.cpp
     src/gui/ScaleBar.cpp
     src/gui/SpectrumDisplay.cpp

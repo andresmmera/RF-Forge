@@ -4,14 +4,19 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QBuffer>
+#include <QClipboard>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QCursor>
 #include <QDesktopServices>
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QImage>
+#include <QImageReader>
 #include <QInputDialog>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -19,6 +24,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPlainTextEdit>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -37,6 +43,7 @@
 #include "gui/CascadePanel.h"
 #include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
+#include "gui/MarkdownDialog.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
 #include "gui/ReportExporter.h"
@@ -99,8 +106,7 @@ void MainWindow::createLayout() {
     ribbon_ = new Ribbon;
     connect(ribbon_, &Ribbon::blockRequested, this, [this](const QString& typeName) {
         if (SchematicScene* scene = currentScene()) {
-            const QPointF centre = view_->mapToScene(view_->viewport()->rect().center());
-            scene->addBlock(typeName, centre);
+            scene->addBlock(typeName, viewCentre());
         }
     });
 
@@ -112,6 +118,9 @@ void MainWindow::createLayout() {
         }
         placeGraph(name);
     });
+
+    connect(ribbon_, &Ribbon::textRequested, this, [this] { addText(viewCentre()); });
+    connect(ribbon_, &Ribbon::imageRequested, this, [this] { pasteImage(viewCentre()); });
 
     view_ = new SchematicView;
 
@@ -144,7 +153,7 @@ void MainWindow::createLayout() {
     connect(tree_, &ProjectTree::placeRequested, this, [this](int cell) {
         SchematicScene* scene = currentScene();
         if (!scene || scene->circuit().level() != CellLevel::System) return;
-        Block* block = scene->addBlock(CellBlock::kTypeName, view_->mapToScene(view_->viewport()->rect().center()));
+        Block* block = scene->addBlock(CellBlock::kTypeName, viewCentre());
         block->setName(project_.cell(cell).name);
         block->setParameter("cell", project_.cell(cell).name);
         scene->refreshBlocks();
@@ -275,6 +284,15 @@ void MainWindow::createActions() {
     view_->addAction(del);
     toolbar->addAction(del);
 
+    auto* paste = new QAction(tr("Paste image"), this);
+    paste->setShortcut(QKeySequence::Paste);
+    paste->setShortcutContext(Qt::WidgetShortcut);
+    connect(paste, &QAction::triggered, this, [this] {
+        const QPoint mouse = view_->viewport()->mapFromGlobal(QCursor::pos());
+        pasteImage(view_->viewport()->rect().contains(mouse) ? view_->mapToScene(mouse) : viewCentre());
+    });
+    view_->addAction(paste);
+
     rotateAction_ = new QAction(tr("Rotate"), this);
     rotateAction_->setShortcut(Qt::Key_R);
     rotateAction_->setShortcutContext(Qt::WidgetShortcut);
@@ -330,6 +348,9 @@ void MainWindow::addCellView(Project::Cell& cell, bool select) {
     });
     connect(scene, &SchematicScene::graphActivated, this, &MainWindow::showDisplay);
     connect(scene, &SchematicScene::graphMenuRequested, this, &MainWindow::showGraphMenu);
+    connect(scene, &SchematicScene::textActivated, this, &MainWindow::editText);
+    connect(scene, &SchematicScene::noteMenuRequested, this, &MainWindow::showNoteMenu);
+    connect(scene, &SchematicScene::sheetMenuRequested, this, &MainWindow::showSheetMenu);
     CellView view;
     view.scene = scene;
     views_.push_back(std::move(view));
@@ -616,7 +637,7 @@ bool MainWindow::isOnSheet(const QString& name) const {
 }
 
 void MainWindow::placeGraph(const QString& name) {
-    if (SchematicScene* scene = currentScene()) scene->addGraph(name, view_->mapToScene(view_->viewport()->rect().center()));
+    if (SchematicScene* scene = currentScene()) scene->addGraph(name, viewCentre());
 }
 
 void MainWindow::showGraphMenu(int graphId, const QPoint& screenPos) {
@@ -633,6 +654,60 @@ void MainWindow::showGraphMenu(int graphId, const QPoint& screenPos) {
     }
     menu.addSeparator();
     menu.addAction(tr("Remove graph"), this, [scene, graphId] { scene->removeGraph(graphId); });
+    menu.exec(screenPos);
+}
+
+// ---- Text blocks and images --------------------------------------------------------------
+
+QPointF MainWindow::viewCentre() const { return view_->mapToScene(view_->viewport()->rect().center()); }
+
+void MainWindow::addText(const QPointF& position) {
+    MarkdownDialog dialog({}, this);
+    if (dialog.exec() == QDialog::Accepted) currentScene()->addText(dialog.markdown(), position);
+}
+
+void MainWindow::editText(int noteId) {
+    MarkdownDialog dialog(shownCell_->notes.at(noteId).markdown, this);
+    if (dialog.exec() == QDialog::Accepted) currentScene()->setText(noteId, dialog.markdown());
+}
+
+/// The clipboard holds either an image (screenshot, browser) or image files copied in a file manager.
+void MainWindow::pasteImage(const QPointF& position) {
+    SchematicScene* scene = currentScene();
+    const QMimeData* clipboard = QGuiApplication::clipboard()->mimeData();
+    if (!scene || !clipboard) return;
+    auto add = [&](const QImage& image) {
+        QByteArray png;
+        QBuffer buffer(&png);
+        return !image.isNull() && buffer.open(QIODevice::WriteOnly) && image.save(&buffer, "PNG") && scene->addImage(png, position);
+    };
+    bool pasted = false;
+    for (const QUrl& url : clipboard->urls()) {
+        if (!url.isLocalFile()) continue;
+        QImageReader reader(url.toLocalFile());
+        reader.setAutoTransform(true);
+        const QByteArray format = reader.format();
+        QFile file(url.toLocalFile());
+        // PNG and JPEG files are kept as they are, other formats become PNG.
+        if ((format == "png" || format == "jpeg") && file.open(QIODevice::ReadOnly)) pasted = scene->addImage(file.readAll(), position) || pasted;
+        else pasted = add(reader.read()) || pasted;
+    }
+    if (!pasted && clipboard->hasImage()) pasted = add(qvariant_cast<QImage>(clipboard->imageData()));
+    if (!pasted) statusBar()->showMessage(tr("The clipboard has no image"), 4000);
+}
+
+void MainWindow::showNoteMenu(int noteId, const QPoint& screenPos) {
+    const bool image = shownCell_->notes.at(noteId).isImage();
+    QMenu menu;
+    if (!image) menu.addAction(tr("Edit text…"), this, [this, noteId] { editText(noteId); });
+    menu.addAction(image ? tr("Remove image") : tr("Remove text block"), this, [this, noteId] { currentScene()->removeNote(noteId); });
+    menu.exec(screenPos);
+}
+
+void MainWindow::showSheetMenu(const QPointF& position, const QPoint& screenPos) {
+    QMenu menu;
+    menu.addAction(tr("Add text block…"), this, [this, position] { addText(position); });
+    menu.addAction(tr("Paste image"), this, [this, position] { pasteImage(position); });
     menu.exec(screenPos);
 }
 

@@ -31,6 +31,10 @@ signals:
     void blockRequested(const QString& typeName);
     /// The user clicked a graph button; `type` is the first word of the display names it can show.
     void graphRequested(const QString& type);
+    /// The user clicked the button that adds a text block.
+    void textRequested();
+    /// The user clicked the button that pastes the image of the clipboard.
+    void imageRequested();
 
 private:
     static QToolButton* makeButton(const QIcon& icon, QString label, const QString& tooltip);

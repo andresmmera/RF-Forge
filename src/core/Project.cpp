@@ -24,11 +24,30 @@ QStringList Project::Library::circuitCellNames() const {
     return names;
 }
 
-int Project::Cell::addGraph(const Graph& graph) {
-    const int id = graphs.empty() ? 1 : graphs.rbegin()->first + 1;
-    graphs[id] = graph;
+namespace {
+
+template <typename T>
+int append(std::map<int, T>& items, const T& item) {
+    const int id = items.empty() ? 1 : items.rbegin()->first + 1;
+    items[id] = item;
     return id;
 }
+
+void writeRect(QJsonObject& o, const QRectF& r) {
+    o["x"] = r.x();
+    o["y"] = r.y();
+    o["width"] = r.width();
+    o["height"] = r.height();
+}
+
+QRectF readRect(const QJsonObject& o, const QSizeF& defaultSize) {
+    return {o["x"].toDouble(), o["y"].toDouble(), o["width"].toDouble(defaultSize.width()), o["height"].toDouble(defaultSize.height())};
+}
+
+}  // namespace
+
+int Project::Cell::addGraph(const Graph& graph) { return append(graphs, graph); }
+int Project::Cell::addNote(const Note& note) { return append(notes, note); }
 
 bool Project::isNameTaken(const QString& name, int ignoreIndex) const {
     for (int i = 0; i < cellCount(); ++i) {
@@ -76,6 +95,7 @@ Project::Cell& Project::duplicateCell(int index) {
     copy.sheet = cell(index).sheet;
     copy.displays = cell(index).displays;
     copy.graphs = cell(index).graphs;
+    copy.notes = cell(index).notes;
     copy.circuit.fromJson(circuit, nullptr);  // round-trips data we just produced
     return copy;
 }
@@ -114,10 +134,20 @@ QJsonObject Project::toJson() const {
         if (!c->displays.isEmpty()) o["displays"] = c->displays;
         QJsonArray graphs;
         for (const auto& [id, g] : c->graphs) {
-            graphs.append(QJsonObject{{"display", g.display}, {"x", g.rect.x()}, {"y", g.rect.y()},
-                                      {"width", g.rect.width()}, {"height", g.rect.height()}});
+            QJsonObject graph{{"display", g.display}};
+            writeRect(graph, g.rect);
+            graphs.append(graph);
         }
         if (!graphs.isEmpty()) o["graphs"] = graphs;
+        QJsonArray notes;
+        for (const auto& [id, n] : c->notes) {
+            QJsonObject note;
+            if (n.isImage()) note["image"] = QString::fromLatin1(n.image.toBase64());
+            else note["text"] = n.markdown;
+            writeRect(note, n.rect);
+            notes.append(note);
+        }
+        if (!notes.isEmpty()) o["notes"] = notes;
         cellArray.append(o);
     }
     return QJsonObject{{"version", 2},
@@ -140,7 +170,10 @@ bool Project::fromJson(const QJsonObject& root, QString* error) {
             if (o.contains("sheet")) c.sheet = SheetInfo::fromJson(o["sheet"].toObject());
             c.displays = o["displays"].toObject();
             for (const QJsonValue& g : o["graphs"].toArray()) {
-                c.addGraph({g["display"].toString(), QRectF(g["x"].toDouble(), g["y"].toDouble(), g["width"].toDouble(520), g["height"].toDouble(320))});
+                c.addGraph({g["display"].toString(), readRect(g.toObject(), {520, 320})});
+            }
+            for (const QJsonValue& n : o["notes"].toArray()) {
+                c.addNote({n["text"].toString(), QByteArray::fromBase64(n["image"].toString().toLatin1()), readRect(n.toObject(), {360, 100})});
             }
         }
         // Circuit-level cells first: they define the ports of the blocks that use them.

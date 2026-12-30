@@ -153,15 +153,63 @@ void SchematicScene::updateGraphs(const QString& display) {
     }
 }
 
+// ---- Text blocks and images ---------------------------------------------------------
+
+void SchematicScene::addNoteItem(int id) {
+    auto* item = new NoteItem(id, cell_.notes.at(id));
+    addItem(item);
+    noteItems_[id] = item;
+}
+
+void SchematicScene::placeNote(Project::Note note, const QPointF& centre) {
+    const int id = cell_.addNote(note);
+    addNoteItem(id);
+    NoteItem* item = noteItems_.at(id);
+    const QSizeF size = cell_.notes.at(id).rect.size();  // the item knows the height of a text
+    const QRectF area = frameRect();
+    QPointF corner = centre - QPointF(size.width() / 2, size.height() / 2);
+    corner.setX(std::max(area.left(), std::min(corner.x(), area.right() - size.width())));
+    corner.setY(std::max(area.top(), std::min(corner.y(), area.bottom() - size.height())));
+    item->setPos(corner);  // snaps to the grid
+    auto covered = [&] {   // the same place as another one, e.g. pasted twice
+        return std::any_of(noteItems_.begin(), noteItems_.end(), [&](const auto& n) { return n.second != item && n.second->pos() == item->pos(); });
+    };
+    while (covered()) item->setPos(item->pos() + QPointF(BlockItem::kGrid, BlockItem::kGrid));
+    clearSelection();
+    item->setSelected(true);
+    for (QGraphicsView* view : views()) view->ensureVisible(item);
+}
+
+void SchematicScene::addText(const QString& markdown, const QPointF& position) {
+    placeNote({markdown, {}, QRectF(0, 0, 360, 0)}, position);
+}
+
+bool SchematicScene::addImage(const QByteArray& file, const QPointF& position) {
+    const QImage image = NoteItem::readImage(file);
+    if (image.isNull()) return false;
+    QSizeF size = image.size();
+    const QSizeF largest = frameRect().size() / 2;
+    if (size.width() > largest.width() || size.height() > largest.height()) size.scale(largest, Qt::KeepAspectRatio);
+    placeNote({{}, file, QRectF(QPointF(0, 0), size)}, position);
+    return true;
+}
+
+void SchematicScene::setText(int id, const QString& markdown) { noteItems_.at(id)->setMarkdown(markdown); }
+
+void SchematicScene::removeNote(int id) {
+    delete noteItems_.at(id);
+    noteItems_.erase(id);
+    cell_.notes.erase(id);
+}
+
+// The handlers of these signals may delete the item.
 void SchematicScene::contextMenuEvent(QGraphicsSceneContextMenuEvent* event) {
+    event->accept();
     for (QGraphicsItem* item : items(event->scenePos())) {
-        if (auto* graph = qgraphicsitem_cast<GraphItem*>(item)) {
-            event->accept();
-            emit graphMenuRequested(graph->id(), event->screenPos());  // may delete the item
-            return;
-        }
+        if (auto* graph = qgraphicsitem_cast<GraphItem*>(item)) return emit graphMenuRequested(graph->id(), event->screenPos());
+        if (auto* note = qgraphicsitem_cast<NoteItem*>(item)) return emit noteMenuRequested(note->id(), event->screenPos());
     }
-    QGraphicsScene::contextMenuEvent(event);
+    if (items(event->scenePos()).isEmpty()) emit sheetMenuRequested(event->scenePos(), event->screenPos());
 }
 
 void SchematicScene::selectBlock(int blockId) {
@@ -213,13 +261,15 @@ void SchematicScene::removeBlockItem(int blockId) {
 }
 
 void SchematicScene::deleteSelection() {
-    std::vector<int> wires, blocks, graphs;
+    std::vector<int> wires, blocks, graphs, notes;
     for (QGraphicsItem* item : selectedItems()) {
         if (auto* w = qgraphicsitem_cast<WireItem*>(item)) wires.push_back(w->connectionId());
         if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) blocks.push_back(b->block()->id());
         if (auto* g = qgraphicsitem_cast<GraphItem*>(item)) graphs.push_back(g->id());
+        if (auto* n = qgraphicsitem_cast<NoteItem*>(item)) notes.push_back(n->id());
     }
     for (int id : graphs) removeGraph(id);
+    for (int id : notes) removeNote(id);
     for (int id : wires) removeWireItem(id, true);
     for (int id : blocks) removeBlockItem(id);
     if (!wires.empty() || !blocks.empty()) emit circuitEdited();
@@ -231,9 +281,11 @@ void SchematicScene::clearItems() {
     for (const auto& [id, wire] : wireItems_) delete wire;
     for (const auto& [id, item] : blockItems_) delete item;
     for (const auto& [id, item] : graphItems_) delete item;
+    for (const auto& [id, item] : noteItems_) delete item;
     wireItems_.clear();
     blockItems_.clear();
     graphItems_.clear();
+    noteItems_.clear();
 }
 
 void SchematicScene::rebuild() {
@@ -241,6 +293,7 @@ void SchematicScene::rebuild() {
     for (const auto& block : circuit_.blocks()) addBlockItem(block.get());
     for (const Connection& c : circuit_.connections()) addWireItem(c);
     for (const auto& [id, graph] : cell_.graphs) addGraphItem(id);
+    for (const auto& [id, note] : cell_.notes) addNoteItem(id);
 }
 
 void SchematicScene::refreshBlocks() {
@@ -336,6 +389,11 @@ void SchematicScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) {
         if (auto* g = qgraphicsitem_cast<GraphItem*>(item)) {
             event->accept();
             emit graphActivated(g->display());
+            return;
+        }
+        if (auto* n = qgraphicsitem_cast<NoteItem*>(item); n && !n->isImage()) {
+            event->accept();
+            emit textActivated(n->id());
             return;
         }
     }

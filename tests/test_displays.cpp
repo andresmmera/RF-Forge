@@ -6,7 +6,9 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QClipboard>
 #include <QComboBox>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
@@ -15,8 +17,11 @@
 #include <QJsonObject>
 #include <QListWidget>
 #include <QMenu>
+#include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPlainTextEdit>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextBrowser>
@@ -26,6 +31,7 @@
 #include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
 #include "gui/MainWindow.h"
+#include "gui/MarkdownDialog.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
 #include "gui/Ribbon.h"
@@ -315,6 +321,139 @@ static void testGraphs() {
     check(picture(filter, area) == open, "A graph of another cell looks the same");
 }
 
+/// Runs `use` on the markdown editor that `open` shows (it is modal, so `open` returns when it is closed).
+template <typename Open, typename Use>
+static void withEditor(Open open, Use use) {
+    bool shown = false;
+    QTimer::singleShot(0, [&] {
+        auto* dialog = qobject_cast<MarkdownDialog*>(QApplication::activeModalWidget());
+        shown = dialog != nullptr;
+        if (dialog) use(*dialog, *dialog->findChild<QPlainTextEdit*>("markdownSource"));
+    });
+    open();
+    check(shown, "The text editor opens");
+}
+
+static void selectText(QPlainTextEdit& source, int start, int length) {
+    QTextCursor c = source.textCursor();
+    c.setPosition(start);
+    c.setPosition(start + length, QTextCursor::KeepAnchor);
+    source.setTextCursor(c);
+}
+
+static void testEditor() {
+    MarkdownDialog dialog("gain");
+    auto& source = *dialog.findChild<QPlainTextEdit*>("markdownSource");
+    auto press = [&](const QString& name) {
+        for (QAction* a : dialog.findChildren<QAction*>()) {
+            if (a->text() == name) return a->trigger();
+        }
+        check(false, "Formatting button exists");
+    };
+    selectText(source, 0, 4);
+    press("B");
+    check(dialog.markdown() == "**gain**", "Bold marks the selection");
+    press("I");
+    check(dialog.markdown() == "***gain***", "Italic is added to bold");
+    press("B");
+    check(dialog.markdown() == "*gain*", "Bold is removed, italic stays");
+    press("I");
+    check(dialog.markdown() == "gain", "Italic is removed");
+    source.setPlainText("one\ntwo");
+    source.selectAll();
+    press("1. List");
+    check(dialog.markdown() == "1. one\n2. two", "Lines are numbered");
+    source.selectAll();
+    press("1. List");
+    check(dialog.markdown() == "one\ntwo", "Numbers are removed");
+    press("Table");
+    auto* preview = dialog.findChild<QTextBrowser*>("markdownPreview");
+    check(preview->toPlainText().contains("Gain") && !preview->toPlainText().contains("|"), "The preview shows a table");
+    source.setPlainText("  ");
+    check(!dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->isEnabled(), "An empty text is not accepted");
+    source.setPlainText("<b>x</b> ![p](file:///etc/hostname)");
+    check(preview->toPlainText().contains("<b>"), "HTML is plain text");
+}
+
+static void testNotes() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath("notes.rfproj");
+    QImage photo(1600, 800, QImage::Format_RGB32);
+    photo.fill(QColor("#aa3377"));
+    QRectF textRect, imageRect;
+    {
+        MainWindow window;
+        window.show();
+        auto* view = window.findChild<SchematicView*>();
+        auto scene = [&] { return qobject_cast<SchematicScene*>(view->scene()); };
+        auto notes = [&]() -> std::map<int, Project::Note>& { return scene()->cell().notes; };
+        view->fitArea(scene()->sheetRect());
+
+        withEditor([&] { emit window.findChild<Ribbon*>()->textRequested(); }, [](MarkdownDialog& d, QPlainTextEdit&) { d.reject(); });
+        check(notes().empty(), "Cancel adds nothing");
+        withEditor([&] { emit window.findChild<Ribbon*>()->textRequested(); }, [](MarkdownDialog& d, QPlainTextEdit& source) {
+            source.setPlainText("# Link budget");
+            d.accept();
+        });
+        check(notes().size() == 1 && scene()->frameRect().contains(notes().at(1).rect), "A text block is placed from the ribbon");
+        const double height = notes().at(1).rect.height();
+        withEditor([&] { emit scene()->textActivated(1); }, [](MarkdownDialog& d, QPlainTextEdit& source) {
+            check(source.toPlainText() == "# Link budget", "The editor shows its text");
+            source.setPlainText("# Link budget\n\nThe noise figure of the receiver limits the range of the link, not the transmitter.");
+            d.accept();
+        });
+        check(notes().at(1).rect.height() > height, "The block grows with its text");
+        const QRectF wide = notes().at(1).rect;
+        scene()->clearSelection();
+        drag(window, wide.center(), wide.center());  // select it
+        drag(window, wide.bottomRight() - QPointF(5, 5), wide.bottomRight() - QPointF(165, 5));
+        check(notes().at(1).rect.width() < wide.width() - 100 && notes().at(1).rect.height() > wide.height(), "A narrower block is higher");
+
+        QApplication::clipboard()->setText("no image");
+        trigger(window, "Paste image");
+        check(notes().size() == 1, "Pasting text adds no image");
+        QApplication::clipboard()->setImage(photo);
+        emit window.findChild<Ribbon*>()->imageRequested();
+        check(notes().size() == 2 && notes().at(2).isImage(), "An image is pasted");
+        imageRect = notes().at(2).rect;
+        check(scene()->frameRect().contains(imageRect) && std::abs(imageRect.width() - 2 * imageRect.height()) < 1, "It fits the sheet and keeps its proportions");
+        check(inkOf(picture(scene(), imageRect), QColor("#aa3377")) > 0.5, "It is drawn");
+        drag(window, imageRect.bottomRight() - QPointF(5, 5), imageRect.bottomRight() - QPointF(205, 5));
+        const QRectF smaller = notes().at(2).rect;
+        check(smaller.width() < imageRect.width() - 100 && std::abs(smaller.width() - 2 * smaller.height()) < 1, "Resizing keeps the proportions");
+        trigger(window, "Paste image");
+        check(notes().size() == 3 && notes().at(3).rect.topLeft() != notes().at(2).rect.topLeft(), "A second image does not hide the first");
+        scene()->deleteSelection();
+        check(notes().size() == 2, "Delete removes the selected image");
+
+        photo.save(dir.filePath("photo.jpg"));
+        auto* files = new QMimeData;
+        files->setUrls({QUrl::fromLocalFile(dir.filePath("photo.jpg"))});
+        QApplication::clipboard()->setMimeData(files);
+        trigger(window, "Paste image");
+        QFile jpeg(dir.filePath("photo.jpg"));
+        check(jpeg.open(QIODevice::ReadOnly) && notes().size() == 3 && notes().rbegin()->second.image == jpeg.readAll(), "A copied image file is pasted unchanged");
+        scene()->deleteSelection();
+
+        emit tree(window)->duplicateRequested(0);
+        check(notes().size() == 2, "Duplicating a cell copies its texts and images");
+        emit tree(window)->cellRequested(0);
+        textRect = notes().at(1).rect;
+        imageRect = notes().at(2).rect;
+        QFile file(path);  // without the file dialog of an example
+        check(file.open(QIODevice::WriteOnly), "Project file opens");
+        Project project;
+        project.addCell("Notes").notes = notes();
+        file.write(QJsonDocument(project.toJson()).toJson());
+    }
+    MainWindow window;
+    window.show();
+    check(window.openProjectFile(path), "The project loads again");
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    check(scene->cell().notes.at(1).rect == textRect && scene->cell().notes.at(2).rect == imageRect, "Texts and images are in their places");
+    check(inkOf(picture(scene, imageRect), QColor("#aa3377")) > 0.5, "The image is inside the project file");
+}
+
 /// Destinations of the links of the shown page that start with `prefix`.
 static QStringList links(const QTextBrowser* pages, const QString& prefix) {
     QStringList found;
@@ -402,6 +541,8 @@ int main(int argc, char* argv[]) {
     testCells();
     testUpdate();
     testGraphs();
+    testEditor();
+    testNotes();
     testExamples();
     testSave();
 

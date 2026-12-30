@@ -6,6 +6,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPainter>
 #include <QScrollArea>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -17,6 +18,32 @@
 namespace rf {
 namespace {
 const char* const kGraphGroup = "Graphs";
+const char* const kNoteGroup = "Notes";
+
+/// Icon of a text block (lines of text) or of an image (hills and a sun).
+QIcon noteIcon(bool image, const QSize& size) {
+    const qreal ratio = 2.0;  // crisp on high-resolution screens
+    QPixmap pixmap(size * ratio);
+    pixmap.setDevicePixelRatio(ratio);
+    pixmap.fill(Qt::transparent);
+    QPainter p(&pixmap);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF tile(1, 1, size.width() - 2, size.height() - 2);
+    p.setPen(QPen(QColor("#34495e"), 1.2));
+    p.setBrush(Qt::white);
+    p.drawRoundedRect(tile, 5, 5);
+    p.translate(tile.center());
+    p.setPen(QPen(QColor("#2c3e50"), 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    if (image) {
+        p.drawPolyline(QPolygonF({{-14, 9}, {-5, -3}, {1, 4}, {6, -1}, {14, 9}}));
+        p.drawEllipse(QPointF(6, -7), 2.5, 2.5);
+    } else {
+        p.setFont(pixelFont(17, true));
+        p.drawText(QRectF(-18, -12, 16, 24), Qt::AlignCenter, "T");
+        for (const auto& [y, x] : {std::pair(-6, 14), std::pair(0, 14), std::pair(6, 8)}) p.drawLine(QPointF(1, y), QPointF(x, y));
+    }
+    return QIcon(pixmap);
+}
 }
 
 QToolButton* Ribbon::makeButton(const QIcon& icon, QString label, const QString& tooltip) {
@@ -44,7 +71,7 @@ Ribbon::Ribbon(QWidget* parent) : QTabWidget(parent) {
         if (!groupsOfTab[e.ribbonTab].contains(e.ribbonGroup)) groupsOfTab[e.ribbonTab] << e.ribbonGroup;
     }
 
-    for (const char* tab : {"Instruments", "Analysis"}) groupsOfTab[tab] << kGraphGroup;  // graphs are not blocks
+    for (const char* tab : {"Instruments", "Analysis"}) groupsOfTab[tab] << kGraphGroup << kNoteGroup;  // these are not blocks
 
     for (const QString& tab : tabs) {
         auto* page = new QWidget;
@@ -77,6 +104,14 @@ Ribbon::Ribbon(QWidget* parent) : QTabWidget(parent) {
                     connect(button, &QToolButton::clicked, this, [this, type] { emit graphRequested(type); });
                     buttonRow->addWidget(button);
                 }
+            }
+            if (group == kNoteGroup) {
+                auto* text = makeButton(noteIcon(false, QSize(44, 34)), "Text Block", tr("Formatted text on the sheet, written in markdown"));
+                connect(text, &QToolButton::clicked, this, &Ribbon::textRequested);
+                buttonRow->addWidget(text);
+                auto* image = makeButton(noteIcon(true, QSize(44, 34)), "Paste Image", tr("Puts the image of the clipboard on the sheet (Ctrl+V)"));
+                connect(image, &QToolButton::clicked, this, &Ribbon::imageRequested);
+                buttonRow->addWidget(image);
             }
             groupLayout->addLayout(buttonRow);
             auto* title = new QLabel(group);

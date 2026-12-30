@@ -26,13 +26,14 @@ public:
 
     /// Position of the loose end while dragging (ignored once `to` is set).
     void setFreeEnd(const QPointF& scenePos);
-    /// Recomputes the curve; call after either end moves.
+    /// Recomputes the path; call after either end moves.
     void updatePath();
 
     QPainterPath shape() const override;
     void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 
 private:
+    void updateSystemPath(QPointF a, QPointF b);
     void updateOrthogonalPath(const QPointF& a, const QPointF& b);
 
     PortItem* from_;

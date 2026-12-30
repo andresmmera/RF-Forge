@@ -7,6 +7,12 @@
             "examples": ["02_5g_nr_n78_receiver_frontend", "06_satellite_ku_downlink_lnb", "09_image_frequency_and_rejection"]
         },
         {
+            "name": "Double-conversion transmitters and receivers",
+            "chain": "RF filter > mixer 1 > high first IF > mixer 2 > low second IF",
+            "summary": "Two mixers and two intermediate frequencies: the high first IF removes the image, the low second IF selects the channel.",
+            "examples": ["11_hf_ssb_transmitter_receiver"]
+        },
+        {
             "name": "Heterodyne transmitters",
             "chain": "IF signal > mixer > RF filter > driver > PA > output filter",
             "summary": "The signal is generated at an intermediate frequency, moved up to RF by a mixer and then amplified.",

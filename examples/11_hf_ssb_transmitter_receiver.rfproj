@@ -1,0 +1,1779 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "SSB exciter (two tones)",
+                        "parameters": {
+                            "centerMHz": 0.455,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "Two-tone",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 0.02,
+                            "symbols": 50,
+                            "thermalNoise": "Off",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 0.0012
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "SSB filter 455 kHz",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 0.0028,
+                            "centerMHz": 0.455,
+                            "insertionLossDb": 4,
+                            "order": 8,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 240,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "Mixer 1 (LO 45.455 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 15,
+                            "ip1dBDbm": 2,
+                            "loMHz": 45.455,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 420,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "First IF filter 45 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 0.015,
+                            "centerMHz": 45,
+                            "insertionLossDb": 3,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 600,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "IF amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 30,
+                            "op1dBDbm": 17,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 780,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "Mixer 2 (LO 59.2 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 27,
+                            "ip1dBDbm": 14,
+                            "loMHz": 59.2,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 960,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "Low-pass 30 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 30,
+                            "insertionLossDb": 0.5,
+                            "order": 7,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1140,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "Pre-driver",
+                        "parameters": {
+                            "gainDb": 21,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 32,
+                            "op1dBDbm": 20,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1320,
+                        "y": 200
+                    },
+                    {
+                        "id": 9,
+                        "name": "Driver",
+                        "parameters": {
+                            "gainDb": 22,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 6,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 48,
+                            "op1dBDbm": 37,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1500,
+                        "y": 200
+                    },
+                    {
+                        "id": 10,
+                        "name": "Power amplifier 100 W",
+                        "parameters": {
+                            "gainDb": 23,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 8,
+                            "oip2Dbm": 75,
+                            "oip3Dbm": 60,
+                            "op1dBDbm": 51,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1680,
+                        "y": 200
+                    },
+                    {
+                        "id": 11,
+                        "name": "Harmonic filter 17 MHz",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 17,
+                            "insertionLossDb": 0.4,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.1,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1860,
+                        "y": 200
+                    },
+                    {
+                        "id": 12,
+                        "name": "Scope: exciter 455 kHz",
+                        "parameters": {
+                            "adjBwMHz": 4e-04,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.0018,
+                            "channelBwMHz": 0.0016,
+                            "channelOffsetMHz": 0.455,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 230,
+                        "y": 400
+                    },
+                    {
+                        "id": 13,
+                        "name": "Scope: first IF 45 MHz",
+                        "parameters": {
+                            "adjBwMHz": 4e-04,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.0018,
+                            "channelBwMHz": 0.0016,
+                            "channelOffsetMHz": 45,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 950,
+                        "y": 400
+                    },
+                    {
+                        "id": 14,
+                        "name": "Scope: driver out",
+                        "parameters": {
+                            "adjBwMHz": 4e-04,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.0018,
+                            "channelBwMHz": 0.0016,
+                            "channelOffsetMHz": 14.2,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1670,
+                        "y": 400
+                    },
+                    {
+                        "id": 15,
+                        "name": "Scope: antenna socket",
+                        "parameters": {
+                            "adjBwMHz": 4e-04,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.0018,
+                            "channelBwMHz": 0.0016,
+                            "channelOffsetMHz": 14.2,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 2040,
+                        "y": 400
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 460,
+                    "width": 900,
+                    "x": 60,
+                    "y": 600
+                }
+            ],
+            "name": "Transmitter",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. Two audio tones 1.2 kHz apart, the usual test of an SSB transmitter, leave the exciter at 455 kHz and go up to 45 MHz and then down to 14.2 MHz. The PA gives 100 W peak envelope power (47 dBm average for two tones). The graph shows the intermodulation at the PA: adjacent channel = third-order products. Try: lower both tones by 3 dB and compare.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "HF SSB transmitter, 14.2 MHz, 100 W PEP"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Driver output",
+                        "parameters": {
+                            "centerMHz": 14.2,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "Multitone",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Aligned",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Real passband (wideband)",
+                            "sampleRateMHz": 200,
+                            "symbols": 50,
+                            "thermalNoise": "Off",
+                            "toneCount": 2,
+                            "tonePowerDbm": 21.4,
+                            "toneSpacingMHz": 0.05
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "Power amplifier 100 W",
+                        "parameters": {
+                            "gainDb": 23,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 8,
+                            "oip2Dbm": 75,
+                            "oip3Dbm": 60,
+                            "op1dBDbm": 51,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 300,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "Harmonic filter 17 MHz",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 17,
+                            "insertionLossDb": 0.4,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.1,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 540,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Scope: PA out",
+                        "parameters": {
+                            "adjBwMHz": 1,
+                            "adjCount": 2,
+                            "adjSpacingMHz": 14.2,
+                            "channelBwMHz": 1,
+                            "channelOffsetMHz": 14.2,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 510,
+                        "y": 400
+                    },
+                    {
+                        "id": 5,
+                        "name": "Scope: antenna socket",
+                        "parameters": {
+                            "adjBwMHz": 1,
+                            "adjCount": 2,
+                            "adjSpacingMHz": 14.2,
+                            "channelBwMHz": 1,
+                            "channelOffsetMHz": 14.2,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 750,
+                        "y": 400
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 420,
+                    "width": 900,
+                    "x": 60,
+                    "y": 560
+                }
+            ],
+            "name": "PA harmonics",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. The same PA and output, simulated from 0 to 100 MHz with the real waveform, so that its harmonics appear at 28.4, 42.6 ... MHz. The harmonic filter must bring them at least 43 dB below the carrier (FCC 97.307, below 30 MHz). Try: move the cutoff of the filter to 30 MHz: the second harmonic goes through.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Harmonics of the power amplifier (real passband)"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Transmitter: SSB voice, 20 W average",
+                        "parameters": {
+                            "centerMHz": 14.2,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "Multitone",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 0.1,
+                            "symbols": 50,
+                            "thermalNoise": "On",
+                            "toneCount": 24,
+                            "tonePowerDbm": 29.2,
+                            "toneSpacingMHz": 1e-04
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "Transmit dipole",
+                        "parameters": {
+                            "antennaTemperatureK": 290,
+                            "gainDbi": 2,
+                            "lossDb": 0,
+                            "returnLossDb": 15,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Antenna",
+                        "x": 240,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "Skywave, one hop (1170 km path)",
+                        "parameters": {
+                            "distanceM": 1170000,
+                            "environment": "Urban small/medium",
+                            "exponent": 3,
+                            "extraLossDb": 9,
+                            "los": "NLOS",
+                            "model": "Free space (Friis)",
+                            "referenceDistanceM": 1,
+                            "rxHeightM": 1.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "txHeightM": 25
+                        },
+                        "type": "Path Loss",
+                        "x": 420,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Receive dipole",
+                        "parameters": {
+                            "antennaTemperatureK": 290,
+                            "gainDbi": 2,
+                            "lossDb": 0,
+                            "returnLossDb": 15,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Antenna",
+                        "x": 600,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Interferers 14.22 and 14.24 MHz",
+                        "parameters": {
+                            "centerMHz": 14.23,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "Two-tone",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 0.1,
+                            "symbols": 50,
+                            "thermalNoise": "Off",
+                            "toneCount": 8,
+                            "tonePowerDbm": -27,
+                            "toneSpacingMHz": 0.02
+                        },
+                        "type": "Source",
+                        "x": 600,
+                        "y": 360
+                    },
+                    {
+                        "id": 6,
+                        "name": "Antenna: all signals",
+                        "parameters": {
+                            "excessLossDb": 0,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 780,
+                        "y": 240
+                    },
+                    {
+                        "id": 7,
+                        "name": "External noise (rural, Fa 35 dB)",
+                        "parameters": {
+                            "gainDb": 0,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 35.3,
+                            "oip2Dbm": 150,
+                            "oip3Dbm": 90,
+                            "op1dBDbm": 80,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 960,
+                        "y": 260
+                    },
+                    {
+                        "id": 8,
+                        "name": "Preselector",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 5,
+                            "centerMHz": 14.2,
+                            "insertionLossDb": 1,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1140,
+                        "y": 260
+                    },
+                    {
+                        "id": 9,
+                        "name": "Low-pass 30 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 30,
+                            "insertionLossDb": 0.5,
+                            "order": 7,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1320,
+                        "y": 260
+                    },
+                    {
+                        "id": 10,
+                        "name": "RF amplifier",
+                        "parameters": {
+                            "gainDb": 10,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 40,
+                            "op1dBDbm": 26,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1500,
+                        "y": 260
+                    },
+                    {
+                        "id": 11,
+                        "name": "Mixer 1 (LO 59.2 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 27,
+                            "ip1dBDbm": 14,
+                            "loMHz": 59.2,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 1680,
+                        "y": 260
+                    },
+                    {
+                        "id": 12,
+                        "name": "Roofing filter 45 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 0.015,
+                            "centerMHz": 45,
+                            "insertionLossDb": 3,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1860,
+                        "y": 260
+                    },
+                    {
+                        "id": 13,
+                        "name": "First IF amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 30,
+                            "op1dBDbm": 17,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 60,
+                        "y": 640
+                    },
+                    {
+                        "id": 14,
+                        "name": "Mixer 2 (LO 45.455 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 15,
+                            "ip1dBDbm": 2,
+                            "loMHz": 45.455,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 240,
+                        "y": 640
+                    },
+                    {
+                        "id": 15,
+                        "name": "SSB filter 455 kHz",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 0.0028,
+                            "centerMHz": 0.455,
+                            "insertionLossDb": 4,
+                            "order": 8,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 420,
+                        "y": 640
+                    },
+                    {
+                        "id": 16,
+                        "name": "Second IF amplifier (AGC)",
+                        "parameters": {
+                            "gainDb": 50,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 6,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 600,
+                        "y": 640
+                    },
+                    {
+                        "id": 17,
+                        "name": "ADC",
+                        "parameters": {
+                            "bits": 16,
+                            "fullScaleDbm": 5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 780,
+                        "y": 640
+                    },
+                    {
+                        "id": 18,
+                        "name": "Scope: antenna",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 14.2,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1110,
+                        "y": 440
+                    },
+                    {
+                        "id": 19,
+                        "name": "Scope: mixer 1 out",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 45,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1830,
+                        "y": 440
+                    },
+                    {
+                        "id": 20,
+                        "name": "Scope: roofing filter and IF amplifier",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 45,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 240,
+                        "y": 820
+                    },
+                    {
+                        "id": 21,
+                        "name": "Scope: ADC out",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 0.455,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 960,
+                        "y": 640
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 14,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 15,
+                        "fromPort": 0,
+                        "to": 16,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 16,
+                        "fromPort": 0,
+                        "to": 17,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 18,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 19,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 20,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 17,
+                        "fromPort": 0,
+                        "to": 21,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 420,
+                    "width": 840,
+                    "x": 1140,
+                    "y": 600
+                }
+            ],
+            "name": "Receiver",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. The transmitter arrives by one ionospheric hop (1000 km). Two strong stations 20 and 40 kHz higher produce a third-order product exactly on the wanted channel. External noise at HF is far above the thermal noise, so the receiver needs linearity and not a low noise figure. Spectrum 1: antenna; Spectrum 2: first IF; Spectrum 3: ADC. Try: raise the interferers by 10 dB, and switch the wanted signal off (-150 dBm).",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "HF SSB receiver with a skywave link"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "SSB voice at the receiver input",
+                        "parameters": {
+                            "centerMHz": 14.2,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "Multitone",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 0.02,
+                            "symbols": 50,
+                            "thermalNoise": "On",
+                            "toneCount": 24,
+                            "tonePowerDbm": -95.7,
+                            "toneSpacingMHz": 1e-04
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 200
+                    },
+                    {
+                        "id": 2,
+                        "name": "Preselector",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 5,
+                            "centerMHz": 14.2,
+                            "insertionLossDb": 1,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 240,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "Low-pass 30 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 30,
+                            "insertionLossDb": 0.5,
+                            "order": 7,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 420,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "RF amplifier",
+                        "parameters": {
+                            "gainDb": 10,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 40,
+                            "op1dBDbm": 26,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 600,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Mixer 1 (LO 59.2 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 27,
+                            "ip1dBDbm": 14,
+                            "loMHz": 59.2,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 780,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "Roofing filter 45 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 0.015,
+                            "centerMHz": 45,
+                            "insertionLossDb": 3,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 960,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "First IF amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 30,
+                            "op1dBDbm": 17,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1140,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "Mixer 2 (LO 45.455 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 15,
+                            "ip1dBDbm": 2,
+                            "loMHz": 45.455,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 1320,
+                        "y": 200
+                    },
+                    {
+                        "id": 9,
+                        "name": "SSB filter 455 kHz",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 0.0028,
+                            "centerMHz": 0.455,
+                            "insertionLossDb": 4,
+                            "order": 8,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1500,
+                        "y": 200
+                    },
+                    {
+                        "id": 10,
+                        "name": "Second IF amplifier (AGC)",
+                        "parameters": {
+                            "gainDb": 50,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 6,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1680,
+                        "y": 200
+                    },
+                    {
+                        "id": 11,
+                        "name": "Scope: receiver input",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 14.2,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 230,
+                        "y": 400
+                    },
+                    {
+                        "id": 12,
+                        "name": "Scope: first IF",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 45,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1310,
+                        "y": 400
+                    },
+                    {
+                        "id": 13,
+                        "name": "Scope: second IF",
+                        "parameters": {
+                            "adjBwMHz": 0.0024,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 0.004,
+                            "channelBwMHz": 0.0024,
+                            "channelOffsetMHz": 0.455,
+                            "channelPreset": "Custom",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1860,
+                        "y": 400
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Receiver noise budget",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5 and open the Cascade tab. The same receiver without external noise or interferers: the table shows its own gain, noise figure and OIP3 after each stage. Compare its noise figure (about 9 dB) with the external noise of the Receiver cell (35 dB): a better noise figure would not be heard. Try: set the gain of the RF amplifier to 0 dB.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "The receiver alone: gain, noise figure and intercept point"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "VNA front-end",
+                        "parameters": {
+                            "display": "Network 1",
+                            "points": 1201,
+                            "startMHz": 1,
+                            "stopMHz": 121
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 360
+                    },
+                    {
+                        "id": 2,
+                        "name": "Preselector",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 5,
+                            "centerMHz": 14.2,
+                            "insertionLossDb": 1,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 160
+                    },
+                    {
+                        "id": 3,
+                        "name": "Low-pass 30 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 30,
+                            "insertionLossDb": 0.5,
+                            "order": 7,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 160
+                    },
+                    {
+                        "id": 4,
+                        "name": "VNA receiver",
+                        "parameters": {
+                            "display": "Network 2",
+                            "points": 801,
+                            "startMHz": 14.18,
+                            "stopMHz": 14.22
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 760
+                    },
+                    {
+                        "id": 5,
+                        "name": "Preselector",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 5,
+                            "centerMHz": 14.2,
+                            "insertionLossDb": 1,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 560
+                    },
+                    {
+                        "id": 6,
+                        "name": "RF amplifier",
+                        "parameters": {
+                            "gainDb": 10,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 40,
+                            "op1dBDbm": 26,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 560
+                    },
+                    {
+                        "id": 7,
+                        "name": "Mixer 1 (LO 59.2 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 27,
+                            "ip1dBDbm": 14,
+                            "loMHz": 59.2,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 660,
+                        "y": 560
+                    },
+                    {
+                        "id": 8,
+                        "name": "Roofing filter 45 MHz",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 0.015,
+                            "centerMHz": 45,
+                            "insertionLossDb": 3,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 860,
+                        "y": 560
+                    },
+                    {
+                        "id": 9,
+                        "name": "First IF amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 30,
+                            "op1dBDbm": 17,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1060,
+                        "y": 560
+                    },
+                    {
+                        "id": 10,
+                        "name": "Mixer 2 (LO 45.455 MHz)",
+                        "parameters": {
+                            "conversionGainDb": -6.5,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 15,
+                            "ip1dBDbm": 2,
+                            "loMHz": 45.455,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 7,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 1260,
+                        "y": 560
+                    },
+                    {
+                        "id": 11,
+                        "name": "SSB filter 455 kHz",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 0.0028,
+                            "centerMHz": 0.455,
+                            "insertionLossDb": 4,
+                            "order": 8,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1460,
+                        "y": 560
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Receiver selectivity",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. Network 1: the filters before the first mixer. Read S21 at 104.2 MHz (the image, LO 59.2 + IF 45) and at 45 MHz (a signal at the first IF). Network 2: the whole receiver, 20 kHz to each side of 14.2 MHz: the roofing filter and the SSB filter set the selectivity.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Receiver rejection and selectivity"
+            }
+        }
+    ],
+    "name": "HF SSB transmitter and receiver (double conversion)",
+    "settings": {
+        "fftSize": 16384,
+        "rangeDb": 120
+    },
+    "version": 2
+}

@@ -25,8 +25,8 @@ def index():
  ['<a href="05-amplifiers-nonlinearity.html">5. Amplifiers</a>', 'Gain, P1dB, IP3, IM3, back-off, CSO/CTB', '01, 04, 07'],
  ['<a href="06-noise.html">6. Noise</a>', 'Thermal noise, noise figure, Friis, sensitivity', '02, 03, 06'],
  ['<a href="07-filters-and-passives.html">7. Filters and passives</a>', 'Filters, splitters, couplers, cables, isolators', '07, 08'],
- ['<a href="08-frequency-conversion.html">8. Frequency conversion</a>', 'Mixers, image frequency, superheterodyne receivers', '02, 04, 08, 09'],
- ['<a href="09-antennas-propagation.html">9. Antennas and propagation</a>', 'Friis, path loss models, link budgets', '03, 05, 06'],
+ ['<a href="08-frequency-conversion.html">8. Frequency conversion</a>', 'Mixers, image frequency, superheterodyne receivers', '02, 04, 08, 09, 11'],
+ ['<a href="09-antennas-propagation.html">9. Antennas and propagation</a>', 'Friis, path loss models, link budgets', '03, 05, 06, 11'],
  ['<a href="10-s-parameters.html">10. S-parameters</a>', 'Return loss, VSWR, Smith chart, Touchstone files', '02, 07'],
  ['<a href="11-examples.html">11. Examples</a>', 'Guided experiments with questions', 'all'],
 ])
@@ -90,7 +90,7 @@ def getting_started():
 <h2>Projects, examples, reports</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
-<li><b>File &#9656; Open example</b> lists the ten shipped examples, grouped by architecture (<a href="11-examples.html">chapter 11</a> explains the groups). They are embedded in the program.</li>
+<li><b>File &#9656; Open example</b> lists the eleven shipped examples, grouped by architecture (<a href="11-examples.html">chapter 11</a> explains the groups). They are embedded in the program.</li>
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>

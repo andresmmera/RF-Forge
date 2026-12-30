@@ -239,7 +239,7 @@ void writeCascades(Report& r, const ReportCellData& d, int number) {
         r.paragraph(QString("%1  →  %2     input noise floor %3 dBm/Hz").arg(c.sourceName, c.scopeName).arg(c.inputNoiseDbmPerHz, 0, 'f', 1), 22, true);
         std::vector<QStringList> rows;
         for (const CascadeStage& s : c.stages) {
-            rows.push_back({s.name, s.type, QString::number(s.frequencyHz / 1e6, 'f', 1), db(s.spec.gainDb), db(s.spec.noiseFigureDb),
+            rows.push_back({s.name, s.type, QString::number(s.frequencyHz / 1e6, 'g', 8), db(s.spec.gainDb), db(s.spec.noiseFigureDb),
                             db(s.cumGainDb), db(s.cumNoiseFigureDb), db(s.cumOip3Dbm, 1), db(s.cumOp1dBDbm, 1)});
         }
         r.table({"Stage", "Type", "f (MHz)", "Gain (dB)", "NF (dB)", "Σ Gain (dB)", "Σ NF (dB)", "Σ OIP3 (dBm)", "Σ OP1dB (dBm)"},

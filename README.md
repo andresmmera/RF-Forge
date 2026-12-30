@@ -6,7 +6,7 @@ channel power and ACLR; sweep **S-parameters** with a network analyzer; read the
 (gain, noise figure, intercept points); export everything as a **PDF report**.
 
 It is also a teaching tool: the HTML manual in `docs/html/` explains the communication-systems theory
-behind every block, with ten guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite, image frequency,
+behind every block, with eleven guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite, HF transceiver, image frequency,
 CATV, ...).
 
 ![main window](docs/html/img/ui_transmitter_aclr.png)
@@ -22,7 +22,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
 * **Press F5** to simulate (spectra), **F6** for the network analyzer, **F1** for the manual,
   **Ctrl+P** for the PDF report.
-* **File > Open example** has ten ready-made projects, grouped by RF architecture (superheterodyne receivers,
+* **File > Open example** has eleven ready-made projects, grouped by RF architecture (superheterodyne receivers, double conversion,
   heterodyne transmitters, amplifier chains, radio links, building blocks).
 
 ## Features
@@ -45,7 +45,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
     src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels, PDF exporter
-    examples/    ten example projects + sample Touchstone files (embedded in the program);
+    examples/    eleven example projects + sample Touchstone files (embedded in the program);
                  index.json groups them by architecture for the menu and the manual;
                  examples/extra/ has more projects that are not in the menu (multiband LTE repeater)
     tests/       engine tests (110+ checks, also loads and runs every example) and tests of circuit-level cells and of the main window

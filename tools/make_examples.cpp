@@ -632,6 +632,142 @@ Project imageFrequency() {
     return p;
 }
 
+/// HF SSB transmitter and receiver at 14.2 MHz. Both use the same frequency plan: 455 kHz <-> 45 MHz (LO 45.455 MHz)
+/// <-> 14.2 MHz (LO 59.2 MHz). Each mixer has its LO above the signal, so the two spectral inversions cancel.
+Project hfTransceiver() {
+    Project p;
+    p.setName("HF SSB transmitter and receiver (double conversion)");
+    p.settings = QJsonObject{{"fftSize", 16384}, {"rangeDb", 120}};
+    const double kRf = 14.2, kIf1 = 45, kIf2 = 0.455, kLo1 = 59.2, kLo2 = 45.455;
+    // Channel power in the 2.4 kHz of an SSB voice channel at `mhz`.
+    auto voice = [](double mhz, const QString& display) {
+        return Params{{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", mhz}, {"channelBwMHz", 0.0024},
+                      {"adjSpacingMHz", 0.004}, {"adjBwMHz", 0.0024}, {"adjCount", 1}, {"display", display}};
+    };
+    auto mixer = [](double lo, double iip3, double ip1db) {
+        return Params{{"loMHz", lo}, {"conversionGainDb", -6.5}, {"noiseFigureDb", 7}, {"iip3Dbm", iip3}, {"ip1dBDbm", ip1db}};
+    };
+    const Params ssbFilter = {{"approximation", "Chebyshev I"}, {"rippleDb", 0.5}, {"centerMHz", kIf2}, {"bandwidthMHz", 0.0028}, {"order", 8}, {"insertionLossDb", 4}};
+    const Params lowPass30 = {{"response", "Low-pass"}, {"centerMHz", 30}, {"order", 7}, {"insertionLossDb", 0.5}};
+    const Params harmonicFilter = {{"response", "Low-pass"}, {"approximation", "Chebyshev I"}, {"rippleDb", 0.1}, {"centerMHz", 17}, {"order", 5}, {"insertionLossDb", 0.4}};
+    const Params pa = {{"gainDb", 23}, {"noiseFigureDb", 8}, {"op1dBDbm", 51}, {"oip3Dbm", 60}, {"oip2Dbm", 75}};
+
+    auto& tx = newCell(p, "Transmitter", "HF SSB transmitter, 14.2 MHz, 100 W PEP",
+        "Press F5. Two audio tones 1.2 kHz apart, the usual test of an SSB transmitter, leave the exciter at 455 kHz and go up to 45 MHz "
+        "and then down to 14.2 MHz. The PA gives 100 W peak envelope power (47 dBm average for two tones). The graph shows the "
+        "intermodulation at the PA: adjacent channel = third-order products. Try: lower both tones by 3 dB and compare.", "A2");
+    Block* ex = add(tx, "Source", 60, 200, "SSB exciter (two tones)",
+                    {{"mode", "Two-tone"}, {"centerMHz", kIf2}, {"tonePowerDbm", -20}, {"toneSpacingMHz", 0.0012}, {"sampleRateMHz", 0.02}});
+    Block* t1 = add(tx, "Filter", 240, 200, "SSB filter 455 kHz", ssbFilter);
+    Block* t2 = add(tx, "Mixer", 420, 200, "Mixer 1 (LO 45.455 MHz)", mixer(kLo2, 15, 2));
+    Block* t3 = add(tx, "Filter", 600, 200, "First IF filter 45 MHz", bandpass(kIf1, 0.015, 4, 3));
+    Block* t4 = add(tx, "Amplifier", 780, 200, "IF amplifier", amp(20, 4, 17, 30));
+    Block* t5 = add(tx, "Mixer", 960, 200, "Mixer 2 (LO 59.2 MHz)", mixer(kLo1, 27, 14));
+    Block* t6 = add(tx, "Filter", 1140, 200, "Low-pass 30 MHz", lowPass30);
+    Block* t7 = add(tx, "Amplifier", 1320, 200, "Pre-driver", amp(21, 5, 20, 32));
+    Block* t8 = add(tx, "Amplifier", 1500, 200, "Driver", amp(22, 6, 37, 48));
+    Block* t9 = add(tx, "Amplifier", 1680, 200, "Power amplifier 100 W", pa);
+    Block* t10 = add(tx, "Filter", 1860, 200, "Harmonic filter 17 MHz", harmonicFilter);
+    const std::vector<Block*> chain = {ex, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10};
+    for (std::size_t i = 1; i < chain.size(); ++i) wire(tx, chain[i - 1], chain[i]);
+    const auto imd = [&](double mhz, const QString& display) {
+        return Params{{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", mhz}, {"channelBwMHz", 0.0016},
+                      {"adjSpacingMHz", 0.0018}, {"adjBwMHz", 0.0004}, {"adjCount", 1}, {"display", display}};
+    };
+    scope(tx, ex, 0, 230, 400, "Scope: exciter 455 kHz", "Custom", imd(kIf2, "Spectrum 2"));
+    scope(tx, t4, 0, 950, 400, "Scope: first IF 45 MHz", "Custom", imd(kIf1, "Spectrum 3"));
+    scope(tx, t8, 0, 1670, 400, "Scope: driver out", "Custom", imd(kRf, "Spectrum 1"));
+    scope(tx, t10, 0, 2040, 400, "Scope: antenna socket", "Custom", imd(kRf, "Spectrum 1"));
+
+    auto& hm = newCell(p, "PA harmonics", "Harmonics of the power amplifier (real passband)",
+        "Press F5. The same PA and output, simulated from 0 to 100 MHz with the real waveform, so that its harmonics appear at 28.4, "
+        "42.6 ... MHz. The harmonic filter must bring them at least 43 dB below the carrier (FCC 97.307, below 30 MHz). "
+        "Try: move the cutoff of the filter to 30 MHz: the second harmonic goes through.");
+    Block* hs = add(hm, "Source", 60, 200, "Driver output",
+                    {{"mode", "Multitone"}, {"representation", "Real passband (wideband)"}, {"centerMHz", kRf}, {"sampleRateMHz", 200},
+                     {"toneCount", 2}, {"toneSpacingMHz", 0.05}, {"tonePowerDbm", 21.4}, {"phases", "Aligned"}});
+    Block* hp = add(hm, "Amplifier", 300, 200, "Power amplifier 100 W", pa);
+    Block* hf = add(hm, "Filter", 540, 200, "Harmonic filter 17 MHz", harmonicFilter);
+    wire(hm, hs, hp); wire(hm, hp, hf);
+    const Params harmonics = {{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", kRf}, {"channelBwMHz", 1},
+                              {"adjSpacingMHz", kRf}, {"adjBwMHz", 1}, {"adjCount", 2}};
+    scope(hm, hp, 0, 510, 400, "Scope: PA out", "Custom", harmonics);
+    scope(hm, hf, 0, 750, 400, "Scope: antenna socket", "Custom", harmonics);
+
+    auto& rx = newCell(p, "Receiver", "HF SSB receiver with a skywave link",
+        "Press F5. The transmitter arrives by one ionospheric hop (1000 km). Two strong stations 20 and 40 kHz higher produce a "
+        "third-order product exactly on the wanted channel. External noise at HF is far above the thermal noise, so the "
+        "receiver needs linearity and not a low noise figure. Spectrum 1: antenna; Spectrum 2: first IF; Spectrum 3: ADC. "
+        "Try: raise the interferers by 10 dB, and switch the wanted signal off (-150 dBm).", "A2");
+    Block* ws = add(rx, "Source", 60, 200, "Transmitter: SSB voice, 20 W average",
+                    {{"mode", "Multitone"}, {"centerMHz", kRf}, {"sampleRateMHz", 0.1}, {"toneCount", 24}, {"toneSpacingMHz", 0.0001},
+                     {"tonePowerDbm", 29.2}, {"thermalNoise", "On"}});
+    Block* a1 = add(rx, "Antenna", 240, 200, "Transmit dipole", {{"gainDbi", 2}});
+    Block* sky = add(rx, "Path Loss", 420, 200, "Skywave, one hop (1170 km path)",
+                     {{"model", "Free space (Friis)"}, {"distanceM", 1170000}, {"extraLossDb", 9}});
+    Block* a2 = add(rx, "Antenna", 600, 200, "Receive dipole", {{"gainDbi", 2}});
+    Block* qrm = add(rx, "Source", 600, 360, "Interferers 14.22 and 14.24 MHz",
+                     {{"mode", "Two-tone"}, {"centerMHz", 14.23}, {"tonePowerDbm", -27}, {"toneSpacingMHz", 0.02}, {"sampleRateMHz", 0.1}});
+    Block* sum = add(rx, "Combiner", 780, 240, "Antenna: all signals", {{"ways", 2}, {"excessLossDb", 0}});
+    Block* ext = add(rx, "Amplifier", 960, 260, "External noise (rural, Fa 35 dB)", {{"gainDb", 0}, {"noiseFigureDb", 35.3}, {"op1dBDbm", 80}, {"oip3Dbm", 90}, {"oip2Dbm", 150}});
+    Block* pre = add(rx, "Filter", 1140, 260, "Preselector", bandpass(kRf, 5, 3, 1));
+    Block* lpf = add(rx, "Filter", 1320, 260, "Low-pass 30 MHz", lowPass30);
+    Block* rfa = add(rx, "Amplifier", 1500, 260, "RF amplifier", amp(10, 5, 26, 40));
+    Block* m1 = add(rx, "Mixer", 1680, 260, "Mixer 1 (LO 59.2 MHz)", mixer(kLo1, 27, 14));
+    Block* roof = add(rx, "Filter", 1860, 260, "Roofing filter 45 MHz", bandpass(kIf1, 0.015, 4, 3));
+    Block* i1 = add(rx, "Amplifier", 60, 640, "First IF amplifier", amp(20, 4, 17, 30));
+    Block* m2 = add(rx, "Mixer", 240, 640, "Mixer 2 (LO 45.455 MHz)", mixer(kLo2, 15, 2));
+    Block* ssb = add(rx, "Filter", 420, 640, "SSB filter 455 kHz", ssbFilter);
+    Block* i2 = add(rx, "Amplifier", 600, 640, "Second IF amplifier (AGC)", amp(50, 6, 15, 27));
+    Block* adc = add(rx, "ADC", 780, 640, "ADC", {{"bits", 16}, {"fullScaleDbm", 5}});
+    wire(rx, ws, a1); wire(rx, a1, sky); wire(rx, sky, a2); wire(rx, a2, 0, sum, 0); wire(rx, qrm, 0, sum, 1);
+    const std::vector<Block*> path = {sum, ext, pre, lpf, rfa, m1, roof, i1, m2, ssb, i2, adc};
+    for (std::size_t i = 1; i < path.size(); ++i) wire(rx, path[i - 1], path[i]);
+    scope(rx, ext, 0, 1110, 440, "Scope: antenna", "Custom", voice(kRf, "Spectrum 1"));
+    scope(rx, m1, 0, 1830, 440, "Scope: mixer 1 out", "Custom", voice(kIf1, "Spectrum 2"));
+    scope(rx, i1, 0, 240, 820, "Scope: roofing filter and IF amplifier", "Custom", voice(kIf1, "Spectrum 2"));
+    scope(rx, adc, 0, 960, 640, "Scope: ADC out", "Custom", voice(kIf2, "Spectrum 3"));
+
+    auto& nb = newCell(p, "Receiver noise budget", "The receiver alone: gain, noise figure and intercept point",
+        "Press F5 and open the Cascade tab. The same receiver without external noise or interferers: the table shows its own gain, noise "
+        "figure and OIP3 after each stage. Compare its noise figure (about 9 dB) with the external noise of the Receiver cell (35 dB): a "
+        "better noise figure would not be heard. Try: set the gain of the RF amplifier to 0 dB.", "A2");
+    const std::vector<Block*> budget = {
+        add(nb, "Source", 60, 200, "SSB voice at the receiver input", {{"mode", "Multitone"}, {"centerMHz", kRf}, {"sampleRateMHz", 0.02}, {"toneCount", 24},
+                                                 {"toneSpacingMHz", 0.0001}, {"tonePowerDbm", -95.7}, {"thermalNoise", "On"}}),
+        add(nb, "Filter", 240, 200, "Preselector", bandpass(kRf, 5, 3, 1)), add(nb, "Filter", 420, 200, "Low-pass 30 MHz", lowPass30),
+        add(nb, "Amplifier", 600, 200, "RF amplifier", amp(10, 5, 26, 40)), add(nb, "Mixer", 780, 200, "Mixer 1 (LO 59.2 MHz)", mixer(kLo1, 27, 14)),
+        add(nb, "Filter", 960, 200, "Roofing filter 45 MHz", bandpass(kIf1, 0.015, 4, 3)), add(nb, "Amplifier", 1140, 200, "First IF amplifier", amp(20, 4, 17, 30)),
+        add(nb, "Mixer", 1320, 200, "Mixer 2 (LO 45.455 MHz)", mixer(kLo2, 15, 2)), add(nb, "Filter", 1500, 200, "SSB filter 455 kHz", ssbFilter),
+        add(nb, "Amplifier", 1680, 200, "Second IF amplifier (AGC)", amp(50, 6, 15, 27))};
+    for (std::size_t i = 1; i < budget.size(); ++i) wire(nb, budget[i - 1], budget[i]);
+    scope(nb, budget.front(), 0, 230, 400, "Scope: receiver input", "Custom", voice(kRf, "Spectrum 1"));
+    scope(nb, budget[6], 0, 1310, 400, "Scope: first IF", "Custom", voice(kIf1, "Spectrum 2"));
+    scope(nb, budget.back(), 0, 1860, 400, "Scope: second IF", "Custom", voice(kIf2, "Spectrum 3"));
+
+    auto& sp = newCell(p, "Receiver selectivity", "Receiver rejection and selectivity",
+        "Press F6. Network 1: the filters before the first mixer. Read S21 at 104.2 MHz (the image, LO 59.2 + IF 45) and at 45 MHz (a "
+        "signal at the first IF). Network 2: the whole receiver, 20 kHz to each side of 14.2 MHz: the roofing filter "
+        "and the SSB filter set the selectivity.");
+    Block* v1 = add(sp, "Network Analyzer", 60, 360, "VNA front-end", {{"startMHz", 1}, {"stopMHz", 121}, {"points", 1201}, {"display", "Network 1"}});
+    Block* f1 = add(sp, "Filter", 260, 160, "Preselector", bandpass(kRf, 5, 3, 1));
+    Block* f2 = add(sp, "Filter", 460, 160, "Low-pass 30 MHz", lowPass30);
+    wire(sp, v1, f1); wire(sp, f1, f2); wire(sp, f2, v1);
+    Block* v2 = add(sp, "Network Analyzer", 60, 760, "VNA receiver", {{"startMHz", 14.18}, {"stopMHz", 14.22}, {"points", 801}, {"display", "Network 2"}});
+    const std::vector<Block*> dut = {v2,
+        add(sp, "Filter", 260, 560, "Preselector", bandpass(kRf, 5, 3, 1)), add(sp, "Amplifier", 460, 560, "RF amplifier", amp(10, 5, 26, 40)),
+        add(sp, "Mixer", 660, 560, "Mixer 1 (LO 59.2 MHz)", mixer(kLo1, 27, 14)), add(sp, "Filter", 860, 560, "Roofing filter 45 MHz", bandpass(kIf1, 0.015, 4, 3)),
+        add(sp, "Amplifier", 1060, 560, "First IF amplifier", amp(20, 4, 17, 30)), add(sp, "Mixer", 1260, 560, "Mixer 2 (LO 45.455 MHz)", mixer(kLo2, 15, 2)),
+        add(sp, "Filter", 1460, 560, "SSB filter 455 kHz", ssbFilter)};
+    for (std::size_t i = 1; i < dut.size(); ++i) wire(sp, dut[i - 1], dut[i]);
+    wire(sp, dut.back(), v2);
+
+    tx.addGraph({"Spectrum 1", {60, 600, 900, 460}});
+    hm.addGraph({"Spectrum 1", {60, 560, 900, 420}});
+    rx.addGraph({"Spectrum 1", {1140, 600, 840, 420}});
+    return p;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -655,6 +791,7 @@ int main(int argc, char** argv) {
         v.emplace_back("08_rf_building_blocks_lab", buildingBlocks());
         v.emplace_back("09_image_frequency_and_rejection", imageFrequency());
         v.emplace_back("10_circuit_level_cells", circuitCells());
+        v.emplace_back("11_hf_ssb_transmitter_receiver", hfTransceiver());
         return v;
     }();
 

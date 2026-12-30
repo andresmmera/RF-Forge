@@ -35,7 +35,7 @@ double MixerBlock::translatedFrequency(double rf) const { return outputFrequency
 
 QString MixerBlock::summary() const {
     return QString("LO %1 MHz\n%2 dB, NF %3 dB")
-        .arg(number("loMHz"), 0, 'f', 0)
+        .arg(number("loMHz"), 0, 'g', 8)
         .arg(number("conversionGainDb"), 0, 'f', 1)
         .arg(number("noiseFigureDb"), 0, 'f', 1);
 }

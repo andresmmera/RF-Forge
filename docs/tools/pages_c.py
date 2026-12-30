@@ -4,6 +4,7 @@ from lib import *
 # What each architecture of examples/index.json teaches.
 ABOUT = {
  'Superheterodyne receivers': 'Filters are easier to make at a low, fixed frequency, and the gain is shared between two frequencies, which helps stability. The price is the <b>image frequency</b>: the mixer also converts the signal on the other side of the LO, so a filter must remove it <i>before</i> the mixer. Start with 09, which isolates that problem; 02 is a complete receiver whose ADC samples the IF; in 06 the converter sits at the dish (an LNB), so that the cable to the house carries the low IF instead of 11.7 GHz.',
+ 'Double-conversion transmitters and receivers': 'One intermediate frequency cannot do both jobs: a high one puts the image far away but makes a narrow filter difficult, a low one does the opposite. So the receiver uses both. At HF the first IF is <b>above</b> the whole 1.8&ndash;30 MHz band (up-conversion), and one fixed low-pass filter removes the image for every channel. The same oscillators and filters serve the transmitter in the opposite direction, which is why HF radios are transceivers.',
  'Heterodyne transmitters': 'The mixer produces the sum and the difference of the two frequencies, and the RF filter must keep only one. The last amplifier sets the output power and most of the distortion.',
  'RF amplifier chains (no mixer)': 'There is no image and there are no mixer products, so what remains is gain, noise and <b>distortion</b>. Example 01 is the output stage of a transmitter with one narrow signal: third-order products next to the channel matter. Example 07 is a cable network that carries many octaves: second-order products fall inside the band as well.',
  'Radio links, end to end': 'The question is whether enough signal arrives: transmitted power, antenna gains, path loss and receiver noise. The frequency conversion inside both radios is left out. Example 06 is also a complete link, but it is listed with the receivers because of its LNB.',
@@ -11,7 +12,7 @@ ABOUT = {
 }
 
 def examples():
-    lead = 'Ten ready-made projects, each a small lesson, grouped by RF architecture. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
+    lead = 'Eleven ready-made projects, each a small lesson, grouped by RF architecture. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
     ex = [
      ('01', 'LTE transmitter linearity (ACLR)', 'ui_transmitter_aclr.png', 'Chapters 4, 5',
       'A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
@@ -74,7 +75,16 @@ def examples():
        'Open <i>Feedback LNA</i> and press F6: the gain is 15.6 dB with S11 near &minus;26 dB, both set by the feedback resistor. Its OIP3, OIP2, OP1dB and noise figure are in the Nonlinear Parameters block.',
        'Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell.',
        'Change <code>gm</code> in the LNA circuit and return to <i>Front-end</i>: it is simulated again with the new gain.'],
-      'The LNA is matched when R<sub>f</sub> = g<sub>m</sub> Z<sub>0</sub>&sup2;. Halve both g<sub>m</sub> and R<sub>f</sub>: what gain do you expect, and does the match survive? (S21 = 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;2.5, 8 dB; it does.)')]
+      'The LNA is matched when R<sub>f</sub> = g<sub>m</sub> Z<sub>0</sub>&sup2;. Halve both g<sub>m</sub> and R<sub>f</sub>: what gain do you expect, and does the match survive? (S21 = 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;2.5, 8 dB; it does.)'),
+     ('11', 'HF SSB transmitter and receiver (double conversion)', '', 'Chapters 5, 6, 8, 9',
+      'A 14.2 MHz single-sideband (SSB) voice link of 1000 km. Transmitter: 455 kHz &rarr; 45 MHz &rarr; 14.2 MHz, PA of 100 W peak envelope power (PEP), harmonic filter. Receiver: preselector, RF amplifier, 45 MHz first IF with a 15 kHz roofing filter, 455 kHz second IF with the SSB filter, 16-bit ADC. Both use the same oscillators, 59.2 and 45.455 MHz. Each oscillator is above the signal, so each mixer mirrors the spectrum and the two inversions cancel.',
+      ['<i>Transmitter</i> (F5): the two test tones carry +46.8 dBm on average, about 50 dBm PEP. Each third-order product is +12.3 dBm, 31 dB below one tone. Lower the exciter by 3 dB: the output falls by 2.7 dB and the products by 7.3 dB.',
+       '<i>PA harmonics</i> (F5): at the PA the second harmonic (28.4 MHz) is 31 dB below the carrier and the third (42.6 MHz) 33 dB. After the harmonic filter they are 57 and 79 dB below; the United States rule for amateur transmitters asks for 43 dB (FCC 97.307).',
+       '<i>Receiver</i> (F5): the wanted channel has &minus;81.9 dBm at the antenna scope and the external noise &minus;104.8 dBm: SNR 23 dB, and still 23 dB at the ADC.',
+       'Raise the interferers from &minus;27 to &minus;17 dBm and switch the wanted signal off (&minus;150 dBm): at the ADC the channel holds &minus;37.8 dBm instead of the &minus;46.6 dBm of noise. This is 2 &times; 14.22 &minus; 14.24 = 14.20 MHz, the third-order product of two stations that are far outside the channel. No filter after the first mixer can remove it.',
+       '<i>Receiver noise budget</i> (F5): the receiver alone has a noise figure of about 9 dB. The external noise, 35 dB, is what limits the SNR.',
+       '<i>Receiver selectivity</i> (F6): the filters before the first mixer attenuate the image at 104.2 MHz by 175 dB and a signal at 45 MHz by 96 dB (ideal filters; leakage around a real one stops near 100 dB). The complete receiver is 80 dB down 3 kHz from the channel centre.'],
+      'Tune the receiver to 7.1 MHz: which oscillator changes and to what frequency, and where is the image? (Only the first, to 52.1 MHz; the image moves to 97.1 MHz and the same low-pass filter removes it.) The model has no oscillator phase noise, fading or automatic gain control. Which of them would let a strong neighbour disturb the wanted channel even with perfect linearity? (Phase noise: reciprocal mixing.)')]
     by_number = {e[0]: e for e in ex}
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'examples', 'index.json'), encoding='utf-8') as f:
         groups = json.load(f)['architectures']  # the same file makes the File > Open example menu
@@ -87,7 +97,6 @@ def examples():
                   + [['<b>On-frequency repeaters</b>', 'Donor antenna &rarr; one filter and amplifier chain per band &rarr; combiner &rarr; PA &rarr; service antenna', 'Multiband LTE repeater (a file, not in the menu)']])
     body += """<h2>Architectures without an example</h2>
 <p>No example covers these common architectures yet. The last column says whether the present blocks are enough to draw one.</p>""" + table(['Architecture', 'Idea', 'With the present blocks'], [
-     ['Double-conversion superheterodyne', 'Two mixers: a high first IF puts the image far away, a low second IF makes the channel filter easy', 'Yes: two Mixer blocks, each followed by its IF filter'],
      ['Direct RF sampling receiver', 'Filter, LNA and an ADC at RF; the conversion is digital', 'Partly: the ADC accepts an RF signal, but its sampling rate and aliasing are not modelled'],
      ['Direct conversion (zero-IF) receiver', 'The LO is at the carrier; I and Q mixers give baseband directly. No image filter, but DC offset and I/Q imbalance', 'No: needs a quadrature (I/Q) mixer'],
      ['Low-IF and image-reject receivers (Hartley, Weaver)', 'I and Q paths cancel the image instead of a filter', 'No: needs a quadrature mixer and a phase shifter'],

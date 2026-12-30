@@ -11,6 +11,7 @@
         <file alias="09_image_frequency_and_rejection.rfproj">examples/09_image_frequency_and_rejection.rfproj</file>
         <file alias="10_circuit_level_cells.rfproj">examples/10_circuit_level_cells.rfproj</file>
         <file alias="11_hf_ssb_transmitter_receiver.rfproj">examples/11_hf_ssb_transmitter_receiver.rfproj</file>
+        <file alias="12_zero_if_receiver.rfproj">examples/12_zero_if_receiver.rfproj</file>
         <file alias="html/01_lte_transmitter_linearity.html">examples/html/01_lte_transmitter_linearity.html</file>
         <file alias="html/02_5g_nr_n78_receiver_frontend.html">examples/html/02_5g_nr_n78_receiver_frontend.html</file>
         <file alias="html/03_5g_nr_downlink_link_budget.html">examples/html/03_5g_nr_downlink_link_budget.html</file>
@@ -22,6 +23,7 @@
         <file alias="html/09_image_frequency_and_rejection.html">examples/html/09_image_frequency_and_rejection.html</file>
         <file alias="html/10_circuit_level_cells.html">examples/html/10_circuit_level_cells.html</file>
         <file alias="html/11_hf_ssb_transmitter_receiver.html">examples/html/11_hf_ssb_transmitter_receiver.html</file>
+        <file alias="html/12_zero_if_receiver.html">examples/html/12_zero_if_receiver.html</file>
         <file alias="html/index.html">examples/html/index.html</file>
         <file alias="touchstone/n78_bandpass_filter.s2p">examples/touchstone/n78_bandpass_filter.s2p</file>
         <file alias="touchstone/lna_3p5ghz.s2p">examples/touchstone/lna_3p5ghz.s2p</file>

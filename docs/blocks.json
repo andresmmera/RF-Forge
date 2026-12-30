@@ -649,7 +649,7 @@
                 "key": "bandwidthMHz",
                 "label": "Bandwidth (-3 dB / ripple edge / stop edge)",
                 "max": 100000,
-                "min": 0.001,
+                "min": 1e-04,
                 "type": "number",
                 "unit": "MHz"
             },
@@ -1051,6 +1051,154 @@
         "tab": "Radio",
         "tooltip": "Mixer with local oscillator: down- or up-conversion",
         "type": "Mixer"
+    },
+    {
+        "group": "Frequency conversion",
+        "inputs": 1,
+        "outputs": 2,
+        "parameters": [
+            {
+                "default": 2140,
+                "key": "loMHz",
+                "label": "LO frequency",
+                "max": 200000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 5,
+                "key": "conversionGainDb",
+                "label": "Conversion gain (RF to I or Q)",
+                "max": 60,
+                "min": -40,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 12,
+                "key": "noiseFigureDb",
+                "label": "Noise figure (double sideband)",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 5,
+                "key": "ip1dBDbm",
+                "label": "Input P1dB",
+                "max": 60,
+                "min": -40,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 16,
+                "key": "iip3Dbm",
+                "label": "Input IP3",
+                "max": 80,
+                "min": -40,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 60,
+                "key": "iip2Dbm",
+                "label": "Input IP2",
+                "max": 200,
+                "min": -40,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 0.3,
+                "key": "gainImbalanceDb",
+                "label": "I/Q gain imbalance",
+                "max": 10,
+                "min": -10,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 2,
+                "key": "phaseImbalanceDeg",
+                "label": "I/Q phase imbalance",
+                "max": 45,
+                "min": -45,
+                "type": "number",
+                "unit": "deg"
+            },
+            {
+                "default": -70,
+                "key": "loLeakageDbm",
+                "label": "LO leakage at the RF input",
+                "max": 30,
+                "min": -200,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 12,
+                "key": "rfReturnLossDb",
+                "label": "RF port return loss",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "default": 12,
+                "key": "ifReturnLossDb",
+                "label": "I and Q port return loss",
+                "max": 40,
+                "min": 0,
+                "type": "number",
+                "unit": "dB"
+            },
+            {
+                "choices": [
+                    "Built-in model",
+                    "Touchstone file"
+                ],
+                "default": "Built-in model",
+                "key": "sparamSource",
+                "label": "S-parameters",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": "",
+                "key": "sparamFile",
+                "label": "Touchstone file (.sNp)",
+                "type": "file",
+                "unit": ""
+            }
+        ],
+        "tab": "Radio",
+        "tooltip": "Quadrature (I/Q) down-converter for zero-IF receivers: I and Q outputs, imbalance, DC offset, IP2",
+        "type": "Quadrature Mixer"
+    },
+    {
+        "group": "Frequency conversion",
+        "inputs": 2,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "Off",
+                    "On"
+                ],
+                "default": "Off",
+                "key": "removeDc",
+                "label": "Remove the DC offset",
+                "type": "choice",
+                "unit": ""
+            }
+        ],
+        "tab": "Radio",
+        "tooltip": "Reads I and Q as one complex signal, I + jQ, as the digital part of a receiver does",
+        "type": "I/Q Combiner"
     },
     {
         "group": "Antennas",

@@ -3,7 +3,7 @@ import examples as shipped
 from lib import *
 
 def examples():
-    lead = 'Eleven ready-made projects, each a small lesson, grouped by RF architecture. Click <b>Examples</b> on the toolbar to read about them inside the program and to open them, press F5 (or F6 for S-parameters), and follow the experiments.'
+    lead = 'Twelve ready-made projects, each a small lesson, grouped by RF architecture. Click <b>Examples</b> on the toolbar to read about them inside the program and to open them, press F5 (or F6 for S-parameters), and follow the experiments.'
     groups = shipped.groups()
     body = '<h2>The examples by architecture</h2><p>The <b>architecture</b> of a radio is the order of its blocks and the frequencies at which it filters, amplifies and digitizes. The <b>Examples</b> window (<kbd>Ctrl</kbd>+<kbd>E</kbd>) shows the same groups and numbers as this page, with a picture of every schematic.</p>'
     body += table(['Architecture', 'Signal path', 'Examples'],
@@ -12,9 +12,8 @@ def examples():
     body += """<h2>Architectures without an example</h2>
 <p>No example covers these common architectures yet. The last column says whether the present blocks are enough to draw one.</p>""" + table(['Architecture', 'Idea', 'With the present blocks'], [
      ['Direct RF sampling receiver', 'Filter, LNA and an ADC at RF; the conversion is digital', 'Partly: the ADC accepts an RF signal, but its sampling rate and aliasing are not modelled'],
-     ['Direct conversion (zero-IF) receiver', 'The LO is at the carrier; I and Q mixers give baseband directly. No image filter, but DC offset and I/Q imbalance', 'No: needs a quadrature (I/Q) mixer'],
-     ['Low-IF and image-reject receivers (Hartley, Weaver)', 'I and Q paths cancel the image instead of a filter', 'No: needs a quadrature mixer and a phase shifter'],
-     ['Direct conversion (I/Q) transmitter', 'I and Q modulate the carrier directly; LO leakage and I/Q imbalance limit it', 'No: needs a quadrature modulator'],
+     ['Low-IF and image-reject receivers (Hartley, Weaver)', 'I and Q paths cancel the image instead of a filter', 'Partly: with the LO beside the channel, the Quadrature Mixer and the I/Q Combiner separate the channel from its image (see the question of example 12). The analog versions need a phase shifter'],
+     ['Direct conversion (I/Q) transmitter', 'I and Q modulate the carrier directly; LO leakage and I/Q imbalance limit it', 'No: the Quadrature Mixer only converts down; needs a quadrature modulator'],
      ['High-efficiency transmitters (Doherty, envelope tracking, outphasing, polar)', 'Keep the PA efficient at back-off', 'No: the amplifier has no efficiency or supply model'],
      ['Phased arrays and beamforming', 'Many antennas with controlled phases', 'No: needs a phase shifter and an array; the Antenna block has only a total gain'],
     ])
@@ -56,6 +55,8 @@ NOTES = {
  'Combiner': 'N-way combiner adding its inputs, each attenuated by 10 log N dB plus excess loss. All connected inputs must have the same sample rate, centre frequency, length and representation.',
  'Coupler': 'Through and coupled outputs; coupling in dB, excess loss, return loss.',
  'Mixer': 'LO frequency, difference (down) or sum (up) conversion, conversion gain, noise figure, input P1dB and IIP3. Complex baseband: ideal single-sideband translation (spectrum mirrored when LO &gt; RF); real passband: multiplication by 2cos(2&pi;f<sub>LO</sub>t) giving all products. The network analyzer follows the frequency through the mixer.',
+ 'Quadrature Mixer': 'Two mixers with one LO, 90&deg; apart: the down-converter of a zero-IF receiver. The outputs I and Q are real signals and always go together. The conversion gain is from the RF input to each output; the noise figure is the double-sideband one. <b>Gain and phase imbalance</b> set the image rejection (the Log shows it), <b>LO leakage</b> gives the DC offset, and the <b>input IP2</b> the second-order products that fall on the baseband. The channel filter is a low-pass Filter block in each path.',
+ 'I/Q Combiner': 'Reads two real signals as one complex signal, (I + jQ)/&radic;2, as the digital part of a receiver does. Positive frequencies are above the LO, negative ones below. The scale keeps the power of one path. It can subtract the DC offset. Both inputs must be connected and have equal sample rates.',
  'Antenna': 'Gain in dBi minus pointing/polarization loss, return loss and an antenna noise temperature: with noise on, the block adds k&middot;T<sub>ant</sub>&middot;B at its terminals regardless of its gain.',
  'Path Loss': 'Radio channel: free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa/UMi/InH. Evaluated per frequency bin; an extra loss parameter covers rain, foliage and margins. The Log warns outside a model\'s validity range.',
  'Scope': 'A transparent spectrum probe connected to any output. <i>Channel / ACLR</i> integrates the wanted channel and 1&ndash;3 adjacent channels per side from presets or custom bandwidths. For real signals the offset is an absolute frequency.',
@@ -74,7 +75,7 @@ def blockref():
     lead = 'Every block, its ports and parameters. This page is generated from the program\'s own block catalog, so it always matches the code.'
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blocks.json')
     blocks = json.load(open(path))
-    body = '<p>All system-level blocks that have an input (except the network analyzer and the circuit cell) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
+    body = '<p>All system-level blocks that have an input (except the network analyzer, the circuit cell and the I/Q combiner) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
     for b in blocks:
         ports = '%d input%s, %d output%s' % (b['inputs'], '' if b['inputs'] == 1 else 's', b['outputs'], '' if b['outputs'] == 1 else 's')
         body += '<h2 id="%s">%s</h2><p><i>%s &#9656; %s &middot; %s</i></p><p>%s</p>' % (b['type'].replace(' ', '-'), b['type'], b['tab'], b['group'], ports, NOTES.get(b['type'], b['tooltip']))
@@ -156,6 +157,7 @@ protected:
  ['Filters', 'Butterworth magnitude, zero phase', 'No group delay or in-band phase distortion; real filters add both'],
  ['Complex baseband', 'One centre frequency, one window', 'Image band, harmonics and sum products are not shown (use real passband)'],
  ['Mixer', 'Difference mode: if the simulated window contains the LO, components on both sides fold onto |f - LO| (image included); otherwise single-sideband translation. No LO phase noise, leakage or spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled; an image outside the window does not exist. Put the interferer in the window with a combiner'],
+ ['Quadrature mixer', 'Memoryless RF port, then an ideal I/Q conversion with constant gain and phase errors; LO leakage as a constant; second-order products reach I and Q equally', 'Image rejection does not depend on the frequency; no 1/f noise, no LO phase noise, no slow change of the DC offset'],
  ['Noise', 'White, Gaussian, added per block (Friis model)', 'No 1/f noise, no phase noise'],
  ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
  ['Circuit cell in a system', 'Linear response of the circuit followed by one memoryless nonlinearity; 50 &Omega; on both sides', 'Distortion is not filtered by the output network of the circuit; mismatch between blocks appears only in the network analyzer'],
@@ -198,6 +200,7 @@ GLOSSARY = [
  ('Compression point (P1dB)', 'Output (input) power where the gain has dropped by 1 dB.'),
  ('CP (cyclic prefix)', 'Guard interval of an OFDM symbol, a copy of its end; absorbs multipath.'),
  ('CSO / CTB', 'Composite second order / composite triple beat: distortion products of many carriers.'),
+ ('DC offset', 'Constant voltage at the output of a zero-IF mixer, mostly from LO leakage mixed with itself.'),
  ('dBc, dBi, dBm', 'dB relative to the carrier, to an isotropic antenna, to 1 mW.'),
  ('EIRP', 'Equivalent isotropically radiated power: transmit power plus antenna gain.'),
  ('EVM', 'Error vector magnitude: distance of received constellation points from their ideal positions.'),
@@ -207,6 +210,7 @@ GLOSSARY = [
  ('I/Q', 'In-phase and quadrature components: the real and imaginary parts of the complex envelope.'),
  ('IF', 'Intermediate frequency of a superheterodyne radio.'),
  ('Image frequency', 'The frequency mirrored around the LO that converts to the same IF as the wanted signal.'),
+ ('Image rejection', 'How much weaker the image is received than the wanted signal; set by a filter, or by the balance of I and Q.'),
  ('Insertion loss', 'Loss of a filter or passive device in its passband.'),
  ('Intermodulation (IM2, IM3)', 'New frequencies created by nonlinearity from two or more input signals.'),
  ('IP2, IP3 (IIP, OIP)', 'Second / third-order intercept point (input / output referred): where extrapolated product and fundamental lines cross.'),
@@ -232,6 +236,7 @@ GLOSSARY = [
  ('Touchstone file', 'Text file (.sNp) with tabulated S-parameters.'),
  ('VSWR', 'Voltage standing wave ratio: (1+|&Gamma;|)/(1&minus;|&Gamma;|).'),
  ('Window (Hann)', 'Taper applied to a block before the FFT to reduce leakage.'),
+ ('Zero-IF', 'Receiver architecture with the LO at the carrier: the channel is converted directly to 0 Hz as I and Q. Also direct conversion.'),
 ]
 REFS = [
  'D. M. Pozar, <i>Microwave Engineering</i>, Wiley: S-parameters, matching, filters, noise, nonlinearity.',

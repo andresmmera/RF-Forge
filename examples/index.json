@@ -13,6 +13,12 @@
             "examples": ["11_hf_ssb_transmitter_receiver"]
         },
         {
+            "name": "Zero-IF receivers (direct conversion)",
+            "chain": "RF filter > LNA > I/Q mixer > low-pass filters > baseband amplifiers > two ADCs",
+            "summary": "The oscillator is at the carrier: one conversion brings the channel to 0 Hz as two signals, I and Q.",
+            "examples": ["12_zero_if_receiver"]
+        },
+        {
             "name": "Heterodyne transmitters",
             "chain": "IF signal > mixer > RF filter > driver > PA > output filter",
             "summary": "The signal is generated at an intermediate frequency, moved up to RF by a mixer and then amplified.",

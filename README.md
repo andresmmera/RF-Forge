@@ -6,7 +6,7 @@ channel power and ACLR; sweep **S-parameters** with a network analyzer; read the
 (gain, noise figure, intercept points); export everything as a **PDF report**.
 
 It is also a teaching tool: the HTML manual in `docs/html/` explains the communication-systems theory
-behind every block, with eleven guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite, HF transceiver, image frequency,
+behind every block, with twelve guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite, HF transceiver, image frequency,
 CATV, ...).
 
 ![main window](docs/html/img/ui_transmitter_aclr.png)
@@ -22,8 +22,8 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
 * **Press F5** to simulate (spectra), **F6** for the network analyzer, **F1** for the manual,
   **Ctrl+P** for the PDF report.
-* **Examples** on the toolbar (**Ctrl+E**) opens a window with eleven ready-made projects, each explained on
-  its own page and grouped by RF architecture (superheterodyne receivers, double conversion, heterodyne transmitters,
+* **Examples** on the toolbar (**Ctrl+E**) opens a window with twelve ready-made projects, each explained on
+  its own page and grouped by RF architecture (superheterodyne receivers, double conversion, zero-IF, heterodyne transmitters,
   amplifier chains, radio links, building blocks).
 
 ## Features
@@ -33,7 +33,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 | Schematic | Ribbon with block symbols; wires can be dragged from either port; engineering sheet (A4-A1) with 5 mm grid, zone references and a KiCad-style **title block** (title, company, author, date, revision, sheet, comment); multi-port blocks; projects with several **cells**, managed in a **project tree** |
 | Custom blocks | Circuit-level cells made of components: R, L, C, transformer, transmission lines, stubs, coupled lines, controlled source, **S-parameter files**, up to 9 ports. They give S-parameters, carry their own OIP3 / OIP2 / OP1dB / NF, and can be used as a block in a system-level cell |
 | Sources | LTE, 5G NR (5-400 MHz), Wi-Fi 6 OFDM (several sources can be **combined at different frequencies**); two-tone; multitone / CATV comb (complex or **real passband**); IQ file; thermal noise |
-| Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, antenna, radio channel**, ADC, scope, network analyzer |
+| Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, quadrature (I/Q) mixer, antenna, radio channel**, ADC, scope, network analyzer |
 | Propagation | Free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa / UMi / InH |
 | S-parameters | Every block with an input can use a **Touchstone** (.sNp) file; VNA with magnitude, phase, Smith chart, markers |
 | Measurements | Separate **display windows** for spectra and S-parameters, each with its own traces, scale and markers (saved with the project); **graphs on the schematic** that follow a display; channel power, ACLR, cascade (Friis) table; the last analysis **re-runs automatically** after every change |
@@ -46,7 +46,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
     src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels, PDF exporter
-    examples/    eleven example projects + sample Touchstone files (embedded in the program);
+    examples/    twelve example projects + sample Touchstone files (embedded in the program);
                  index.json groups them by architecture;
                  html/ has the pages of the Examples window (written by docs/tools/examples.py);
                  examples/extra/ has more projects that are not in the Examples window (multiband LTE repeater)

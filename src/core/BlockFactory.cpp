@@ -10,11 +10,13 @@
 #include "blocks/CouplerBlock.h"
 #include "blocks/DiplexerBlock.h"
 #include "blocks/FilterBlock.h"
+#include "blocks/IqCombinerBlock.h"
 #include "blocks/IsolatorBlock.h"
 #include "blocks/LineBlock.h"
 #include "blocks/MixerBlock.h"
 #include "blocks/NetworkAnalyzerBlock.h"
 #include "blocks/PathLossBlock.h"
+#include "blocks/QuadratureMixerBlock.h"
 #include "blocks/ScopeBlock.h"
 #include "blocks/SourceBlock.h"
 #include "blocks/SplitterBlock.h"
@@ -68,6 +70,10 @@ const std::vector<Entry>& registry() {
 
         {{MixerBlock::kTypeName, Block::Kind::Mixer, "Radio", "Frequency conversion",
           "Mixer with local oscillator: down- or up-conversion"}, &makeBlock<MixerBlock>},
+        {{QuadratureMixerBlock::kTypeName, Block::Kind::QuadratureMixer, "Radio", "Frequency conversion",
+          "Quadrature (I/Q) down-converter for zero-IF receivers: I and Q outputs, imbalance, DC offset, IP2"}, &makeBlock<QuadratureMixerBlock>},
+        {{IqCombinerBlock::kTypeName, Block::Kind::IqCombiner, "Radio", "Frequency conversion",
+          "Reads I and Q as one complex signal, I + jQ, as the digital part of a receiver does"}, &makeBlock<IqCombinerBlock>},
         {{AntennaBlock::kTypeName, Block::Kind::Antenna, "Radio", "Antennas",
           "Antenna with gain (transmit or receive)"}, &makeBlock<AntennaBlock>},
         {{PathLossBlock::kTypeName, Block::Kind::PathLoss, "Radio", "Propagation",

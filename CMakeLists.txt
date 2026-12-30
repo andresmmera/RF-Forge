@@ -46,6 +46,8 @@ add_library(rfcore STATIC
     src/blocks/DiplexerBlock.cpp
     src/blocks/IsolatorBlock.cpp
     src/blocks/MixerBlock.cpp
+    src/blocks/QuadratureMixerBlock.cpp
+    src/blocks/IqCombinerBlock.cpp
     src/blocks/AntennaBlock.cpp
     src/blocks/PathLossBlock.cpp
     src/blocks/AdcBlock.cpp

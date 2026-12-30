@@ -768,6 +768,100 @@ Project hfTransceiver() {
     return p;
 }
 
+/// Zero-IF (direct conversion) receiver at 2140 MHz: the LO is at the carrier, I and Q go through equal baseband
+/// chains, and the digital part puts them together again.
+Project zeroIfReceiver() {
+    Project p;
+    p.setName("Zero-IF receiver (direct conversion)");
+    p.settings = QJsonObject{{"fftSize", 16384}, {"rangeDb", 120}};
+    const char* const kLte5 = "LTE 5 MHz";
+    const double kLo = 2140;
+
+    const Params mixer = {{"loMHz", kLo}, {"conversionGainDb", 5}, {"noiseFigureDb", 12}, {"ip1dBDbm", 5}, {"iip3Dbm", 16}, {"iip2Dbm", 60},
+                          {"gainImbalanceDb", 0.5}, {"phaseImbalanceDeg", 3}, {"loLeakageDbm", -65}};
+    auto lowPass = [](double cutoffMHz) {
+        return Params{{"response", "Low-pass"}, {"approximation", "Chebyshev I"}, {"rippleDb", 0.5}, {"centerMHz", cutoffMHz}, {"order", 5}, {"insertionLossDb", 1}};
+    };
+    auto at = [](double mhz, const QString& display) {
+        return Params{{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", mhz}, {"display", display}};
+    };
+    // Both sources have noise: each loses 3 dB in the combiner, and together they give the noise of one antenna.
+    auto carrier = [&](Project::Cell& c, double y, const QString& name, double mhz, double dbmAtAntenna) {
+        return add(c, "Source", 60, y, name, {{"preset", kLte5}, {"centerMHz", mhz}, {"powerDbm", dbmAtAntenna + 3}, {"thermalNoise", "On"}, {"symbols", 40}});
+    };
+    struct Receiver { Block *antenna, *mixer, *i, *out; };
+    auto receiver = [&](Project::Cell& c, Block* first, Block* second, double cutoffMHz, double basebandGain) {
+        Block* antenna = add(c, "Combiner", 260, 200, "Antenna: both signals", {{"ways", 2}, {"excessLossDb", 0}});
+        wire(c, first, 0, antenna, 0); wire(c, second, 0, antenna, 1);
+        Block* band = add(c, "Filter", 460, 200, "Band filter", bandpass(kLo, 60, 3, 1.5));
+        Block* lna = add(c, "Amplifier", 660, 200, "LNA", amp(18, 1.5, 5, 17));
+        Block* mix = add(c, "Quadrature Mixer", 860, 200, "I/Q mixer (LO 2140 MHz)", mixer);
+        Block* join = add(c, "I/Q Combiner", 1660, 200, "Digital: I + jQ", {{"removeDc", "On"}});
+        wire(c, antenna, band); wire(c, band, lna); wire(c, lna, mix);
+        Block* filterI = nullptr;
+        for (int port = 0; port < 2; ++port) {
+            const QString path = port == 0 ? "I " : "Q ";
+            const double y = port == 0 ? 120 : 300;
+            Block* f = add(c, "Filter", 1060, y, path + "channel filter", lowPass(cutoffMHz));
+            Block* a = add(c, "Amplifier", 1260, y, path + "baseband amplifier",
+                           {{"gainDb", basebandGain}, {"noiseFigureDb", 15}, {"op1dBDbm", 15}, {"oip3Dbm", 27}, {"oip2Dbm", 60}});
+            Block* d = add(c, "ADC", 1460, y, path + "ADC", {{"bits", 12}, {"fullScaleDbm", 10}});
+            wire(c, mix, port, f, 0); wire(c, f, a); wire(c, a, d); wire(c, d, 0, join, port);
+            if (port == 0) filterI = f;
+        }
+        return Receiver{antenna, mix, filterI, join};
+    };
+
+    auto& rx = newCell(p, "Receiver", "Zero-IF receiver: 2140 MHz to baseband in one step",
+        "Press F5. An LTE 5 MHz channel (-85 dBm) and a neighbour 10 MHz higher and 25 dB stronger. The LO is at the centre of the wanted "
+        "channel, so there is no image filter and no IF: two low-pass filters select the channel. Spectrum 1: antenna; "
+        "Spectrum 2: I before and after its filter (a real signal, 0 Hz on the left); Spectrum 3: I + jQ. Try: move the LO to 2150 MHz.", "A2");
+    const Receiver r = receiver(rx, carrier(rx, 120, "Wanted channel 2140 MHz", kLo, -85), carrier(rx, 300, "Neighbour 2150 MHz", 2150, -60), 2.5, 45);
+    scope(rx, r.antenna, 0, 430, 460, "Scope: antenna", kLte5, at(kLo, "Spectrum 1"));
+    scope(rx, r.mixer, 0, 1060, 460, "Scope: I at the mixer", "Off", {{"display", "Spectrum 2"}});
+    scope(rx, r.i, 0, 1260, 460, "Scope: I after the filter", "Off", {{"display", "Spectrum 2"}});
+    scope(rx, r.out, 0, 1860, 200, "Scope: I + jQ", kLte5, at(0, "Spectrum 3"));
+
+    auto& im = newCell(p, "I-Q imbalance", "Two carriers around the LO: the image of the strong one falls on the weak one",
+        "Press F5. One zero-IF receiver takes two carriers, 5 MHz below and above its LO, as in a base station. The strong one (2145 MHz, "
+        "-55 dBm) has its image at 2135 MHz, where the weak one (-85 dBm) is. With 0.5 dB and 3 degrees of imbalance the image is "
+        "28 dB down, and still stronger than the weak carrier. Try: set both imbalances of the I/Q mixer to 0.", "A2");
+    const Receiver b = receiver(im, carrier(im, 120, "Weak carrier 2135 MHz", 2135, -85), carrier(im, 300, "Strong carrier 2145 MHz", 2145, -55), 8, 25);
+    scope(im, b.antenna, 0, 430, 460, "Scope: antenna", kLte5, at(2135, "Spectrum 1"));
+    scope(im, b.out, 0, 1860, 120, "Scope: weak carrier", kLte5, at(-5, "Spectrum 3"));
+    scope(im, b.out, 0, 1860, 300, "Scope: strong carrier", kLte5, at(5, "Spectrum 3"));
+
+    auto& dc = newCell(p, "DC offset and IP2", "What falls on 0 Hz: LO leakage and second-order distortion",
+        "Press F5. The wanted channel (-85 dBm) with two strong tones 15 and 16 MHz above it. The mixer turns their difference, 1 MHz, into a "
+        "line inside the channel, and its own LO leakage into a DC offset. No analog filter after "
+        "the mixer can remove them. Try: set Remove the DC offset to Off; lower the input IP2 of the mixer to 40 dBm.", "A2");
+    Block* blocker = add(dc, "Source", 60, 300, "Two tones 2155 and 2156 MHz", {{"mode", "Two-tone"}, {"centerMHz", 2155.5}, {"tonePowerDbm", -22},
+                                                                       {"toneSpacingMHz", 1}, {"thermalNoise", "On"}});
+    const Receiver d = receiver(dc, carrier(dc, 120, "Wanted channel 2140 MHz", kLo, -85), blocker, 2.5, 25);
+    scope(dc, d.antenna, 0, 430, 460, "Scope: antenna", kLte5, at(kLo, "Spectrum 1"));
+    scope(dc, d.mixer, 0, 1060, 460, "Scope: I at the mixer", "Off", {{"display", "Spectrum 2"}});
+    scope(dc, d.out, 0, 1860, 200, "Scope: I + jQ", kLte5, at(0, "Spectrum 3"));
+
+    auto& sp = newCell(p, "Receiver selectivity", "One passband, centred on the LO",
+        "Press F6. The analyzer sweeps the RF frequency through the band filter, the LNA, the I/Q mixer and the low-pass filter of the I path. The low-pass "
+        "filter becomes a band-pass filter around the LO. Compare with example 09, cell 3, where the superheterodyne receiver has two "
+        "passbands. Try: change the LO frequency: the passband follows it.");
+    const std::vector<Block*> loop = {
+        add(sp, "Network Analyzer", 60, 440, "VNA", {{"startMHz", 2120}, {"stopMHz", 2160}, {"points", 801}}),
+        add(sp, "Filter", 260, 200, "Band filter", bandpass(kLo, 60, 3, 1.5)), add(sp, "Amplifier", 460, 200, "LNA", amp(18, 1.5, 5, 17)),
+        add(sp, "Quadrature Mixer", 660, 200, "I/Q mixer (LO 2140 MHz)", mixer), add(sp, "Filter", 860, 200, "I channel filter", lowPass(2.5))};
+    for (std::size_t i = 1; i < loop.size(); ++i) wire(sp, loop[i - 1], loop[i]);
+    wire(sp, loop.back(), loop.front());
+
+    rx.addGraph({"Spectrum 1", {60, 620, 820, 420}});
+    rx.addGraph({"Spectrum 3", {940, 620, 820, 420}});
+    im.addGraph({"Spectrum 1", {60, 620, 820, 420}});
+    im.addGraph({"Spectrum 3", {940, 620, 820, 420}});
+    dc.addGraph({"Spectrum 1", {60, 620, 820, 420}});
+    dc.addGraph({"Spectrum 3", {940, 620, 820, 420}});
+    return p;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -792,6 +886,7 @@ int main(int argc, char** argv) {
         v.emplace_back("09_image_frequency_and_rejection", imageFrequency());
         v.emplace_back("10_circuit_level_cells", circuitCells());
         v.emplace_back("11_hf_ssb_transmitter_receiver", hfTransceiver());
+        v.emplace_back("12_zero_if_receiver", zeroIfReceiver());
         return v;
     }();
 

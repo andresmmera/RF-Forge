@@ -65,9 +65,7 @@ public:
     Block* addBlock(const QString& typeName, const QPointF& position);
     /// \brief Connects output 0 of one block to the first free input of another.
     bool connectBlocks(int fromBlock, int toBlock);
-    /// \brief Connects specific ports. Returns false if the topology rules forbid it.
-    bool connectPorts(int fromBlock, int fromPort, int toBlock, int toPort);
-    /// \brief Joins two pins of a circuit-level schematic.
+    /// \brief Joins two ports, in any order. Returns false if the topology rules forbid it.
     bool joinPins(const Pin& a, const Pin& b);
     void deleteSelection();
     /// \brief Turns the selected component symbols by 90 degrees.

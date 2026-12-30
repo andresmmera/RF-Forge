@@ -4,7 +4,9 @@
 /// \ingroup core
 ///
 /// For every Network Analyzer block in a circuit, the DUT is the path of blocks
-/// wired from the analyzer's output (port 1) to its input (port 2). Branches
+/// wired between the analyzer's two ports. Either port can be at the input of the
+/// DUT: S21 always goes from port 1 to port 2, and the sweep frequency is the one
+/// at the input of the DUT. Branches
 /// that leave the path are treated as matched terminations. Each block
 /// contributes its Block::twoPortBetween() model (or its Touchstone file); the
 /// path is cascaded including reflections between blocks, at every sweep
@@ -20,6 +22,20 @@
 #include "core/Circuit.h"
 
 namespace rf {
+
+/// \brief The device between the two ports of an instrument: a chain of blocks in the direction of the signal.
+struct DevicePath {
+    struct Hop {
+        const Block* block;
+        int inPort;
+        int outPort;
+    };
+    std::vector<Hop> hops;
+    bool reversed = false;  ///< The signal enters the device from port 2 of the instrument.
+    QString description() const;
+};
+/// \brief Finds the device wired to a network or noise figure analyzer. Throws std::runtime_error if there is none.
+DevicePath findDevicePath(const Circuit& circuit, int instrumentId);
 
 /// \brief S-parameters of one analyzer versus (input) frequency.
 struct SParamSweep {

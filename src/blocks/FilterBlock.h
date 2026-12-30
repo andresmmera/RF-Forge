@@ -24,6 +24,7 @@ public:
     Kind kind() const override { return Kind::Filter; }
     QString typeName() const override { return kTypeName; }
     QString summary() const override;
+    bool isPassive() const override { return true; }
     Signal process(const Signal* input, QStringList& log) const override;
     TwoPort modelTwoPort(double freqHz) const override;
     double noiseFigureDb(double centerFreqHz) const override;

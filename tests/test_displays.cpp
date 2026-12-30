@@ -28,10 +28,12 @@
 #include <QTimer>
 #include <QTreeWidget>
 
+#include "gui/BlockItem.h"
 #include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
 #include "gui/MainWindow.h"
 #include "gui/MarkdownDialog.h"
+#include "gui/NoiseView.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
 #include "gui/Ribbon.h"
@@ -39,6 +41,7 @@
 #include "gui/SchematicView.h"
 #include "gui/SParamView.h"
 #include "gui/SpectrumDisplay.h"
+#include "gui/WireItem.h"
 
 using namespace rf;
 
@@ -266,6 +269,112 @@ static QImage picture(QGraphicsScene* scene, const QRectF& area) {
     QPainter p(&image);
     scene->render(&p, QRectF(), area);
     return image;
+}
+
+static void testNoiseFigure() {
+    MainWindow window;
+    window.show();
+    check(window.openProjectFile(QString(EXAMPLES_DIR) + "/02_5g_nr_n78_receiver_frontend.rfproj"), "Receiver example loads");
+    check(!find("Noise 1"), "No noise display without a noise figure analyzer");
+    emit tree(window)->cellRequested(2);
+    trigger(window, "Run network analysis");
+    InstrumentDisplay* noise = find("Noise 1");
+    check(noise && noise->isVisible() && !find("Network 1")->isVisible(), "The noise figure analyzer opens its display");
+    check(noise->plot()->traces().size() == 2 && listed(noise) == 2 && noise->plot()->yUnit() == "dB", "Noise figure and gain are shown");
+    auto* mode = noise->findChild<QComboBox*>("noiseMode");
+    mode->setCurrentIndex(1);
+    check(noise->plot()->traces().size() == 1 && noise->plot()->yUnit() == "K", "The noise temperature is shown in kelvin");
+    const QJsonObject state = noise->state();
+    NoiseView restored;
+    restored.setState(state);
+    check(restored.state() == state && !state.isEmpty(), "Noise display settings round trip");
+    mode->setCurrentIndex(0);
+
+    auto* view = window.findChild<SchematicView*>();
+    auto* scene = qobject_cast<SchematicScene*>(view->scene());
+    emit window.findChild<Ribbon*>()->graphRequested("Noise");
+    check(scene->cell().graphs.size() == 1 && inkOf(picture(scene, scene->cell().graphs.begin()->second.rect), QColor("#d62728")) > 1e-3,
+          "Its graph is drawn on the sheet");
+    QTemporaryDir folder;
+    QString error;
+    check(window.exportReportTo(folder.filePath("report.pdf"), &error), "The report is written");
+}
+
+/// Each port of the network analyzer is wired by dragging to an input or to an output.
+static void testAnalyzerPorts() {
+    MainWindow window;
+    window.show();
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    window.findChild<SchematicView*>()->fitArea(scene->sheetRect());
+    for (QGraphicsItem* item : scene->items()) item->setSelected(true);  // the window starts with an example
+    scene->deleteSelection();
+    const qreal w = BlockItem::kWidth, h = BlockItem::kHeight / 2;
+    const QPointF amp(600, 200), vna(600, 400);
+    scene->addBlock("Amplifier", amp);
+    scene->addBlock("Network Analyzer", vna);
+    drag(window, vna + QPointF(w, h), amp + QPointF(w, h));  // port 1 to the output
+    drag(window, amp + QPointF(0, h), vna + QPointF(0, h));  // the input to port 2
+    check(scene->circuit().connections().size() == 2, "Analyzer ports are wired to the ports of their own side");
+    for (QGraphicsItem* item : scene->items()) {
+        auto* wire = qgraphicsitem_cast<WireItem*>(item);
+        if (!wire) continue;
+        const QRectF r = wire->path().boundingRect();
+        check(wire->from()->isOutput() ? r.left() >= amp.x() + w && r.right() > amp.x() + w + 5 : r.right() <= amp.x() && r.left() < amp.x() - 5,
+              "The wire stays outside the blocks");
+        check(QPointF(wire->path().elementAt(0)) == wire->from()->scenePos() && wire->path().currentPosition() == wire->to()->scenePos(), "... from port to port");
+    }
+}
+
+/// The wires of both levels are made of horizontal and vertical pieces, from port to port.
+static void testWires() {
+    auto isStraight = [](const WireItem* wire) {
+        const QPainterPath path = wire->path();
+        for (int i = 1; i < path.elementCount(); ++i) {
+            const QPointF step = QPointF(path.elementAt(i)) - QPointF(path.elementAt(i - 1));
+            if (!path.elementAt(i).isLineTo() || (std::abs(step.x()) > 1e-6 && std::abs(step.y()) > 1e-6)) return false;
+        }
+        return true;
+    };
+    int count = 0;
+    bool straight = true, joined = true;
+    for (const QString& name : QDir(EXAMPLES_DIR).entryList({"*.rfproj"})) {
+        QFile file(QString(EXAMPLES_DIR) + "/" + name);
+        Project project;
+        QString error;
+        check(file.open(QIODevice::ReadOnly) && project.fromJson(QJsonDocument::fromJson(file.readAll()).object(), &error), "Example loads");
+        for (int i = 0; i < project.cellCount(); ++i) {
+            SchematicScene scene(project.cell(i));
+            scene.rebuild();
+            for (QGraphicsItem* item : scene.items()) {
+                auto* wire = qgraphicsitem_cast<WireItem*>(item);
+                if (!wire) continue;
+                ++count;
+                straight = straight && isStraight(wire);
+                const QPointF a = wire->path().elementAt(0), b = wire->path().currentPosition();
+                joined = joined && a == wire->from()->scenePos() && b == wire->to()->scenePos();
+            }
+        }
+    }
+    check(count > 100 && straight, "Wires are horizontal and vertical lines");
+    check(joined, "They go from port to port");
+
+    Project project;  // an output to the right of its input, in the same row: the wire goes around the blocks
+    project.addCell("Loop");
+    Circuit& circuit = project.cell(0).circuit;
+    Block* left = circuit.addBlock("Amplifier", QPointF(200, 200));
+    Block* right = circuit.addBlock("Amplifier", QPointF(600, 200));
+    circuit.connect(right->id(), left->id());
+    SchematicScene scene(project.cell(0));
+    scene.rebuild();
+    for (QGraphicsItem* item : scene.items()) {
+        auto* wire = qgraphicsitem_cast<WireItem*>(item);
+        if (!wire) continue;
+        check(isStraight(wire) && wire->path().boundingRect().bottom() > 200 + BlockItem::kHeight, "A wire back goes below the blocks");
+        for (QGraphicsItem* other : scene.items()) {
+            if (auto* block = qgraphicsitem_cast<BlockItem*>(other)) block->setPos(block->pos() + QPointF(0, block->pos().x() < 400 ? 200 : 0));
+        }
+        check(isStraight(wire) && wire->path().currentPosition() == wire->to()->scenePos(), "It follows a block that moves");
+    }
 }
 
 static void testGraphs() {
@@ -538,8 +647,11 @@ int main(int argc, char* argv[]) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);  // keep the output if a test crashes (MSVC rejects _IOLBF without a size)
     testSpectrum();
     testNetwork();
+    testNoiseFigure();
     testCells();
     testUpdate();
+    testWires();
+    testAnalyzerPorts();
     testGraphs();
     testEditor();
     testNotes();

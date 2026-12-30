@@ -11,6 +11,7 @@
 
 #include "core/CascadeAnalysis.h"
 #include "core/NetworkAnalysis.h"
+#include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "dsp/Spectrum.h"
 
@@ -24,6 +25,7 @@ struct ReportCellData {
     SchematicScene* scene = nullptr;                 ///< Used to draw the sheet.
     std::map<int, Spectrum> spectra;                 ///< Scope block id -> spectrum (empty: not simulated).
     const NetworkAnalysisResult* network = nullptr;  ///< Optional S-parameter sweeps.
+    const NoiseAnalysisResult* noise = nullptr;      ///< Optional noise figure sweeps.
     std::vector<CascadeResult> cascades;
 };
 
@@ -32,7 +34,7 @@ struct ReportCellData {
 /// Page order: cover and contents; then for each cell the schematic sheet
 /// (with grid and title block), the block parameter table, the cascade budget,
 /// one page per scope that has a spectrum (plot, channel power / ACLR table),
-/// and the S-parameter plots when an analyzer was run.
+/// the S-parameter plots when an analyzer was run, and the noise figure plots.
 ///
 /// \return false and fills `error` if the file cannot be written.
 bool exportPdfReport(const QString& path, const QString& projectName,

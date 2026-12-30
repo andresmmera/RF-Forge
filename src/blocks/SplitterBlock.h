@@ -21,6 +21,7 @@ public:
     Kind kind() const override { return Kind::Splitter; }
     QString typeName() const override { return kTypeName; }
     QString summary() const override;
+    bool isPassive() const override { return true; }
     int outputCount() const override { return static_cast<int>(number("ways")); }
     std::vector<Signal> processPorts(const std::vector<const Signal*>& inputs, QStringList& log) const override;
 

@@ -54,13 +54,14 @@ NOTES = {
  'Splitter': 'N-way power splitter: 10 log N dB plus excess loss per output; ports appear and disappear with the <i>ways</i> parameter.',
  'Combiner': 'N-way combiner adding its inputs, each attenuated by 10 log N dB plus excess loss. All connected inputs must have the same sample rate, centre frequency, length and representation.',
  'Coupler': 'Through and coupled outputs; coupling in dB, excess loss, return loss.',
- 'Mixer': 'LO frequency, difference (down) or sum (up) conversion, conversion gain, noise figure, input P1dB and IIP3. Complex baseband: ideal single-sideband translation (spectrum mirrored when LO &gt; RF); real passband: multiplication by 2cos(2&pi;f<sub>LO</sub>t) giving all products. The network analyzer follows the frequency through the mixer.',
+ 'Mixer': 'LO frequency, difference (down) or sum (up) conversion, conversion gain, noise figure, input P1dB and IIP3. Complex baseband: ideal single-sideband translation (spectrum mirrored when LO &gt; RF); real passband: multiplication by 2cos(2&pi;f<sub>LO</sub>t) giving all products. The network and noise figure analyzers follow the frequency through the mixer.',
  'Quadrature Mixer': 'Two mixers with one LO, 90&deg; apart: the down-converter of a zero-IF receiver. The outputs I and Q are real signals and always go together. The conversion gain is from the RF input to each output; the noise figure is the double-sideband one. <b>Gain and phase imbalance</b> set the image rejection (the Log shows it), <b>LO leakage</b> gives the DC offset, and the <b>input IP2</b> the second-order products that fall on the baseband. The channel filter is a low-pass Filter block in each path.',
  'I/Q Combiner': 'Reads two real signals as one complex signal, (I + jQ)/&radic;2, as the digital part of a receiver does. Positive frequencies are above the LO, negative ones below. The scale keeps the power of one path. It can subtract the DC offset. Both inputs must be connected and have equal sample rates.',
  'Antenna': 'Gain in dBi minus pointing/polarization loss, return loss and an antenna noise temperature: with noise on, the block adds k&middot;T<sub>ant</sub>&middot;B at its terminals regardless of its gain.',
  'Path Loss': 'Radio channel: free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa/UMi/InH. Evaluated per frequency bin; an extra loss parameter covers rain, foliage and margins. The Log warns outside a model\'s validity range.',
  'Scope': 'A transparent spectrum probe connected to any output. <i>Channel / ACLR</i> integrates the wanted channel and 1&ndash;3 adjacent channels per side from presets or custom bandwidths. For real signals the offset is an absolute frequency.',
- 'Network Analyzer': 'Output = port 1, input = port 2; wire the device between them. Sweeps S-parameters of the path using each block\'s model or Touchstone file, tracking frequency through mixers.',
+ 'Network Analyzer': 'Two ports, 1 (right) and 2 (left); wire the device between them, in either direction. Sweeps S-parameters of the path using each block\'s model or Touchstone file, tracking frequency through mixers.',
+ 'Noise Figure Analyzer': 'Two ports, 1 (right) and 2 (left); wire the device between them, in either direction. Shows noise figure, gain and noise temperature versus frequency. See <a href="06-noise.html">Noise and sensitivity</a>.',
  'Circuit Cell': 'Uses a circuit-level cell of the same project, chosen by name. Port 1 of the circuit is the input, ports 2, 3 &hellip; are the outputs. The time-domain run filters the signal with the circuit\'s complex transmission and then applies the cell\'s OIP3, OIP2 and OP1dB; the network analyzer uses the full S-parameters. Double-click the block to open the circuit.',
  'Coupled Lines': 'Two coupled lines given by their even- and odd-mode impedances and a common length. Line A joins pins 1 and 3, line B pins 2 and 4.',
  'Transformer': 'Ideal transformer: primary between pins 1 and 2, secondary between pins 3 and 4.',
@@ -75,7 +76,7 @@ def blockref():
     lead = 'Every block, its ports and parameters. This page is generated from the program\'s own block catalog, so it always matches the code.'
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blocks.json')
     blocks = json.load(open(path))
-    body = '<p>All system-level blocks that have an input (except the network analyzer, the circuit cell and the I/Q combiner) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
+    body = '<p>All system-level blocks that have an input (except the network and noise figure analyzers, the circuit cell and the I/Q combiner) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
     for b in blocks:
         ports = '%d input%s, %d output%s' % (b['inputs'], '' if b['inputs'] == 1 else 's', b['outputs'], '' if b['outputs'] == 1 else 's')
         body += '<h2 id="%s">%s</h2><p><i>%s &#9656; %s &middot; %s</i></p><p>%s</p>' % (b['type'].replace(' ', '-'), b['type'], b['tab'], b['group'], ports, NOTES.get(b['type'], b['tooltip']))
@@ -96,7 +97,7 @@ def internals():
     lead = 'How the simulator is built, what it assumes, where it stops being valid, and how to add your own block.'
     arch = svg_boxes(760, 250, [
         dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart),\nReportExporter', fill='#d6eaf8'),
-        dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nCascadeAnalysis', fill='#fcf3cf'),
+        dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nNoiseAnalysis, CascadeAnalysis', fill='#fcf3cf'),
         dict(x=530, y=30, w=210, h=190, text='DSP\n\nFft, Spectrum (Welch)\nAmplifierModel, Noise\nOfdmGenerator, Touchstone\nFrequencyResponse, TwoPort,\nChannelMeasurement', fill='#d5f5e3')],
         arrows=[(230, 125, 275, 125, 'uses'), (485, 125, 530, 125, 'uses')])
     skeleton = '''#include "core/Block.h"

@@ -23,12 +23,16 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <h3>Front-end S-parameters</h3>
 <p>Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF filter at 500 MHz is evaluated at the right frequency for every RF sweep point (the x axis is the RF frequency). Compare S21 with the n78 band 3300 - 3800 MHz.</p>
 <p><a href="open:02_5g_nr_n78_receiver_frontend#1"><img src="schematic:02_5g_nr_n78_receiver_frontend/1"></a></p>
+<h3>Noise figure</h3>
+<p>Press F6. The noise figure analyzer measures the receiver from the antenna to the IF amplifier: noise figure and gain versus the RF frequency. Both get worse towards the edges of the channel, where the filters lose more. Try: move the LNA in front of the band filter, or show the noise temperature.</p>
+<p><a href="open:02_5g_nr_n78_receiver_frontend#2"><img src="schematic:02_5g_nr_n78_receiver_frontend/2"></a></p>
 <h2>What to look at</h2>
 <ol>
 <li>Cascade tab: the noise figure is 2.6 dB after the LNA, of which the first filter's 1.2 dB is almost half, and 3.9 dB at the ADC.</li>
 <li>Scope: antenna reads &minus;70 dBm; its &laquo;ACLR&raquo; of 24 dB is the SNR against the &minus;94 dBm noise floor. After the LNA the channel power is &minus;53.2 dBm.</li>
 <li>Set the ADC to 8 bit: the quantization floor now exceeds the thermal noise.</li>
 <li>Cell 2 (F6): S21 of the whole chain versus RF frequency; the mixer shifts the analysis to the IF filter.</li>
+<li>Cell 3 (F6): the noise figure analyzer shows 3.85 dB and a gain of 31.3 dB in the middle of the channel, as in the Cascade tab, and 4.8 dB at 3440 and 3560 MHz, the 3 dB edges of the IF filter.</li>
 </ol>
 <h2>Question</h2>
 <table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Where would you add gain to protect the ADC from clipping, and what does it do to the mixer's linearity (look at the cumulative OIP3)?</td></tr></table>

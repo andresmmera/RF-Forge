@@ -29,6 +29,7 @@ add_library(rfcore STATIC
     src/core/Simulator.cpp
     src/core/Project.cpp
     src/core/NetworkAnalysis.cpp
+    src/core/NoiseAnalysis.cpp
     src/core/CascadeAnalysis.cpp
     src/core/CircuitSolver.cpp
     src/blocks/SourceBlock.cpp
@@ -52,6 +53,7 @@ add_library(rfcore STATIC
     src/blocks/PathLossBlock.cpp
     src/blocks/AdcBlock.cpp
     src/blocks/NetworkAnalyzerBlock.cpp
+    src/blocks/NoiseFigureAnalyzerBlock.cpp
 )
 target_include_directories(rfcore PUBLIC src)
 target_link_libraries(rfcore PUBLIC Qt6::Core)
@@ -71,6 +73,7 @@ add_library(rfgui OBJECT
     src/gui/ChannelPanel.cpp
     src/gui/SmithChart.cpp
     src/gui/SParamView.cpp
+    src/gui/NoiseView.cpp
     src/gui/BlockSymbols.cpp
     src/gui/Ribbon.cpp
     src/gui/SchematicView.cpp

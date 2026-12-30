@@ -1,6 +1,7 @@
 #include "core/Circuit.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QJsonArray>
 
@@ -34,25 +35,14 @@ void Circuit::removeBlock(int blockId) {
 }
 
 bool Circuit::canConnect(int fromBlock, int fromPort, int toBlock, int toPort) const {
-    if (level_ != CellLevel::System) return false;
-    const Block* from = block(fromBlock);
-    const Block* to = block(toBlock);
-    if (!from || !to || fromBlock == toBlock) return false;
-    if (fromPort < 0 || fromPort >= from->outputCount() || toPort < 0 || toPort >= to->inputCount()) return false;
-    // An input port accepts a single wire.
-    return std::none_of(connections_.begin(), connections_.end(), [&](const Connection& c) {
-        return c.toBlock == toBlock && c.toPort == toPort;
-    });
+    return level_ == CellLevel::System && canJoin({fromBlock, true, fromPort}, {toBlock, false, toPort});
 }
 
 int Circuit::firstFreeInput(int blockId) const {
     const Block* b = block(blockId);
     if (!b) return -1;
     for (int port = 0; port < b->inputCount(); ++port) {
-        const bool used = std::any_of(connections_.begin(), connections_.end(), [&](const Connection& c) {
-            return c.toBlock == blockId && c.toPort == port;
-        });
-        if (!used) return port;
+        if (!isUsed({blockId, false, port})) return port;
     }
     return -1;
 }
@@ -63,8 +53,7 @@ bool Circuit::canConnect(int fromBlock, int toBlock) const {
 
 const Connection* Circuit::connect(int fromBlock, int fromPort, int toBlock, int toPort) {
     if (!canConnect(fromBlock, fromPort, toBlock, toPort)) return nullptr;
-    connections_.push_back({nextConnectionId_++, fromBlock, fromPort, toBlock, toPort});
-    return &connections_.back();
+    return join({fromBlock, true, fromPort}, {toBlock, false, toPort});
 }
 
 const Connection* Circuit::connect(int fromBlock, int toBlock) {
@@ -76,16 +65,36 @@ bool Circuit::pinExists(const Pin& pin) const {
     return b && pin.index >= 0 && pin.index < (pin.isOutput ? b->outputCount() : b->inputCount());
 }
 
+bool Circuit::isUsed(const Pin& pin) const {
+    return std::any_of(connections_.begin(), connections_.end(), [&](const Connection& c) { return c.start() == pin || c.end() == pin; });
+}
+
 bool Circuit::canJoin(const Pin& a, const Pin& b) const {
-    if (level_ != CellLevel::Circuit || a.block == b.block || !pinExists(a) || !pinExists(b)) return false;
-    return std::none_of(connections_.begin(), connections_.end(), [&](const Connection& c) {
-        return (c.start() == a && c.end() == b) || (c.start() == b && c.end() == a);
+    if (a.block == b.block || !pinExists(a) || !pinExists(b)) return false;
+    if (level_ == CellLevel::Circuit) {
+        return std::none_of(connections_.begin(), connections_.end(), [&](const Connection& c) {
+            return (c.start() == a && c.end() == b) || (c.start() == b && c.end() == a);
+        });
+    }
+    if ((!a.isOutput && isUsed(a)) || (!b.isOutput && isUsed(b))) return false;  // an input accepts a single wire
+    auto isAnalyzer = [&](const Pin& pin) { return block(pin.block)->isTwoPortInstrument(); };
+    if (a.isOutput == b.isOutput) {  // only an analyzer, with a port that has no other wire
+        return isAnalyzer(a) != isAnalyzer(b) && !isUsed(isAnalyzer(a) ? a : b);
+    }
+    const Pin& output = a.isOutput ? a : b;
+    return !isAnalyzer(output) || std::none_of(connections_.begin(), connections_.end(), [&](const Connection& c) {
+        return !c.isSignal() && c.end() == output;  // the analyzer port is already on an output
     });
 }
 
 const Connection* Circuit::join(const Pin& a, const Pin& b) {
     if (!canJoin(a, b)) return nullptr;
-    connections_.push_back({nextConnectionId_++, a.block, a.index, b.block, b.index, !a.isOutput, b.isOutput});
+    Pin from = a, to = b;
+    if (level_ == CellLevel::System) {  // from the output; between equal sides, away from the block's output or into its input
+        const bool startsAtAnalyzer = block(a.block)->isTwoPortInstrument();
+        if (a.isOutput != b.isOutput ? b.isOutput : startsAtAnalyzer == a.isOutput) std::swap(from, to);
+    }
+    connections_.push_back({nextConnectionId_++, from.block, from.index, to.block, to.index, !from.isOutput, to.isOutput});
     return &connections_.back();
 }
 
@@ -172,8 +181,7 @@ bool Circuit::fromJson(const QJsonObject& root, QString* error) {
         const QJsonObject o = v.toObject();
         const Pin from{o["from"].toInt(), !o["fromIsInput"].toBool(), o["fromPort"].toInt(0)};
         const Pin to{o["to"].toInt(), o["toIsOutput"].toBool(), o["toPort"].toInt(0)};
-        const Connection* wire = level_ == CellLevel::Circuit ? join(from, to) : connect(from.block, from.index, to.block, to.index);
-        if (!wire) {
+        if (!join(from, to)) {
             if (error) *error = "Invalid connection in file.";
             clear();
             return false;

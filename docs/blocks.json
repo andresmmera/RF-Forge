@@ -1570,6 +1570,56 @@
         "type": "Network Analyzer"
     },
     {
+        "group": "Analyzers",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "Noise 1",
+                    "Noise 2",
+                    "Noise 3",
+                    "Noise 4"
+                ],
+                "default": "Noise 1",
+                "key": "display",
+                "label": "Display (window)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": 2100,
+                "key": "startMHz",
+                "label": "Start frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 2180,
+                "key": "stopMHz",
+                "label": "Stop frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 201,
+                "key": "points",
+                "label": "Sweep points",
+                "max": 20001,
+                "min": 2,
+                "type": "number",
+                "unit": ""
+            }
+        ],
+        "tab": "Instruments",
+        "tooltip": "Noise figure analyzer: noise figure and gain of the device between its two ports",
+        "type": "Noise Figure Analyzer"
+    },
+    {
         "group": "Hierarchy",
         "inputs": 1,
         "outputs": 1,

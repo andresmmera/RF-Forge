@@ -30,6 +30,8 @@ public:
 
     std::vector<Signal> processPorts(const std::vector<const Signal*>& inputs, QStringList& log) const override;
     double noiseFigureDb(double centerFreqHz) const override;
+    /// Its noise comes from its losses only (no noise figure is given in the cell).
+    bool isPassive() const override;
     StageSpec stageSpec(double centerFreqHz) const override;
 
     QString cellName() const { return text("cell"); }

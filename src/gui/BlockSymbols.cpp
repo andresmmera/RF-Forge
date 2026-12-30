@@ -21,6 +21,7 @@ QColor fillColor(Block::Kind kind) {
         case Block::Kind::Line: return QColor("#e5e8e8");
         case Block::Kind::Tilt: return QColor("#d1f2eb");
         case Block::Kind::Analyzer: return QColor("#fdebd0");
+        case Block::Kind::NoiseAnalyzer: return QColor("#fdebd0");
         case Block::Kind::Splitter: return QColor("#e8daef");
         case Block::Kind::Combiner: return QColor("#e8daef");
         case Block::Kind::Coupler: return QColor("#e8f8f5");
@@ -227,6 +228,17 @@ void drawSymbol(QPainter* p, Block::Kind kind, const QRectF& r) {
             path.lineTo(c.x() + h / 2.0, c.y());
             path.addEllipse(QPointF(c.x() + h / 4.0, c.y()), h / 4.0, h / 4.0);
             break;
+        case Block::Kind::NoiseAnalyzer: {  // screen with a noise trace
+            path.addRect(r);
+            static const double levels[] = {0.1, -0.5, 0.35, -0.15, 0.6, -0.6, 0.2, -0.3, 0.5, -0.1};
+            constexpr int count = 10;
+            for (int i = 0; i < count; ++i) {
+                const QPointF point(r.left() + 3 + (r.width() - 6) * i / (count - 1), c.y() - levels[i] * h / 2.0);
+                if (i == 0) path.moveTo(point);
+                else path.lineTo(point);
+            }
+            break;
+        }
         case Block::Kind::Splitter:  // one line in, two out
             path.moveTo(r.left(), c.y());
             path.lineTo(c.x(), c.y());

@@ -84,14 +84,6 @@ bool SchematicScene::connectBlocks(int fromBlock, int toBlock) {
     return true;
 }
 
-bool SchematicScene::connectPorts(int fromBlock, int fromPort, int toBlock, int toPort) {
-    const Connection* c = circuit_.connect(fromBlock, fromPort, toBlock, toPort);
-    if (!c) return false;
-    addWireItem(*c);
-    emit circuitEdited();
-    return true;
-}
-
 bool SchematicScene::joinPins(const Pin& a, const Pin& b) {
     const Connection* c = circuit_.join(a, b);
     if (!c) return false;
@@ -356,18 +348,8 @@ void SchematicScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* event) {
         PortItem* target = portAt(event->scenePos());
         delete pendingWire_;
         pendingWire_ = nullptr;
-        if (circuit_.level() == CellLevel::Circuit) {  // any two pins; a wire can also end on another wire
-            if (!target) target = wireEndAt(event->scenePos());
-            if (target && target != start) joinPins(start->pin(), target->pin());
-            event->accept();
-            return;
-        }
-        // A wire joins one output and one input, whichever end the user started from.
-        if (target && target != start && target->isOutput() != start->isOutput()) {
-            const PortItem* output = start->isOutput() ? start : target;
-            const PortItem* input = start->isOutput() ? target : start;
-            connectPorts(output->owner()->block()->id(), output->index(), input->owner()->block()->id(), input->index());
-        }
+        if (!target && circuit_.level() == CellLevel::Circuit) target = wireEndAt(event->scenePos());  // a wire can also end on another wire
+        if (target && target != start) joinPins(start->pin(), target->pin());  // in any order; the circuit knows what can be joined
         event->accept();
         return;
     }

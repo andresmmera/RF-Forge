@@ -55,6 +55,15 @@ window.c6=calc;calc();})();</script>
 <h2>Dynamic range</h2>
 <p>The <b>dynamic range</b> is the span from the noise floor up to the largest signal the receiver handles without too much distortion: P1dB, or the level where intermodulation reaches the noise floor. The <b>spurious-free dynamic range</b> for a cubic nonlinearity is</p>
 ''' + eq('SFDR = (2/3) &middot; (IIP3 &minus; (&minus;174 + NF + 10 log<sub>10</sub>B))   [dB]') + '''
+<h2>Measuring the noise figure</h2>
+<p>The <b>Noise Figure Analyzer</b> (ribbon page <i>Instruments</i>) measures the noise figure and the gain of a device versus frequency. A real instrument does it with the Y-factor method: a calibrated noise source at the input of the device is switched between two noise temperatures, and the ratio of the output powers gives both numbers. The program obtains the same result from the Friis formula at every frequency, for an instrument whose own receiver adds no noise.</p>
+<ol><li>Place the analyzer and wire one of its purple ports to the input of the device and the other to its output, in either order. The noise source is always the port at the input.</li>
+<li>Set the start and stop frequencies and press <kbd>F6</kbd>. The <i>Noise 1</i> window shows the <b>noise figure</b> and the <b>gain</b>, or the <b>noise temperature</b> at the input, T<sub>e</sub> = 290 K &middot; (F &minus; 1), with the same markers as the other displays. The Log lists the device and the values in the middle of the sweep.</li></ol>
+<ul><li>The x axis is the frequency at the input of the device, and mixers translate it along the path. With a quadrature mixer the noise figure is the double-sideband one.</li>
+<li>Outside the passband of a filter the noise figure rises as fast as the gain falls, because a passive block has a noise figure equal to its loss at each frequency. The other outputs of a splitter or coupler, and the other inputs of a combiner, end in matched loads at 290 K.</li>
+<li>As in the Cascade table, the stages are matched and a mixer adds no noise from its image band. The <b>Cascade</b> table gives the same value at the centre frequency of the source, except that it counts splitters, combiners, couplers and diplexers as noiseless.</li>
+<li>The quantization noise of an ADC and the noise received by an antenna are not included; the Log says so when the path contains one of them.</li></ul>
+''' + figure(img('ui_noise_figure.png', 'Noise figure display'), 'Example 02, cell 3: noise figure and gain of the receiver versus the RF frequency.') + '''
 <h2>Noise in the program</h2>
 <ul>
 <li><b>Source &#9656; Source thermal noise (290 K) = On</b> (the default) adds white Gaussian noise of <i>kT<sub>0</sub></i> over the whole simulated window to the source output and marks the signal as <i>noisy</i>.</li>
@@ -64,7 +73,7 @@ window.c6=calc;calc();})();</script>
 <li>With noise off, noise figures only appear in the <b>Cascade</b> table.</li>
 <li>The <b>ADC</b> adds <i>quantization noise</i> regardless: &Delta;&sup2;/12 per real component, where &Delta; = 2V<sub>fs</sub>/2<sup>N</sup>. For a full-scale sine SQNR = 6.02 N + 1.76 dB (10 bit &asymp; 62 dB, 12 bit &asymp; 74 dB). A signal 20 dB below full scale loses 20 dB of SQNR, which is why receivers have automatic gain control.</li>
 </ul>
-''' + tryit('<b>Example 02.</b> Press F5 and open the <i>Cascade</i> tab (about 3 dB total NF up to the IF amplifier). Compare the noise floor at <i>Scope: antenna</i> (&minus;94 dBm per 98 MHz channel, the &minus;174 dBm/Hz thermal floor) with <i>Scope: LNA out</i>: the floor rises by the LNA gain plus its NF. Now set the <i>n78 band filter</i> insertion loss to 4 dB: the cumulative NF rises by about 2.8 dB. Set the <i>ADC</i> resolution to 8 bit: the quantization noise rises by 24 dB and becomes comparable to the thermal noise at <i>Scope: ADC out</i>: the ADC is now a limit of the receiver. Raise the IF amplifier gain by 10 dB to see the trade-off between noise and clipping.')
+''' + tryit('<b>Example 02, cell 3.</b> Press F6: the noise figure of the receiver is 3.85 dB in the middle of the channel and rises towards its edges, where the filters lose more and the later stages count more. <b>Example 02, cell 1.</b> Press F5 and open the <i>Cascade</i> tab (about 3 dB total NF up to the IF amplifier). Compare the noise floor at <i>Scope: antenna</i> (&minus;94 dBm per 98 MHz channel, the &minus;174 dBm/Hz thermal floor) with <i>Scope: LNA out</i>: the floor rises by the LNA gain plus its NF. Now set the <i>n78 band filter</i> insertion loss to 4 dB: the cumulative NF rises by about 2.8 dB. Set the <i>ADC</i> resolution to 8 bit: the quantization noise rises by 24 dB and becomes comparable to the thermal noise at <i>Scope: ADC out</i>: the ADC is now a limit of the receiver. Raise the IF amplifier gain by 10 dB to see the trade-off between noise and clipping.')
     return lead, body
 
 def filters():
@@ -293,9 +302,10 @@ def sparams():
 <p>The program cascades every block of the device between the analyzer's ports with these formulas at each sweep frequency. If the two networks are perfectly matched (S11 = S22 = 0) the gains simply add in dB.</p>
 <h2>The Network Analyzer block</h2>
 <ul>
-<li>Its <b>output is port 1</b> (the stimulus), its <b>input is port 2</b>. Wire the output &rarr; device &rarr; input: the loop through the device under test.</li>
+<li><b>Port 1</b> is on its right side and <b>port 2</b> on its left side. Wire one of them to the input of the device under test and the other to its output, in whichever order suits the drawing. S21 always goes from port 1 to port 2: with port 1 at the output of an amplifier, its gain is S12 and its input match is S22.</li>
+<li>One port must be at an input and the other at an output of the chain. The transmission between two outputs (for example the isolation of a splitter) or between two inputs is not calculated; the log then says that there is no path.</li>
 <li>Set start, stop and number of points, and press <kbd>F6</kbd>. The <i>Network 1</i> window shows S11, S21, S12, S22 as <b>magnitude</b>, <b>phase</b> or <b>Smith chart</b>, with markers (peak, min, band) like the spectrum.</li>
-<li>Branches that leave the path (unused splitter outputs) are treated as matched terminations. Mixers translate the frequency along the path (the x axis stays the input frequency).</li>
+<li>Branches that leave the path (unused splitter outputs) are treated as matched terminations. Mixers translate the frequency along the path (the x axis is always the frequency at the input of the device, also when port 2 is there).</li>
 <li>The analyzer itself does not accept a Touchstone file: it is the instrument that <i>measures</i> S-parameters, so it has none of its own. Amplifier, attenuator, filter, line, isolator, splitter, combiner, coupler, diplexer, mixer, antenna and path loss all have an S-parameter model. Return-loss and isolation parameters of these models affect the analyzer only, not the time-domain run.</li>
 </ul>
 <h2>Circuit-level cells</h2>

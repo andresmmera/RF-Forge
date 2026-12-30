@@ -20,6 +20,7 @@ public:
     Kind kind() const override { return Kind::Diplexer; }
     QString typeName() const override { return kTypeName; }
     QString summary() const override;
+    bool isPassive() const override { return true; }
     int outputCount() const override { return 2; }
     QString outputName(int index) const override { return index == 0 ? "Low" : "High"; }
     std::vector<Signal> processPorts(const std::vector<const Signal*>& inputs, QStringList& log) const override;

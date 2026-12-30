@@ -15,6 +15,7 @@
 #include "blocks/LineBlock.h"
 #include "blocks/MixerBlock.h"
 #include "blocks/NetworkAnalyzerBlock.h"
+#include "blocks/NoiseFigureAnalyzerBlock.h"
 #include "blocks/PathLossBlock.h"
 #include "blocks/QuadratureMixerBlock.h"
 #include "blocks/ScopeBlock.h"
@@ -83,6 +84,8 @@ const std::vector<Entry>& registry() {
           "Spectrum probe: connect to any output; channel power, ACLR, markers"}, &makeBlock<ScopeBlock>},
         {{NetworkAnalyzerBlock::kTypeName, Block::Kind::Analyzer, "Instruments", "Analyzers",
           "Network analyzer: S-parameters of the device between its two ports"}, &makeBlock<NetworkAnalyzerBlock>},
+        {{NoiseFigureAnalyzerBlock::kTypeName, Block::Kind::NoiseAnalyzer, "Instruments", "Analyzers",
+          "Noise figure analyzer: noise figure and gain of the device between its two ports"}, &makeBlock<NoiseFigureAnalyzerBlock>},
 
         {{CellBlock::kTypeName, Block::Kind::Cell, "Cells", "Hierarchy",
           "Uses a circuit-level cell of this project: port 1 is the input, the other ports are outputs"}, &makeBlock<CellBlock>},

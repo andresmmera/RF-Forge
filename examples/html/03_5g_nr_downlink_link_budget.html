@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>03 5G NR downlink link budget</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Radio links, end to end</p>
+<h1>03 &nbsp;5G NR downlink link budget</h1>
+<p><b>Why the radio channel, and not the electronics, decides the link budget.</b></p>
+<p>Base station (PA, filter, 17 dBi array), 3GPP UMa NLOS channel at 300 m, handset antenna with body loss, LNA. Cell 2 compares six propagation models at 200 m.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:03_5g_nr_downlink_link_budget">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>A link budget is a sum in decibels. The PA and its filter deliver +28.9 dBm, and the 17 dBi array makes that +45.9 dBm of radiated power (EIRP). The channel takes 121.3 dB. The hand and the body of the user cost another 3 dB, so &minus;78.2 dBm reach the LNA.</p>
+<p>On the other side is the noise. A 98.3 MHz wide channel at 290 K holds &minus;174 + 10 log<sub>10</sub>(98.3 &middot; 10<sup>6</sup>) = &minus;94.0 dBm. The difference, 15.8 dB, is the signal-to-noise ratio at the antenna. The LNA reduces it by its own noise figure of 2 dB, and no later stage can bring it back.</p>
+<p>The largest number is the path loss, and it is also the least certain. The 3GPP urban macro model without line of sight (UMa NLOS) loses about 39 dB for every factor of ten in distance, twice as much as free space. Doubling the distance costs 12 dB. The second cell shows how much the answer depends on the propagation model.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Downlink</h3>
+<p>Press F5. Transmitter (PA, filter, 17 dBi array), 3GPP UMa NLOS channel at 300 m, handset antenna (3 dB body loss) and LNA. Read the received power and noise floor in the scopes and the Cascade tab. Try: change the distance, switch the channel to LOS, or change the propagation model; compare the received channel power in the Channel / ACLR tab.</p>
+<p><a href="open:03_5g_nr_downlink_link_budget#0"><img src="schematic:03_5g_nr_downlink_link_budget/0"></a></p>
+<h3>Propagation models</h3>
+<p>Press F5 and read the received channel power of each scope (Channel / ACLR tab): free space is the optimistic bound, two-ray and log-distance add ground and clutter effects, and the 3GPP 38.901 models give the LOS / NLOS urban numbers used in 5G planning. Change the distance or the heights of any block.</p>
+<p><a href="open:03_5g_nr_downlink_link_budget#1"><img src="schematic:03_5g_nr_downlink_link_budget/1"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>Transmitted channel power +28.9 dBm; received &minus;78.2 dBm; noise floor &minus;94.0 dBm; SNR 15.8 dB at the antenna and 13.9 dB after the LNA.</li>
+<li>Switch to LOS: received power &minus;50.5 dBm (SNR 40 dB). The NLOS penalty is 28 dB.</li>
+<li>Cell 2: free space is the optimistic bound; change all distances to 1000 m and see how the models diverge.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">The PA delivers +29 dBm. How many dB of extra loss (e.g. a wall) can the link tolerate before SNR falls below 10 dB?</td></tr></table>
+<h2>Read more</h2>
+<p><b>Radio links, end to end.</b> The question is whether enough signal arrives: transmitted power, antenna gains, path loss and receiver noise. The frequency conversion inside both radios is left out. Example 06 is also a complete link, but it is listed with the receivers because of its LNB.</p>
+<p>Manual (opens in the web browser): <a href="manual:09-antennas-propagation.html">9. Antennas and propagation</a></p>
+</body></html>

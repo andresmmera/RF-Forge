@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>05 Wi-Fi 6 (802.11ax, 80 MHz) indoor link</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Radio links, end to end</p>
+<h1>05 &nbsp;Wi-Fi 6 (802.11ax, 80 MHz) indoor link</h1>
+<p><b>A short indoor link in which bandwidth and distance use up the signal-to-noise ratio.</b></p>
+<p>An 80 MHz 802.11ax signal, PA, 3 dBi antennas, the 3GPP InH office channel at 15 m (NLOS) and an LNA.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:05_wifi6_80mhz_indoor_link">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>The access point transmits +12.9 dBm in an 80 MHz channel at 5530 MHz. The filter takes 1 dB, both antennas give 3 dB each, and 15 m of office without line of sight cost 81 dB: &minus;63.1 dBm arrive at the laptop.</p>
+<p>A wide channel is fast, but it also collects more noise: 76.6 MHz of occupied bandwidth hold &minus;95.1 dBm, 6 dB more than a 20 MHz channel. The signal-to-noise ratio is therefore 32 dB at the antenna and 29 dB after the LNA with its noise figure of 3 dB.</p>
+<p>The display shows slightly less, 31 and 28.6 dB, and this is a good lesson. It measures the power in the adjacent channel, and that contains two things: the noise of the receiver and the distortion of the transmitter&rsquo;s PA (38.7 dB below the signal), which travels through the air together with the signal.</p>
+<h2>The schematic</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Indoor link</h3>
+<p>Press F5. An 80 MHz 802.11ax signal (78.125 kHz subcarriers) is amplified by a PA, filtered, radiated (3 dBi), attenuated by the 3GPP InH office channel at 15 m (NLOS) and received. Check the ACLR at the PA output against the Wi-Fi spectral mask needs, and the received signal versus the noise floor. Try: increase the distance until the received signal approaches the noise floor.</p>
+<p><a href="open:05_wifi6_80mhz_indoor_link#0"><img src="schematic:05_wifi6_80mhz_indoor_link/0"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>PA output +12.9 dBm with ACLR 38.7 dB; received &minus;63.1 dBm; SNR 31 dB at the antenna, 28.6 dB after the LNA.</li>
+<li>Increase the distance until the SNR drops to 15 dB: roughly what distance do you reach? (The InH NLOS exponent is 3.83: 10 dB costs a factor 1.8 in distance.)</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Wi-Fi 6 80 MHz needs about 30 dB SNR for 1024-QAM. At what distance is that no longer available?</td></tr></table>
+<h2>Read more</h2>
+<p><b>Radio links, end to end.</b> The question is whether enough signal arrives: transmitted power, antenna gains, path loss and receiver noise. The frequency conversion inside both radios is left out. Example 06 is also a complete link, but it is listed with the receivers because of its LNB.</p>
+<p>Manual (opens in the web browser): <a href="manual:04-modulation-ofdm.html">4. Modulation, OFDM, ACLR</a> &nbsp;&middot;&nbsp; <a href="manual:09-antennas-propagation.html">9. Antennas and propagation</a></p>
+</body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>01 LTE transmitter linearity (ACLR)</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; RF amplifier chains (no mixer)</p>
+<h1>01 &nbsp;LTE transmitter linearity (ACLR)</h1>
+<p><b>How a power amplifier spreads a signal into its neighbours, and what ACLR measures.</b></p>
+<p>A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:01_lte_transmitter_linearity">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>An amplifier is linear only while its output is far below its limit. Two datasheet numbers describe that limit here: the 1 dB compression point (OP1dB, 20 dBm) and the third-order intercept point (OIP3, 31 dBm). The source delivers &minus;10 dBm and the gain is 20 dB, so the average output is about +10 dBm. This is 10 dB below OP1dB, which looks safe, but an OFDM signal has peaks about 10 dB above its average: the peaks do reach the compression point.</p>
+<p>When the peaks are bent, each pair of subcarriers creates third-order products at 2f<sub>1</sub> &minus; f<sub>2</sub>. Together they form a pedestal three times as wide as the signal. Its centre is hidden under the signal; its sides lie in the two neighbouring channels. The <b>adjacent channel leakage ratio</b> (ACLR) is the power in the wanted channel divided by the power that leaks into a neighbour.</p>
+<p>The filter after the PA cannot repair this: the pedestal starts exactly where the signal ends, and a filter sharp enough to separate them would also cut the signal. Leakage must be avoided in the amplifier, by driving it less (back-off) or by choosing one with a higher intercept point.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Transmitter</h3>
+<p>Press F5. An LTE 20 MHz signal (-10 dBm) is amplified by 20 dB into compression. Compare the three scopes: the Channel / ACLR tab shows how the amplifier degrades ACLR, and the band-pass filter removes the far-out regrowth. Try: lower the source power by 6 dB and watch ACLR improve; raise OIP3 and watch the intermodulation shrink.</p>
+<p><a href="open:01_lte_transmitter_linearity#0"><img src="schematic:01_lte_transmitter_linearity/0"></a></p>
+<h3>S-parameters</h3>
+<p>Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. Use the Smith chart display and the markers on S21 to read the passband gain and the 3 dB bandwidth.</p>
+<p><a href="open:01_lte_transmitter_linearity#1"><img src="schematic:01_lte_transmitter_linearity/1"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>The source scope shows ACLR 41.6 dB; at the PA output it falls to about 40.5 dB and the output channel power is +9.9 dBm (a 20 dB gain would give +10).</li>
+<li>Set OIP3 to 25 dBm: ACLR 37.2 dB. Set it to 41 dBm: 41.3 dB: you cannot be cleaner than the input.</li>
+<li>The band-pass filter removes the far-out skirt but not the shoulder inside its passband. Widen its bandwidth to 80 MHz and compare.</li>
+<li>Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Why does ACLR at the PA output not simply equal the PA's IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)</td></tr></table>
+<h2>Read more</h2>
+<p><b>RF amplifier chains (no mixer).</b> There is no image and there are no mixer products, so what remains is gain, noise and <b>distortion</b>. Example 01 is the output stage of a transmitter with one narrow signal: third-order products next to the channel matter. Example 07 is a cable network that carries many octaves: second-order products fall inside the band as well.</p>
+<p>Manual (opens in the web browser): <a href="manual:04-modulation-ofdm.html">4. Modulation, OFDM, ACLR</a> &nbsp;&middot;&nbsp; <a href="manual:05-amplifiers-nonlinearity.html">5. Amplifiers and nonlinearity</a></p>
+</body></html>

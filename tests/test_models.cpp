@@ -688,11 +688,11 @@ static void testSheetAndProjectPorts() {
 
 /// Every shipped example must load and simulate without a block error.
 static void testExamples() {
-    QStringList files;  // relative to EXAMPLES_DIR: the menu examples and the extras (not in the menu)
+    QStringList files;  // relative to EXAMPLES_DIR: the embedded examples and the extras (not embedded)
     const QDir dir(EXAMPLES_DIR);
     for (const QString& n : dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name)) files << n;
     for (const QString& n : QDir(dir.filePath("extra")).entryList({"*.rfproj"}, QDir::Files, QDir::Name)) files << "extra/" + n;
-    CHECK_NEAR(files.size() >= 9 ? 1 : 0, 1, 0, "At least 8 menu examples and the repeater are shipped");
+    CHECK_NEAR(files.size() >= 9 ? 1 : 0, 1, 0, "At least 8 embedded examples and the repeater are shipped");
     for (const QString& name : files) {
         QFile f(dir.filePath(name));
         CHECK_NEAR(f.open(QIODevice::ReadOnly) ? 1 : 0, 1, 0, "File opens");

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>08 RF building blocks lab</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Building blocks and circuits</p>
+<h1>08 &nbsp;RF building blocks lab</h1>
+<p><b>The parts of every architecture, one at a time: coupler, splitter, combiner, mixer and diplexer.</b></p>
+<p>Three cells: (1) coupler, splitter, combiner; (2) a real-passband mixer with sum and difference products and an IF filter; (3) a diplexer splitting 40 carriers into two bands.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:08_rf_building_blocks_lab">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p><b>Splitting and combining.</b> A 2-way splitter gives half of the power to each output: &minus;3 dB, plus 0.3 dB of real loss. A combiner is the same part used backwards. Two equal signals in phase add to the full power. When the signals differ, a part of the power goes into the internal resistor. The coupler takes a sample, 20 dB below the signal, and disturbs the main path very little. This is how transmitters measure their own power.</p>
+<p><b>Mixing.</b> A mixer multiplies the signal by the oscillator: cos(a) &middot; cos(b) = &frac12;cos(a &minus; b) + &frac12;cos(a + b). Two frequencies come out, always. Tones at 990 and 1010 MHz with an oscillator of 900 MHz give 90 and 110 MHz, and also 1890 and 1910 MHz. The filter after the mixer decides whether this is a down-converter or an up-converter.</p>
+<p><b>Diplexing.</b> A diplexer is a low-pass and a high-pass filter with one common port. It divides the signal by frequency and not by power, so each carrier leaves through one output with little loss. At the crossover frequency both outputs have half of the power.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Splitter, combiner, coupler</h3>
+<p>Press F5. A 20 dB coupler samples the signal for a monitor scope. A 2-way splitter divides it; one leg is 6 dB weaker; the combiner adds them again (coherently: amplitudes add, 1/sqrt(2) each). Compare the power at each scope: splitting costs 3 dB per output, and combining equal signals does not recover it for uncorrelated signals.</p>
+<p><a href="open:08_rf_building_blocks_lab#0"><img src="schematic:08_rf_building_blocks_lab/0"></a></p>
+<h3>Mixer products (real passband)</h3>
+<p>Press F5. Two tones at 990 and 1010 MHz are mixed with a 900 MHz LO. In the real-passband representation the mixer is an ideal multiplier: the scope after the mixer shows the difference products (90 and 110 MHz) and the sum products (1890 and 1910 MHz) with the same level. The IF filter keeps the wanted one. Try: change the LO frequency.</p>
+<p><a href="open:08_rf_building_blocks_lab#1"><img src="schematic:08_rf_building_blocks_lab/1"></a></p>
+<h3>Diplexer and isolator</h3>
+<p>Press F5. 40 carriers from 25 to 1000 MHz go through an isolator and a diplexer with a 450 MHz crossover. The low output carries the carriers below the crossover, the high output those above; around 450 MHz both are 3 dB down.</p>
+<p><a href="open:08_rf_building_blocks_lab#2"><img src="schematic:08_rf_building_blocks_lab/2"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>Cell 1: the coupled port is 20 dB down; each splitter output &minus;3.31 dB; leg B 6 dB weaker (&minus;19.6 dBm); the combined output is &minus;13.3 dBm.</li>
+<li>Cell 2: products at 90/110 MHz and 1890/1910 MHz; the IF filter keeps 90/110.</li>
+<li>Cell 3: 450 MHz crossover; carriers near it appear 3 dB down on both outputs.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">In cell 1 make leg B equal to leg A (0 dB pad). The combiner output rises by how many dB? Why is it not 3 dB?</td></tr></table>
+<h2>Read more</h2>
+<p><b>Building blocks and circuits.</b> Example 08 tries splitters, couplers, a mixer and a diplexer one at a time; example 10 goes one level down and builds a filter and an LNA from components.</p>
+<p>Manual (opens in the web browser): <a href="manual:07-filters-and-passives.html">7. Filters and passives</a> &nbsp;&middot;&nbsp; <a href="manual:08-frequency-conversion.html">8. Frequency conversion</a></p>
+</body></html>

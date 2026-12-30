@@ -10,14 +10,20 @@
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
+#include <QImage>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QListWidget>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextBrowser>
 #include <QTimer>
 #include <QTreeWidget>
 
+#include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
 #include "gui/MainWindow.h"
 #include "gui/ProjectTree.h"
@@ -309,32 +315,64 @@ static void testGraphs() {
     check(picture(filter, area) == open, "A graph of another cell looks the same");
 }
 
-/// Every embedded example is in one architecture submenu, once, and opens from there.
-static void testExamplesMenu() {
-    MainWindow window;
-    QMenu* examples = nullptr;
-    for (QMenu* menu : window.findChildren<QMenu*>()) {
-        if (menu->title().remove('&') == "Open example") examples = menu;
-    }
-    check(examples != nullptr, "The examples menu exists");
-    if (!examples) return;
-    QStringList numbers;
-    bool grouped = true, opened = true;
-    for (QAction* group : examples->actions()) {
-        if (!group->menu()) { grouped = false; continue; }
-        for (QAction* example : group->menu()->actions()) {
-            const QString number = example->text().section(' ', 0, 0), title = example->text().section("  ", 1);
-            numbers << number;
-            example->trigger();
-            opened = opened && window.windowTitle().contains(title);
+/// Destinations of the links of the shown page that start with `prefix`.
+static QStringList links(const QTextBrowser* pages, const QString& prefix) {
+    QStringList found;
+    for (QTextBlock block = pages->document()->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QString href = it.fragment().charFormat().anchorHref();
+            if (href.startsWith(prefix) && !found.contains(href)) found << href;
         }
     }
+    return found;
+}
+
+/// Every embedded example is on the index page of the Examples window, has a page that explains it, and opens from there.
+static void testExamples() {
+    MainWindow window;
+    window.show();
+    for (QMenu* menu : window.findChildren<QMenu*>()) {
+        if (menu->title().remove('&') != "File") continue;
+        for (QAction* a : menu->actions()) check(!a->text().contains("xample"), "The File menu has no examples");
+    }
+    trigger(window, "Examples");
+    ExampleBrowser* browser = nullptr;
+    for (QWidget* w : QApplication::topLevelWidgets()) {
+        if (auto* b = qobject_cast<ExampleBrowser*>(w)) browser = b;
+    }
+    check(browser && browser->isVisible(), "The Examples command opens a window");
+    if (!browser) return;
+    QTextBrowser* pages = browser->pages();
     QStringList embedded;
-    for (const QString& file : QDir(":/examples").entryList({"*.rfproj"}, QDir::Files, QDir::Name)) embedded << file.section('_', 0, 0);
-    numbers.sort();
-    check(grouped, "The examples are grouped by architecture");
-    check(!embedded.isEmpty() && numbers == embedded, "Every embedded example is listed once");
-    check(opened, "Every example opens from the menu");
+    for (const QString& file : QDir(":/examples").entryList({"*.rfproj"}, QDir::Files, QDir::Name)) embedded << "open:" + file.chopped(7);
+    QStringList listed = links(pages, "open:");
+    listed.sort();
+    check(!embedded.isEmpty() && listed == embedded, "Every embedded example is listed");
+
+    const QUrl index = pages->source();
+    for (const QString& open : std::as_const(embedded)) {
+        const QString name = open.mid(5);
+        emit pages->anchorClicked(index.resolved(QUrl(name + ".html")));
+        check(pages->documentTitle().startsWith(name.left(2)), qPrintable("Page exists: " + name));
+        const QStringList cellLinks = links(pages, open + "#");
+        bool drawn = true;
+        for (int i = 0; i < cellLinks.size(); ++i) {
+            const QUrl picture(QString("schematic:%1/%2").arg(name).arg(i));
+            drawn = drawn && !pages->document()->resource(QTextDocument::ImageResource, picture).value<QImage>().isNull();
+        }
+        Project project;
+        QFile file(":/examples/" + name + ".rfproj");
+        QString error;
+        const bool loaded = file.open(QIODevice::ReadOnly) && project.fromJson(QJsonDocument::fromJson(file.readAll()).object(), &error);
+        check(loaded && cellLinks.size() == project.cellCount() && drawn, "... with a picture of every cell");
+        for (const QString& manual : links(pages, "manual:")) {
+            check(QFile::exists(QString(EXAMPLES_DIR) + "/../docs/html/" + manual.mid(7)), "... and links to pages that exist");
+        }
+    }
+    emit pages->anchorClicked(QUrl(embedded[8] + "#1"));
+    check(window.windowTitle().contains("Image frequency"), "An example opens from its page");
+    check(qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene())->cell().name == "With image filter", "... at the cell of the clicked schematic");
+    check(browser->isVisible(), "The explanation stays open");
 }
 
 static void testSave() {
@@ -364,13 +402,14 @@ int main(int argc, char* argv[]) {
     testCells();
     testUpdate();
     testGraphs();
-    testExamplesMenu();
+    testExamples();
     testSave();
 
-    {  // closing the main window ends the program although a display is open
+    {  // closing the main window ends the program although a display and the examples are open
         MainWindow window;
         window.show();
         trigger(window, "Run spectrum");
+        trigger(window, "Examples");
         QTimer::singleShot(0, &window, &QWidget::close);
         QTimer::singleShot(5000, &window, [] { QCoreApplication::exit(1); });
         check(QApplication::exec() == 0, "Closing the main window ends the program");

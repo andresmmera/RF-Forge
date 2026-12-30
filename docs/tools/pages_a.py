@@ -12,7 +12,7 @@ def index():
 <li>Start the program: it opens the example <i>LTE transmitter linearity</i>. Press <kbd>F5</kbd> (Run). The spectrum of three points in the chain appears.</li>
 <li>Open the <b>Channel / ACLR</b> tab: the power in the wanted channel and in the two neighbours, and the ACLR in dB.</li>
 <li>Click the amplifier, and in <b>Properties</b> lower <i>OIP3</i> by 6 dB. Press <kbd>F5</kbd> again: the spectral skirts grow and ACLR drops. You have just seen nonlinearity.</li>
-<li>Open another example from <b>File &#9656; Open example</b> (for instance the 5G n78 receiver) and look at the <b>Cascade</b> tab.</li>
+<li>Click <b>Examples</b> on the toolbar and open another project (for instance the 5G n78 receiver) and look at the <b>Cascade</b> tab.</li>
 <li>Press <kbd>Ctrl</kbd>+<kbd>P</kbd> to export a PDF report of the whole project.</li>
 </ol>
 <h2>Learning path</h2>
@@ -90,7 +90,7 @@ def getting_started():
 <h2>Projects, examples, reports</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
-<li><b>File &#9656; Open example</b> lists the eleven shipped examples, grouped by architecture (<a href="11-examples.html">chapter 11</a> explains the groups). They are embedded in the program.</li>
+<li><b>Examples</b> on the toolbar (<kbd>Ctrl</kbd>+<kbd>E</kbd>, also in the Help menu) opens a window with the eleven shipped examples, grouped by architecture. Every example has a page that explains it, with its schematics; click <i>Open project</i>, or a schematic, to load it in the main window. The window stays open, so you can read the explanation while you work. <a href="11-examples.html">Chapter 11</a> has the same text.</li>
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>

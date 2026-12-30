@@ -1,6 +1,5 @@
 <RCC>
     <qresource prefix="/examples">
-        <file alias="index.json">examples/index.json</file>
         <file alias="01_lte_transmitter_linearity.rfproj">examples/01_lte_transmitter_linearity.rfproj</file>
         <file alias="02_5g_nr_n78_receiver_frontend.rfproj">examples/02_5g_nr_n78_receiver_frontend.rfproj</file>
         <file alias="03_5g_nr_downlink_link_budget.rfproj">examples/03_5g_nr_downlink_link_budget.rfproj</file>
@@ -12,6 +11,18 @@
         <file alias="09_image_frequency_and_rejection.rfproj">examples/09_image_frequency_and_rejection.rfproj</file>
         <file alias="10_circuit_level_cells.rfproj">examples/10_circuit_level_cells.rfproj</file>
         <file alias="11_hf_ssb_transmitter_receiver.rfproj">examples/11_hf_ssb_transmitter_receiver.rfproj</file>
+        <file alias="html/01_lte_transmitter_linearity.html">examples/html/01_lte_transmitter_linearity.html</file>
+        <file alias="html/02_5g_nr_n78_receiver_frontend.html">examples/html/02_5g_nr_n78_receiver_frontend.html</file>
+        <file alias="html/03_5g_nr_downlink_link_budget.html">examples/html/03_5g_nr_downlink_link_budget.html</file>
+        <file alias="html/04_5g_nr_n78_transmitter_aclr.html">examples/html/04_5g_nr_n78_transmitter_aclr.html</file>
+        <file alias="html/05_wifi6_80mhz_indoor_link.html">examples/html/05_wifi6_80mhz_indoor_link.html</file>
+        <file alias="html/06_satellite_ku_downlink_lnb.html">examples/html/06_satellite_ku_downlink_lnb.html</file>
+        <file alias="html/07_catv_wideband_downstream.html">examples/html/07_catv_wideband_downstream.html</file>
+        <file alias="html/08_rf_building_blocks_lab.html">examples/html/08_rf_building_blocks_lab.html</file>
+        <file alias="html/09_image_frequency_and_rejection.html">examples/html/09_image_frequency_and_rejection.html</file>
+        <file alias="html/10_circuit_level_cells.html">examples/html/10_circuit_level_cells.html</file>
+        <file alias="html/11_hf_ssb_transmitter_receiver.html">examples/html/11_hf_ssb_transmitter_receiver.html</file>
+        <file alias="html/index.html">examples/html/index.html</file>
         <file alias="touchstone/n78_bandpass_filter.s2p">examples/touchstone/n78_bandpass_filter.s2p</file>
         <file alias="touchstone/lna_3p5ghz.s2p">examples/touchstone/lna_3p5ghz.s2p</file>
         <file alias="touchstone/coax_25m.s2p">examples/touchstone/coax_25m.s2p</file>

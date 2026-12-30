@@ -476,7 +476,7 @@ Project circuitCells() {
 }
 
 /// Multiband LTE repeater (downlink): five carriers in two bands, per-band filter and amplifier chains,
-/// a band combiner, the output PA and filter. Shipped as a file only (examples/extra), not in the menu.
+/// a band combiner, the output PA and filter. Shipped as a file only (examples/extra), not in the Examples window.
 Project lteRepeater() {
     Project p;
     p.setName("Multiband LTE repeater (B20 + B8 downlink)");
@@ -596,7 +596,7 @@ Project imageFrequency() {
         "Press F5. The wanted LTE signal (-70 dBm at 3500 MHz) and an interferer 20 dB stronger at the image frequency 2500 MHz "
         "(LO 3000 MHz - IF 500 MHz) enter the receiver together. The mixer converts |f - LO|: both land on the 500 MHz IF. "
         "Spectrum 2 (IF output) shows one signal, and its power is that of the interferer; the wanted signal is buried 20 dB below. "
-        "Spectrum 1 shows the two inputs; Spectrum 3 each source alone. Nothing before the mixer can tell them apart afterwards.");
+        "Spectrum 1 shows the two inputs; Spectrum 3 each source alone. Nothing after the mixer can tell them apart.");
     receiver(a, false);
 
     auto& b = newCell(p, "With image filter", "Receiver with an image-reject filter before the mixer",
@@ -795,7 +795,7 @@ int main(int argc, char** argv) {
         return v;
     }();
 
-    // Files that ship with the project but are not embedded in the program's Examples menu.
+    // Files that ship with the project but are not embedded in the program (not in the Examples window).
     std::vector<std::pair<QString, Project>> extras;
     extras.emplace_back("extra/multiband_lte_repeater", lteRepeater());
     QDir().mkpath(dir + "/extra");

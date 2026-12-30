@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>06 Satellite Ku-band downlink with LNB</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Superheterodyne receivers</p>
+<h1>06 &nbsp;Satellite Ku-band downlink with LNB</h1>
+<p><b>Why a satellite receiver has its LNA and its mixer at the dish.</b></p>
+<p>A GEO satellite (44 dBm, 38 dBi) 35 786 km away, a 1.2 m dish (41 dBi, 100 K), and an LNB: LNA, image filter, 10.75 GHz mixer, IF amplifier.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:06_satellite_ku_downlink_lnb">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>The satellite radiates 44 dBm through a 38 dBi antenna, an EIRP of 82 dBm (52 dBW). After 35 786 km only &minus;125 dBm would reach an antenna of 0 dBi. The 1.2 m dish adds 41 dB, and the carrier comes out at &minus;83.9 dBm.</p>
+<p>The dish looks at the cold sky, so its noise temperature is about 100 K instead of 290 K. With so little noise from outside, every kelvin of the receiver counts: a noise figure of 0.7 dB is equal to 51 K, and it lowers the signal-to-noise ratio by 10 log<sub>10</sub>(151/100) = 1.8 dB. The same amplifier behind an antenna at 290 K would cost only 0.7 dB.</p>
+<p>A cable at 11.7 GHz would lose many decibels, and before the LNA each of them would be added to the noise figure. The <b>LNB</b> (low-noise block converter) at the focus of the dish solves this: it amplifies by 50 dB, removes the image at 9800 MHz and converts to 11 700 &minus; 10 750 = 950 MHz. The cable to the house then carries a strong signal at a low frequency.</p>
+<h2>The schematic</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Downlink</h3>
+<p>Press F5. A 44 dBm carrier and a 38 dBi satellite antenna give 52 dBW EIRP; the free-space path of 35 786 km costs 205 dB (plus 2 dB rain margin). The 1.2 m dish (41 dBi) feeds the LNB: a low-noise amplifier, an image filter and a mixer with a 10.75 GHz LO that brings the signal to the 950 MHz IF. A 20 MHz wide OFDM carrier stands in for the transponder signal. Read the carrier-to-noise ratio from the scopes and the Cascade tab. The dish noise temperature is set to 100 K (cold sky plus spillover).</p>
+<p><a href="open:06_satellite_ku_downlink_lnb#0"><img src="schematic:06_satellite_ku_downlink_lnb/0"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>FSPL 204.9 dB (plus 2 dB rain margin); carrier &minus;83.9 dBm at the dish; noise &minus;106.0 dBm; SNR 22 dB at the dish and 20.4 dB at the IF output.</li>
+<li>Heavy rain: set the extra loss to 12 dB: SNR 10.7 dB.</li>
+<li>Set the dish temperature to 290 K: the noise floor rises by 4.6 dB.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">A bigger dish (3 m, +8 dB) costs more. What other change buys the same 8 dB of SNR?</td></tr></table>
+<h2>Read more</h2>
+<p><b>Superheterodyne receivers.</b> Filters are easier to make at a low, fixed frequency, and the gain is shared between two frequencies, which helps stability. The price is the <b>image frequency</b>: the mixer also converts the signal on the other side of the LO, so a filter must remove it <i>before</i> the mixer. Start with 09, which isolates that problem; 02 is a complete receiver whose ADC samples the IF; in 06 the converter sits at the dish (an LNB), so that the cable to the house carries the low IF instead of 11.7 GHz.</p>
+<p>Manual (opens in the web browser): <a href="manual:06-noise.html">6. Noise and sensitivity</a> &nbsp;&middot;&nbsp; <a href="manual:08-frequency-conversion.html">8. Frequency conversion</a> &nbsp;&middot;&nbsp; <a href="manual:09-antennas-propagation.html">9. Antennas and propagation</a></p>
+</body></html>

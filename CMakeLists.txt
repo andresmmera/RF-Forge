@@ -74,6 +74,7 @@ add_library(rfgui OBJECT
     src/gui/SchematicView.cpp
     src/gui/SheetDialog.cpp
     src/gui/CascadePanel.cpp
+    src/gui/ExampleBrowser.cpp
     src/gui/GraphItem.cpp
     src/gui/InstrumentDisplay.cpp
     src/gui/ScaleBar.cpp

@@ -34,6 +34,7 @@ public:
 
 private:
     void updateSystemPath(QPointF a, QPointF b);
+    void updateSameSidePath();
     void updateOrthogonalPath(const QPointF& a, const QPointF& b);
 
     PortItem* from_;

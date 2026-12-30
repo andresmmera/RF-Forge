@@ -30,6 +30,8 @@ public:
     Pin pin() const;
     /// Direction in which a wire leaves the port, in scene coordinates.
     QPointF outward() const;
+    /// Adds the port number to the ports of a network analyzer.
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 
 private:
     BlockItem* owner_;

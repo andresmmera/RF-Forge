@@ -223,7 +223,7 @@ void writeBlocks(Report& r, const ReportCellData& d, int number) {
         r.gap(10);
         r.paragraph("Connections", 24, true);
         const bool circuit = d.cell->circuit.level() == CellLevel::Circuit;
-        r.table(circuit ? QStringList{"Pin", "Pin"} : QStringList{"From (output)", "To (input)"}, {700, 700}, wires, 17);
+        r.table(circuit ? QStringList{"Pin", "Pin"} : QStringList{"From", "To"}, {700, 700}, wires, 17);
     }
 }
 

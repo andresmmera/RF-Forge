@@ -287,6 +287,50 @@ static void testNetworkAnalysis() {
     CHECK_NEAR(20 * std::log10(std::abs(p.s(2, 1)[0])), -10.0, 0.01, "6 dB + 4 dB pads = -10 dB");
     CHECK_NEAR(std::abs(p.s(2, 1)[0] - p.s(1, 2)[0]), 0.0, 1e-12, "Passive pads are reciprocal");
 
+    // The analyzer can be wired the other way round: port 1 at the output of the device and port 2 at its input.
+    auto measure = [](bool swapped) {
+        Circuit k;
+        Block* source = k.addBlock("Source", {});
+        Block* v = k.addBlock("Network Analyzer", {});
+        Block* g = k.addBlock("Amplifier", {});
+        Block* f = k.addBlock("Filter", {});
+        Block* scope = k.addBlock("Scope", {});
+        v->setParameter("points", 41);
+        g->setParameter("inputReturnLossDb", 10.0);
+        k.connect(g->id(), f->id());
+        k.connect(f->id(), scope->id());
+        const Pin port1{v->id(), true, 0}, port2{v->id(), false, 0}, in{g->id(), false, 0}, out{f->id(), true, 0};
+        CHECK_NEAR(k.join(swapped ? port2 : port1, in) && k.join(out, swapped ? port1 : port2) ? 1 : 0, 1, 0, "An analyzer port is wired to an input or to an output");
+        CHECK_NEAR(k.canJoin(port1, {scope->id(), true, 0}) || k.canJoin(port2, {scope->id(), true, 0}) ? 1 : 0, 0, 0, "... once");
+        CHECK_NEAR(k.canConnect(source->id(), g->id()) ? 1 : 0, 0, 0, "It occupies the input");
+        Circuit copy;
+        QString error;
+        CHECK_NEAR(copy.fromJson(k.toJson(), &error) && copy.connections().size() == 4 ? 1 : 0, 1, 0, "Analyzer wires are saved");
+        CHECK_NEAR(runSimulation(copy).connectionSignals.empty() && analyzeCascades(copy).empty() ? 1 : 0, 1, 0, "The analyzer feeds no signal");
+        return runNetworkAnalysis(copy).sweeps.at(0);
+    };
+    const SParamSweep forward = measure(false), backward = measure(true);
+    double difference = 0.0;
+    for (std::size_t i = 0; i < forward.freqHz.size(); ++i) {
+        for (int row = 1; row <= 2; ++row) {
+            for (int col = 1; col <= 2; ++col) difference = std::max(difference, std::abs(forward.s(row, col)[i] - backward.s(3 - row, 3 - col)[i]));
+        }
+    }
+    CHECK_NEAR(difference, 0.0, 1e-12, "Swapped analyzer ports swap the S-parameters");
+    CHECK_NEAR(std::abs(backward.s(1, 2)[20]) > 5.0 && std::abs(backward.s(2, 1)[20]) < 1.0 ? 1 : 0, 1, 0, "The gain is then S12");
+
+    Circuit sides;  // rules between ports of the same side
+    Block* n1 = sides.addBlock("Network Analyzer", {});
+    Block* n2 = sides.addBlock("Network Analyzer", {});
+    Block* x1 = sides.addBlock("Amplifier", {});
+    Block* x2 = sides.addBlock("Amplifier", {});
+    CHECK_NEAR(sides.canJoin({x1->id(), true, 0}, {x2->id(), true, 0}) || sides.canJoin({x1->id(), false, 0}, {x2->id(), false, 0}) ? 1 : 0, 0, 0,
+               "Two outputs or two inputs of other blocks are not joined");
+    CHECK_NEAR(sides.canJoin({n1->id(), true, 0}, {n2->id(), true, 0}) ? 1 : 0, 0, 0, "... nor those of two analyzers");
+    sides.join({n1->id(), true, 0}, {x1->id(), true, 0});
+    sides.join({n1->id(), false, 0}, {x2->id(), true, 0});
+    CHECK_NEAR(sides.connections().size() == 2 && runNetworkAnalysis(sides).sweeps.empty() ? 1 : 0, 1, 0, "Both analyzer ports at outputs: reported, no sweep");
+
     // A disconnected port is reported instead of crashing.
     Circuit open;
     open.addBlock("Network Analyzer", {});

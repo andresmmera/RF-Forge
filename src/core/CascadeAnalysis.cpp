@@ -9,7 +9,7 @@ namespace {
 
 const Connection* firstIncoming(const Circuit& c, int blockId) {
     for (const Connection& w : c.connections()) {
-        if (w.toBlock == blockId) return &w;
+        if (w.toBlock == blockId && w.isSignal()) return &w;
     }
     return nullptr;
 }

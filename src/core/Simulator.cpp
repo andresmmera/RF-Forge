@@ -23,7 +23,7 @@ SimulationResult runSimulation(const Circuit& circuit) {
             std::vector<const Signal*> inputs(static_cast<std::size_t>(block->inputCount()), nullptr);
             bool ready = true, anyConnected = false;
             for (const Connection& c : circuit.connections()) {
-                if (c.toBlock != block->id()) continue;
+                if (c.toBlock != block->id() || !c.isSignal()) continue;
                 const auto it = outputs.find({c.fromBlock, c.fromPort});
                 if (it == outputs.end()) { ready = false; break; }
                 inputs[static_cast<std::size_t>(c.toPort)] = &it->second;
@@ -43,7 +43,7 @@ SimulationResult runSimulation(const Circuit& circuit) {
                 }
                 // Publish the signal on every wire leaving the block.
                 for (const Connection& c : circuit.connections()) {
-                    if (c.fromBlock == block->id()) {
+                    if (c.fromBlock == block->id() && c.isSignal()) {
                         const auto it = outputs.find({c.fromBlock, c.fromPort});
                         if (it != outputs.end()) result.connectionSignals[c.id] = it->second;
                     }

@@ -4,7 +4,9 @@
 /// \ingroup core
 ///
 /// For every Network Analyzer block in a circuit, the DUT is the path of blocks
-/// wired from the analyzer's output (port 1) to its input (port 2). Branches
+/// wired between the analyzer's two ports. Either port can be at the input of the
+/// DUT: S21 always goes from port 1 to port 2, and the sweep frequency is the one
+/// at the input of the DUT. Branches
 /// that leave the path are treated as matched terminations. Each block
 /// contributes its Block::twoPortBetween() model (or its Touchstone file); the
 /// path is cascaded including reflections between blocks, at every sweep

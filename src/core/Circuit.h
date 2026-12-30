@@ -6,10 +6,12 @@
 /// It knows nothing about Qt widgets, so it can be tested and simulated
 /// without a GUI.
 ///
-/// Topology rules (enforced by canConnect):
+/// Topology rules (enforced by canJoin):
 ///   * a wire goes from an output port to an input port of two different blocks;
 ///   * an input port accepts at most one wire;
-///   * an output port may feed several wires (ideal, lossless junction).
+///   * an output port may feed several wires (ideal, lossless junction);
+///   * the two ports of a network analyzer measure, so each of them can also be wired to a port
+///     of its own side (output to output, input to input), with one wire. No signal flows there.
 /// In a circuit-level schematic the wires join pins without direction, so any pins of two
 /// different blocks can be connected, with any number of wires per pin (canJoin).
 
@@ -32,19 +34,21 @@ struct Pin {
     bool operator==(const Pin& o) const { return block == o.block && isOutput == o.isOutput && index == o.index; }
 };
 
-/// \brief One wire. It goes from an output to an input port, except in circuit-level schematics,
-/// where the two flags tell the side of each pin.
+/// \brief One wire. It goes from an output to an input port, except in circuit-level schematics
+/// and at a network analyzer, where the two flags tell the side of each pin.
 struct Connection {
     int id = 0;
     int fromBlock = 0;  ///< Block whose output drives the wire.
     int fromPort = 0;   ///< Output port index on that block.
     int toBlock = 0;    ///< Block whose input receives it.
     int toPort = 0;     ///< Input port index on that block.
-    bool fromIsInput = false;  ///< Circuit level only: `fromPort` counts the inputs.
-    bool toIsOutput = false;   ///< Circuit level only: `toPort` counts the outputs.
+    bool fromIsInput = false;  ///< `fromPort` counts the inputs.
+    bool toIsOutput = false;   ///< `toPort` counts the outputs.
 
     Pin start() const { return {fromBlock, !fromIsInput, fromPort}; }
     Pin end() const { return {toBlock, toIsOutput, toPort}; }
+    /// Whether the wire carries a signal from an output to an input.
+    bool isSignal() const { return !fromIsInput && !toIsOutput; }
 };
 
 /// \brief Blocks and wires of one schematic (pure data model).
@@ -72,7 +76,7 @@ public:
     const Connection* connect(int fromBlock, int toBlock);
     bool canConnect(int fromBlock, int toBlock) const;
     bool canJoin(const Pin& a, const Pin& b) const;
-    /// \brief Wires two pins of a circuit-level schematic. Returns nullptr if canJoin() is false.
+    /// \brief Wires two pins, given in any order. Returns nullptr if canJoin() is false.
     const Connection* join(const Pin& a, const Pin& b);
     /// Removes one wire.
     void removeConnection(int connectionId);
@@ -98,6 +102,7 @@ private:
     Block* insertBlock(const QString& typeName, int id, const QPointF& position);
     int firstFreeInput(int blockId) const;
     bool pinExists(const Pin& pin) const;
+    bool isUsed(const Pin& pin) const;
 
     std::vector<std::unique_ptr<Block>> blocks_;
     std::vector<Connection> connections_;

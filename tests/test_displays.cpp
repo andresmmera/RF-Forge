@@ -270,6 +270,31 @@ static QImage picture(QGraphicsScene* scene, const QRectF& area) {
     return image;
 }
 
+/// Each port of the network analyzer is wired by dragging to an input or to an output.
+static void testAnalyzerPorts() {
+    MainWindow window;
+    window.show();
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    window.findChild<SchematicView*>()->fitArea(scene->sheetRect());
+    for (QGraphicsItem* item : scene->items()) item->setSelected(true);  // the window starts with an example
+    scene->deleteSelection();
+    const qreal w = BlockItem::kWidth, h = BlockItem::kHeight / 2;
+    const QPointF amp(600, 200), vna(600, 400);
+    scene->addBlock("Amplifier", amp);
+    scene->addBlock("Network Analyzer", vna);
+    drag(window, vna + QPointF(w, h), amp + QPointF(w, h));  // port 1 to the output
+    drag(window, amp + QPointF(0, h), vna + QPointF(0, h));  // the input to port 2
+    check(scene->circuit().connections().size() == 2, "Analyzer ports are wired to the ports of their own side");
+    for (QGraphicsItem* item : scene->items()) {
+        auto* wire = qgraphicsitem_cast<WireItem*>(item);
+        if (!wire) continue;
+        const QRectF r = wire->path().boundingRect();
+        check(wire->from()->isOutput() ? r.left() >= amp.x() + w && r.right() > amp.x() + w + 5 : r.right() <= amp.x() && r.left() < amp.x() - 5,
+              "The wire stays outside the blocks");
+        check(QPointF(wire->path().elementAt(0)) == wire->from()->scenePos() && wire->path().currentPosition() == wire->to()->scenePos(), "... from port to port");
+    }
+}
+
 /// The wires of both levels are made of horizontal and vertical pieces, from port to port.
 static void testWires() {
     auto isStraight = [](const WireItem* wire) {
@@ -595,6 +620,7 @@ int main(int argc, char* argv[]) {
     testCells();
     testUpdate();
     testWires();
+    testAnalyzerPorts();
     testGraphs();
     testEditor();
     testNotes();

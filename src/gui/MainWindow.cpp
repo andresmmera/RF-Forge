@@ -101,6 +101,15 @@ void MainWindow::createLayout() {
         }
     });
 
+    connect(ribbon_, &Ribbon::graphRequested, this, [this](const QString& type) {
+        // The first display with something to show that is not on the sheet yet, or simply the first one.
+        QString name = type + " 1";
+        for (const auto& [candidate, window] : displays_) {
+            if (candidate.startsWith(type) && window->hasTraces() && !isOnSheet(candidate)) { name = candidate; break; }
+        }
+        placeGraph(name);
+    });
+
     view_ = new SchematicView;
 
     auto* schematic = new QWidget;
@@ -310,6 +319,7 @@ MainWindow::CellView* MainWindow::currentView() {
 
 void MainWindow::addCellView(Project::Cell& cell, bool select) {
     auto* scene = new SchematicScene(cell, this);
+    scene->setGraphPainter([this, scene](const QString& name, QPainter& painter, const QSize& size) { paintGraph(scene, name, painter, size); });
     scene->rebuild();
     // Scenes outside the visible cell cannot be edited, but guard anyway.
     connect(scene, &SchematicScene::blockSelected, this, [this, scene](Block* block) {
@@ -322,6 +332,11 @@ void MainWindow::addCellView(Project::Cell& cell, bool select) {
         if (scene == currentScene()) editSheet(currentCell_);
     });
     connect(scene, &SchematicScene::blockActivated, this, &MainWindow::onBlockActivated);
+    connect(scene, &SchematicScene::graphsEdited, this, [this, scene] {
+        if (scene == currentScene()) updateDisplays();  // a graph can need a display that did not exist
+    });
+    connect(scene, &SchematicScene::graphActivated, this, &MainWindow::showDisplay);
+    connect(scene, &SchematicScene::graphMenuRequested, this, &MainWindow::showGraphMenu);
     CellView view;
     view.scene = scene;
     views_.push_back(std::move(view));
@@ -590,19 +605,72 @@ std::set<QString> MainWindow::displayNames() {
     for (const auto& [name, window] : displays_) {
         if (hasOwnTraces(window->state())) names.insert(name);
     }
+    for (const auto& [id, graph] : shownCell_->graphs) names.insert(graph.display);
     return names;
+}
+
+std::unique_ptr<InstrumentDisplay> MainWindow::createDisplay(const QString& name, const Project::Cell& cell) const {
+    std::unique_ptr<InstrumentDisplay> window;
+    if (name.startsWith(kNetwork)) window = std::make_unique<SParamView>();
+    else window = std::make_unique<SpectrumDisplay>(project_.settings.value("rangeDb").toDouble(100));
+    window->setObjectName(name);
+    window->setState(cell.displays.value(name).toObject());
+    return window;
+}
+
+bool MainWindow::isOnSheet(const QString& name) const {
+    return shownCell_ && std::any_of(shownCell_->graphs.begin(), shownCell_->graphs.end(), [&](const auto& g) { return g.second.display == name; });
+}
+
+void MainWindow::placeGraph(const QString& name) {
+    if (SchematicScene* scene = currentScene()) scene->addGraph(name, view_->mapToScene(view_->viewport()->rect().center()));
+}
+
+void MainWindow::showGraphMenu(int graphId, const QPoint& screenPos) {
+    SchematicScene* scene = currentScene();
+    if (!scene || !shownCell_ || !shownCell_->graphs.count(graphId)) return;
+    const QString current = shownCell_->graphs.at(graphId).display;
+    QMenu menu;
+    menu.addAction(tr("Open %1 (traces, scale, markers)").arg(current), this, [this, current] { showDisplay(current); });
+    QMenu* show = menu.addMenu(tr("Show"));
+    for (const auto& [name, window] : displays_) {
+        QAction* a = show->addAction(name, this, [scene, graphId, name = name] { scene->setGraphDisplay(graphId, name); });
+        a->setCheckable(true);
+        a->setChecked(name == current);
+    }
+    menu.addSeparator();
+    menu.addAction(tr("Remove graph"), this, [scene, graphId] { scene->removeGraph(graphId); });
+    menu.exec(screenPos);
+}
+
+void MainWindow::paintGraph(const SchematicScene* scene, const QString& name, QPainter& painter, const QSize& size) {
+    if (scene == currentScene()) {
+        const auto it = displays_.find(name);
+        if (it != displays_.end()) it->second->visiblePlot()->paintOnSheet(painter, size);
+        return;
+    }
+    // Another cell, in the PDF report: the displays hold the open cell, so make one for this drawing.
+    for (std::size_t i = 0; i < views_.size(); ++i) {
+        if (views_[i].scene != scene) continue;
+        const auto window = createDisplay(name, project_.cell(static_cast<int>(i)));
+        feedDisplay(*window, name, views_[i]);
+        window->visiblePlot()->paintOnSheet(painter, size);
+    }
 }
 
 /// The display window with this name; created (hidden, with the cell's stored settings) on first use.
 InstrumentDisplay* MainWindow::display(const QString& name) {
     const auto it = displays_.find(name);
     if (it != displays_.end()) return it->second;
-    InstrumentDisplay* window = nullptr;
-    if (name.startsWith(kNetwork)) window = new SParamView;
-    else window = new SpectrumDisplay(project_.settings.value("rangeDb").toDouble(100));
-    window->setObjectName(name);
+    InstrumentDisplay* window = (shownCell_ ? createDisplay(name, *shownCell_) : createDisplay(name, {})).release();
     if (displayGeometry_.count(name)) window->restoreGeometry(displayGeometry_[name]);
-    if (shownCell_) window->setState(shownCell_->displays.value(name).toObject());
+    // Graphs on the sheet follow the display.
+    auto redraw = [this, name] {
+        if (SchematicScene* scene = currentScene()) scene->updateGraphs(name);
+    };
+    connect(window->plot(), &SpectrumPlot::markersChanged, this, redraw);
+    connect(window->plot(), &SpectrumPlot::scaleChanged, this, redraw);
+    connect(window, &InstrumentDisplay::placeRequested, this, [this, name] { placeGraph(name); });
     connect(window, &InstrumentDisplay::closedByUser, this, [this, name] { onDisplayClosed(name); });
     displays_[name] = window;
     updateDisplayTitles();
@@ -641,18 +709,22 @@ void MainWindow::showDisplay(const QString& name) {
 void MainWindow::onDisplayClosed(const QString& name) {
     if (CellView* v = currentView()) v->openDisplays.erase(name);
     if (!shownCell_ || !shownCell_->displays.value(name).toObject().value("added").toBool()) return;
-    if (hasOwnTraces(displays_.at(name)->state()) || displays_.at(name)->hasTraces()) return;
+    if (isOnSheet(name) || hasOwnTraces(displays_.at(name)->state()) || displays_.at(name)->hasTraces()) return;
     shownCell_->displays.remove(name);
     updateDisplays();
 }
 
-/// After Run: opens every display of a type that shows a trace, or the first one if none does.
+/// After Run: opens every display of a type that shows a trace, or the first one if none does. A display
+/// with a graph on the sheet is visible already, so its window is left as it is.
 void MainWindow::openDisplaysWithTraces(const QString& prefix) {
     std::vector<QString> names;
+    bool visible = false;
     for (const auto& [name, window] : displays_) {
-        if (name.startsWith(prefix) && window->hasTraces()) names.push_back(name);
+        if (!name.startsWith(prefix) || !window->hasTraces()) continue;
+        if (isOnSheet(name)) visible = true;
+        else names.push_back(name);
     }
-    if (names.empty()) names.push_back(prefix + " 1");
+    if (names.empty() && !visible) names.push_back(prefix + " 1");
     for (auto it = names.rbegin(); it != names.rend(); ++it) showDisplay(*it);  // the first one ends up on top
 }
 
@@ -707,39 +779,8 @@ void MainWindow::populateDisplaysMenu() {
 /// Offers every trace of the cell to every display of its type, creates displays that are now in use
 /// and removes the ones that are not.
 void MainWindow::updateDisplays() {
-    struct ScopeTrace {
-        SpectrumDisplay::Source source;
-        QString home;  ///< Display selected by the scope; empty if its trace is hidden.
-    };
-    std::vector<ScopeTrace> scopes;
-    std::vector<CascadeResult> cascades;
-    CellView* v = currentView();
-    if (v) {
-        for (const auto& block : v->scene->circuit().blocks()) {
-            const auto* scope = dynamic_cast<const ScopeBlock*>(block.get());
-            if (!scope) continue;
-            const auto cached = v->spectra.find(block->id());
-            if (cached == v->spectra.end()) continue;  // new/rewired scope: needs a re-run
-
-            SpectrumPlot::Trace trace{block->id(), block->name(), cached->second, traceColor(block->id()), {}};
-            ScopeTrace entry;
-            const ChannelPlan plan = scope->channelPlan();
-            if (plan.enabled) {
-                const ChannelMeasurement m = measureChannels(cached->second, plan);
-                for (const ChannelResult& c : m.channels) {
-                    if (!c.inSpan) continue;
-                    trace.bands.append({c.centerHz - c.bandwidthHz / 2.0, c.centerHz + c.bandwidthHz / 2.0,
-                                        c.isMain, c.isMain ? QString("CH") : c.label});
-                }
-                entry.source.measurements.append({block->name(), trace.color, m});
-            }
-            entry.source.trace = trace;
-            if (scope->isShown()) entry.home = scope->displayName();
-            scopes.push_back(std::move(entry));
-        }
-        cascades = analyzeCascades(v->scene->circuit());  // analytical, needs no simulation
-    }
-    cascadePanel_->setResults(cascades);
+    const CellView* v = currentView();
+    cascadePanel_->setResults(v ? analyzeCascades(v->scene->circuit()) : std::vector<CascadeResult>());  // needs no simulation
 
     const std::set<QString> names = displayNames();
     std::vector<QString> unused;
@@ -747,26 +788,45 @@ void MainWindow::updateDisplays() {
         if (!names.count(name)) unused.push_back(name);
     }
     for (const QString& name : unused) removeDisplay(name);
-
     for (const QString& name : names) {
         InstrumentDisplay* window = display(name);
-        if (auto* spectrum = qobject_cast<SpectrumDisplay*>(window)) {
-            QVector<SpectrumDisplay::Source> sources;
-            for (const ScopeTrace& s : scopes) {
-                sources.append(s.source);
-                sources.last().shownByDefault = s.home == name;
-            }
-            spectrum->setSources(sources);
-        } else if (auto* network = qobject_cast<SParamView*>(window)) {
-            std::vector<SParamView::Source> sources;
-            if (v) {
-                for (const SParamSweep& sweep : v->network.sweeps) {
-                    const Block* analyzer = v->scene->circuit().block(sweep.analyzerId);
-                    if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
-                }
-            }
-            network->setSources(sources);
+        if (v) feedDisplay(*window, name, *v);
+    }
+}
+
+void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, const CellView& v) {
+    const Circuit& circuit = v.scene->circuit();
+    if (auto* network = qobject_cast<SParamView*>(&window)) {
+        std::vector<SParamView::Source> sources;
+        for (const SParamSweep& sweep : v.network.sweeps) {
+            const Block* analyzer = circuit.block(sweep.analyzerId);
+            if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
         }
+        network->setSources(sources);
+    } else if (auto* spectrum = qobject_cast<SpectrumDisplay*>(&window)) {
+        QVector<SpectrumDisplay::Source> sources;
+        for (const auto& block : circuit.blocks()) {
+            const auto* scope = dynamic_cast<const ScopeBlock*>(block.get());
+            if (!scope) continue;
+            const auto cached = v.spectra.find(block->id());
+            if (cached == v.spectra.end()) continue;  // new/rewired scope: needs a re-run
+
+            SpectrumDisplay::Source source;
+            source.trace = {block->id(), block->name(), cached->second, traceColor(block->id()), {}};
+            source.shownByDefault = scope->isShown() && scope->displayName() == name;
+            const ChannelPlan plan = scope->channelPlan();
+            if (plan.enabled) {
+                const ChannelMeasurement m = measureChannels(cached->second, plan);
+                for (const ChannelResult& c : m.channels) {
+                    if (!c.inSpan) continue;
+                    source.trace.bands.append({c.centerHz - c.bandwidthHz / 2.0, c.centerHz + c.bandwidthHz / 2.0,
+                                               c.isMain, c.isMain ? QString("CH") : c.label});
+                }
+                source.measurements.append({block->name(), source.trace.color, m});
+            }
+            sources.append(source);
+        }
+        spectrum->setSources(sources);
     }
 }
 
@@ -938,9 +998,10 @@ bool MainWindow::exportReportTo(const QString& path, QString* error) {
         d.cascades = analyzeCascades(circuit);
         data.push_back(std::move(d));
     }
+    storeDisplays();  // graphs on the sheets of all cells are drawn with these settings
+    updateDisplays();
     const bool ok = exportPdfReport(path, project_.name(), data, error);
     QApplication::restoreOverrideCursor();
-    updateDisplays();
     return ok;
 }
 

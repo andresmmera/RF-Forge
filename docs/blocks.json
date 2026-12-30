@@ -1908,7 +1908,7 @@
                 "unit": ""
             }
         ],
-        "tab": "Components",
+        "tab": "Analysis",
         "tooltip": "Frequency sweep of the S-parameters and the display that shows them",
         "type": "S-Parameter Sweep"
     },
@@ -1976,7 +1976,7 @@
                 "unit": "dB"
             }
         ],
-        "tab": "Components",
+        "tab": "Analysis",
         "tooltip": "OIP3, OIP2, OP1dB and noise figure of the cell when it is used in a system",
         "type": "Nonlinear Parameters"
     }

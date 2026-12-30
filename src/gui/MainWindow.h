@@ -20,6 +20,7 @@
 /// automatically after every change (Simulation > Auto re-run).
 
 #include <map>
+#include <memory>
 #include <set>
 #include <vector>
 
@@ -122,6 +123,14 @@ private:
     void openDisplaysWithTraces(const QString& prefix);
     void storeDisplays();                    ///< Saves the settings of all displays into the shown cell.
     void updateDisplayTitles();
+    std::unique_ptr<InstrumentDisplay> createDisplay(const QString& name, const Project::Cell& cell) const;
+    /// Gives a display all the traces of a cell that fit its type.
+    static void feedDisplay(InstrumentDisplay& window, const QString& name, const CellView& view);
+    /// Draws the plot of a display for a graph on the sheet of any cell (the PDF report prints them all).
+    void paintGraph(const SchematicScene* scene, const QString& name, QPainter& painter, const QSize& size);
+    void placeGraph(const QString& name);
+    void showGraphMenu(int graphId, const QPoint& screenPos);
+    bool isOnSheet(const QString& name) const;  ///< The shown cell has a graph of this display.
     void populateDisplaysMenu();
 
     // Cells

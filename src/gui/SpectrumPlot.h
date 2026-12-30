@@ -13,14 +13,14 @@
 
 #include <QColor>
 #include <QVector>
-#include <QWidget>
 
 #include "dsp/Spectrum.h"
+#include "gui/PlotCanvas.h"
 
 namespace rf {
 
 /// \brief Spectrum-analyzer style plot with traces, bands, markers and zoom.
-class SpectrumPlot : public QWidget {
+class SpectrumPlot : public PlotCanvas {
     Q_OBJECT
 public:
     static constexpr int kMaxMarkers = 8;
@@ -113,7 +113,7 @@ signals:
     void scaleChanged();
 
 protected:
-    void paintEvent(QPaintEvent* event) override;
+    void paintPlot(QPainter& painter) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
@@ -136,6 +136,7 @@ private:
     void drawLegend(QPainter& p) const;
     void drawMarkers(QPainter& p) const;
     void drawCursor(QPainter& p) const;
+    void drawReadings(QPainter& p) const;  ///< Marker values, for graphs on a sheet.
 
     QVector<Trace> traces_;
     QVector<Marker> markers_;

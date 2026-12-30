@@ -174,10 +174,19 @@
                 ],
                 "version": 1
             },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 420,
+                    "width": 760,
+                    "x": 60,
+                    "y": 620
+                }
+            ],
             "name": "Front-end",
             "sheet": {
                 "author": "RF-Forge",
-                "comment": "Press F5. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects the interferer at 1800 MHz. The LNA takes its gain from the circuit and its OIP3, OIP2, OP1dB and noise figure from the Nonlinear Parameters block of its cell. Try: change a capacitor of the filter and come back to this cell.",
+                "comment": "Press F5: the graph shows the result. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects the interferer at 1800 MHz. The LNA takes its gain from the circuit and its OIP3, OIP2, OP1dB and noise figure from the Nonlinear Parameters block of its cell. Try: change a capacitor of the filter and come back to this cell.",
                 "company": "RF-Forge - examples",
                 "date": "2026-12-30",
                 "revision": "1.0",
@@ -244,6 +253,15 @@
                 ],
                 "version": 1
             },
+            "graphs": [
+                {
+                    "display": "Network 1",
+                    "height": 380,
+                    "width": 620,
+                    "x": 680,
+                    "y": 140
+                }
+            ],
             "name": "Front-end S-parameters",
             "sheet": {
                 "author": "RF-Forge",
@@ -488,6 +506,15 @@
                 "level": "circuit",
                 "version": 1
             },
+            "graphs": [
+                {
+                    "display": "Network 1",
+                    "height": 280,
+                    "width": 560,
+                    "x": 560,
+                    "y": 60
+                }
+            ],
             "name": "LC band-pass",
             "sheet": {
                 "author": "RF-Forge",
@@ -761,6 +788,15 @@
                 "level": "circuit",
                 "version": 1
             },
+            "graphs": [
+                {
+                    "display": "Network 1",
+                    "height": 200,
+                    "width": 500,
+                    "x": 620,
+                    "y": 60
+                }
+            ],
             "name": "Feedback LNA",
             "sheet": {
                 "author": "RF-Forge",

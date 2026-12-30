@@ -23,6 +23,7 @@
 #include <QGraphicsScene>
 
 #include "core/Project.h"
+#include "gui/GraphItem.h"
 
 namespace rf {
 
@@ -72,6 +73,16 @@ public:
     /// \brief Selects one block and scrolls to it.
     void selectBlock(int blockId);
 
+    // ---- Graphs ------------------------------------------------------------
+    /// \brief Sets the function that draws the plots of the graphs.
+    void setGraphPainter(const GraphItem::Painter& painter) { graphPainter_ = painter; }
+    /// \brief Adds a graph of a display, below the schematic if there is room, else around `fallback`.
+    void addGraph(const QString& display, const QPointF& fallback);
+    void setGraphDisplay(int graphId, const QString& display);
+    void removeGraph(int graphId);
+    /// \brief Redraws the graphs of a display.
+    void updateGraphs(const QString& display);
+
     /// \brief Redraws all blocks and re-creates ports after parameter changes
     /// (e.g. a splitter's number of outputs).
     void refreshBlocks();
@@ -81,6 +92,12 @@ signals:
     void circuitEdited();
     /// The single selected block, or nullptr if none / several are selected.
     void blockSelected(rf::Block* block);
+    /// Graphs were added, removed or show another display. The circuit is the same.
+    void graphsEdited();
+    /// The user double-clicked a graph.
+    void graphActivated(const QString& display);
+    /// The user asked for the context menu of a graph.
+    void graphMenuRequested(int graphId, const QPoint& screenPos);
     /// The user double-clicked a block.
     void blockActivated(rf::Block* block);
     /// The user double-clicked the title block.
@@ -91,12 +108,14 @@ protected:
     void mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
+    void contextMenuEvent(QGraphicsSceneContextMenuEvent* event) override;
     void drawBackground(QPainter* painter, const QRectF& rect) override;
 
 private:
     PortItem* portAt(const QPointF& scenePos) const;
     PortItem* wireEndAt(const QPointF& scenePos) const;  ///< A pin of the wire at this point.
     void addBlockItem(Block* block);
+    void addGraphItem(int graphId);
     void addWireItem(const Connection& connection);
     void removeWireItem(int connectionId, bool removeFromCircuit);
     void removeBlockItem(int blockId);
@@ -109,6 +128,8 @@ private:
     Circuit& circuit_;
     std::map<int, BlockItem*> blockItems_;  ///< by block id
     std::map<int, WireItem*> wireItems_;    ///< by connection id
+    std::map<int, GraphItem*> graphItems_;  ///< by graph id
+    GraphItem::Painter graphPainter_;
     WireItem* pendingWire_ = nullptr;       ///< wire being dragged, if any
     int sheetIndex_ = 1, sheetTotal_ = 1;
 };

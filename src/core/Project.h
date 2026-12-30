@@ -10,13 +10,15 @@
 ///
 /// File format (".rfproj", JSON):
 ///   { "version": 2, "name": ..., "settings": {...},
-///     "cells": [ { "name": ..., "circuit": {circuit JSON}, "displays": {...} }, ... ] }
+///     "cells": [ { "name": ..., "circuit": {circuit JSON}, "displays": {...}, "graphs": [...] }, ... ] }
 /// Legacy single-circuit files (".rfsim", version 1) load as a one-cell project.
 
+#include <map>
 #include <memory>
 #include <vector>
 
 #include <QJsonObject>
+#include <QRectF>
 #include <QString>
 
 #include "core/CellLibrary.h"
@@ -28,6 +30,12 @@ namespace rf {
 /// \brief A named list of cells.
 class Project {
 public:
+    /// \brief A graph placed on the sheet. It shows the plot of an instrument display of the cell.
+    struct Graph {
+        QString display;  ///< "Spectrum 1", "Network 2", ...
+        QRectF rect;      ///< Place on the sheet, in scene pixels.
+    };
+
     /// \brief One cell: name, sheet information and schematic.
     struct Cell {
         QString name;
@@ -36,6 +44,10 @@ public:
         /// Settings of the instrument windows for this cell, by display name ("Spectrum 1": {...}).
         /// Written and read by the GUI; the engine does not use them.
         QJsonObject displays;
+        std::map<int, Graph> graphs;  ///< Graphs on the sheet, by an arbitrary id.
+
+        /// Adds a graph and returns its id.
+        int addGraph(const Graph& graph);
     };
 
     Project();

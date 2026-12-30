@@ -12,6 +12,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QTreeWidget>
@@ -20,6 +21,7 @@
 #include "gui/MainWindow.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
+#include "gui/Ribbon.h"
 #include "gui/SchematicScene.h"
 #include "gui/SchematicView.h"
 #include "gui/SParamView.h"
@@ -234,6 +236,78 @@ static void testUpdate() {
     check(peak() < before - 3, "The system cell is simulated again when its circuit changed");
 }
 
+/// Ink of a colour close to `color` in the picture of a graph's plot, as a fraction of its pixels.
+static double inkOf(const QImage& image, const QColor& color) {
+    int count = 0;
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            const QColor c = image.pixelColor(x, y);
+            count += std::abs(c.red() - color.red()) + std::abs(c.green() - color.green()) + std::abs(c.blue() - color.blue()) < 60;
+        }
+    }
+    return double(count) / (image.width() * image.height());
+}
+static QImage picture(QGraphicsScene* scene, const QRectF& area) {
+    QImage image(area.size().toSize(), QImage::Format_RGB32);
+    image.fill(Qt::white);
+    QPainter p(&image);
+    scene->render(&p, QRectF(), area);
+    return image;
+}
+
+static void testGraphs() {
+    MainWindow window;
+    window.show();
+    auto* view = window.findChild<SchematicView*>();
+    auto scene = [&] { return qobject_cast<SchematicScene*>(view->scene()); };
+    auto graphs = [&]() -> std::map<int, Project::Graph>& { return scene()->cell().graphs; };
+    const QColor s21("#d62728");
+
+    emit window.findChild<Ribbon*>()->graphRequested("Spectrum");
+    check(graphs().size() == 1 && graphs().at(1).display == "Spectrum 1", "A graph is placed from the ribbon");
+    const QRectF place = graphs().at(1).rect;
+    check(scene()->frameRect().contains(place), "It lies on the sheet");
+    const QImage empty = picture(scene(), place);
+    trigger(window, "Run spectrum");
+    check(!find("Spectrum 1")->isVisible(), "A display that is on the sheet does not open its window");
+    const QImage first = picture(scene(), place);
+    check(first != empty, "The graph shows the result of a run");
+    spin(find("Spectrum 1"), "scaleTop")->setValue(60);
+    check(picture(scene(), place) != first, "It follows the scale of its display");
+    find("Spectrum 1")->plot()->addMarker();
+
+    view->fitArea(scene()->sheetRect());
+    scene()->clearSelection();
+    drag(window, place.center(), place.center() + QPointF(100, 40));
+    const QRectF moved = graphs().at(1).rect;
+    check(moved.size() == place.size() && moved.x() > place.x() + 60, "A graph is moved with the mouse");
+    drag(window, moved.bottomRight() - QPointF(5, 5), moved.bottomRight() + QPointF(75, 55));
+    check(graphs().at(1).rect.topLeft() == moved.topLeft() && graphs().at(1).rect.width() > moved.width() + 40, "... and resized by its corner");
+    emit scene()->graphActivated("Spectrum 1");
+    check(find("Spectrum 1")->isVisible(), "Double-clicking it opens the display");
+
+    emit find("Spectrum 1")->placeRequested();
+    check(graphs().size() == 2, "A graph is placed from the display window");
+    scene()->setGraphDisplay(2, "Spectrum 3");
+    check(find("Spectrum 3") != nullptr, "A graph creates the display it needs");
+    scene()->deleteSelection();
+    check(graphs().size() == 1 && !find("Spectrum 3"), "Deleting the graph removes it");
+
+    // Graphs of a cell that is not open are drawn with its own results (as in the PDF report).
+    check(window.openProjectFile(QString(EXAMPLES_DIR) + "/10_circuit_level_cells.rfproj"), "Example with graphs loads");
+    emit tree(window)->cellRequested(2);
+    SchematicScene* filter = scene();
+    const QRectF area = graphs().begin()->second.rect;
+    trigger(window, "Run network analysis");
+    check(inkOf(picture(filter, area), s21) > 1e-3, "S21 is drawn on the sheet of a custom block");
+    find("Network 1")->findChild<QComboBox*>("networkMode")->setCurrentIndex(2);
+    check(inkOf(picture(filter, area), s21) < 1e-3, "The graph changes to a Smith chart with its display");
+    find("Network 1")->findChild<QComboBox*>("networkMode")->setCurrentIndex(0);
+    const QImage open = picture(filter, area);
+    emit tree(window)->cellRequested(0);
+    check(picture(filter, area) == open, "A graph of another cell looks the same");
+}
+
 static void testSave() {
     QTemporaryDir dir;
     const QString path = dir.filePath("test.rfproj");
@@ -260,6 +334,7 @@ int main(int argc, char* argv[]) {
     testNetwork();
     testCells();
     testUpdate();
+    testGraphs();
     testSave();
 
     {  // closing the main window ends the program although a display is open

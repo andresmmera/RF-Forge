@@ -55,6 +55,11 @@ void SParamView::setSources(const std::vector<Source>& sources) {
     rebuild();
 }
 
+PlotCanvas* SParamView::visiblePlot() const {
+    if (stack_->currentIndex() == 1) return smith_;
+    return plot_;
+}
+
 QJsonObject SParamView::state() const {
     QJsonObject o = InstrumentDisplay::state();
     if (display_->currentIndex() != 0) o["mode"] = display_->currentIndex();

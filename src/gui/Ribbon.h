@@ -12,6 +12,9 @@
 
 #include "core/Block.h"
 
+class QIcon;
+class QToolButton;
+
 namespace rf {
 
 /// \brief Tabbed ribbon of block symbols built from BlockFactory::catalog().
@@ -26,8 +29,12 @@ public:
 signals:
     /// The user clicked a block button.
     void blockRequested(const QString& typeName);
+    /// The user clicked a graph button; `type` is the first word of the display names it can show.
+    void graphRequested(const QString& type);
 
 private:
+    static QToolButton* makeButton(const QIcon& icon, QString label, const QString& tooltip);
+
     QVector<CellLevel> pageLevels_;
 };
 

@@ -24,6 +24,12 @@ QStringList Project::Library::circuitCellNames() const {
     return names;
 }
 
+int Project::Cell::addGraph(const Graph& graph) {
+    const int id = graphs.empty() ? 1 : graphs.rbegin()->first + 1;
+    graphs[id] = graph;
+    return id;
+}
+
 bool Project::isNameTaken(const QString& name, int ignoreIndex) const {
     for (int i = 0; i < cellCount(); ++i) {
         if (i != ignoreIndex && cell(i).name == name) return true;
@@ -69,6 +75,7 @@ Project::Cell& Project::duplicateCell(int index) {
     Cell& copy = addCell(base);
     copy.sheet = cell(index).sheet;
     copy.displays = cell(index).displays;
+    copy.graphs = cell(index).graphs;
     copy.circuit.fromJson(circuit, nullptr);  // round-trips data we just produced
     return copy;
 }
@@ -105,6 +112,12 @@ QJsonObject Project::toJson() const {
     for (const auto& c : library_->cells) {
         QJsonObject o{{"name", c->name}, {"sheet", c->sheet.toJson()}, {"circuit", c->circuit.toJson()}};
         if (!c->displays.isEmpty()) o["displays"] = c->displays;
+        QJsonArray graphs;
+        for (const auto& [id, g] : c->graphs) {
+            graphs.append(QJsonObject{{"display", g.display}, {"x", g.rect.x()}, {"y", g.rect.y()},
+                                      {"width", g.rect.width()}, {"height", g.rect.height()}});
+        }
+        if (!graphs.isEmpty()) o["graphs"] = graphs;
         cellArray.append(o);
     }
     return QJsonObject{{"version", 2},
@@ -126,6 +139,9 @@ bool Project::fromJson(const QJsonObject& root, QString* error) {
             Cell& c = addCell(o["name"].toString());
             if (o.contains("sheet")) c.sheet = SheetInfo::fromJson(o["sheet"].toObject());
             c.displays = o["displays"].toObject();
+            for (const QJsonValue& g : o["graphs"].toArray()) {
+                c.addGraph({g["display"].toString(), QRectF(g["x"].toDouble(), g["y"].toDouble(), g["width"].toDouble(520), g["height"].toDouble(320))});
+            }
         }
         // Circuit-level cells first: they define the ports of the blocks that use them.
         const QJsonArray array = root["cells"].toArray();

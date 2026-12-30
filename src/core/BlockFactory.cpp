@@ -96,9 +96,9 @@ const std::vector<Entry>& registry() {
                                        "Component described by a Touchstone file (.s1p, .s2p, ... .sNp)"),
         element<PortElement>(Block::Kind::Port, "Components", "Terminals", "Numbered port of the cell"),
         element<GroundElement>(Block::Kind::Ground, "Components", "Terminals", "Ground"),
-        element<SweepElement>(Block::Kind::Analyzer, "Components", "Cell data",
+        element<SweepElement>(Block::Kind::Analyzer, "Analysis", "Cell data",
                               "Frequency sweep of the S-parameters and the display that shows them"),
-        element<NonlinearElement>(Block::Kind::Nonlinear, "Components", "Cell data",
+        element<NonlinearElement>(Block::Kind::Nonlinear, "Analysis", "Cell data",
                                   "OIP3, OIP2, OP1dB and noise figure of the cell when it is used in a system"),
     };
     return entries;

@@ -31,6 +31,7 @@ public:
     void setSources(const std::vector<Source>& sources);
     QJsonObject state() const override;
     void setState(const QJsonObject& state) override;
+    PlotCanvas* visiblePlot() const override;
 
 private:
     void rebuild() override;

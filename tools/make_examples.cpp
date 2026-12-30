@@ -402,7 +402,7 @@ Project circuitCells() {
     p.settings = QJsonObject{{"fftSize", 8192}, {"rangeDb", 120}};
 
     auto& rx = newCell(p, "Front-end", "Receiver front-end made of two circuit-level cells",
-        "Press F5. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects "
+        "Press F5: the graph shows the result. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects "
         "the interferer at 1800 MHz. The LNA takes its gain from the circuit and its OIP3, OIP2, OP1dB and noise figure from the "
         "Nonlinear Parameters block of its cell. Try: change a capacitor of the filter and come back to this cell.");
     Block* wanted = add(rx, "Source", 60, 200, "Wanted signal", {{"mode", "LTE/NR-like OFDM"}, {"preset", kLte}, {"centerMHz", 2140}, {"powerDbm", -45},
@@ -463,6 +463,11 @@ Project circuitCells() {
     for (const auto& [key, value] : Params{{"model", "Nonlinear"}, {"oip3Dbm", 28}, {"oip2Dbm", 42}, {"op1dBDbm", 17}, {"noise", "Given"}, {"noiseFigureDb", 1.8}}) {
         named(amp, "Nonlinear")->setParameter(key, value);
     }
+
+    rx.addGraph({"Spectrum 1", {60, 620, 760, 420}});
+    bench.addGraph({"Network 1", {680, 140, 620, 380}});
+    lc.addGraph({"Network 1", {560, 60, 560, 280}});
+    amp.addGraph({"Network 1", {620, 60, 500, 200}});
 
     for (Block* b : {filter, f2}) b->setParameter("cell", "LC band-pass");
     for (Block* b : {lna, a2}) b->setParameter("cell", "Feedback LNA");

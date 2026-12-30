@@ -8,14 +8,14 @@
 #include <QColor>
 #include <QPointF>
 #include <QVector>
-#include <QWidget>
 
 #include "dsp/TwoPort.h"
+#include "gui/PlotCanvas.h"
 
 namespace rf {
 
 /// \brief Smith chart widget for reflection coefficients.
-class SmithChart : public QWidget {
+class SmithChart : public PlotCanvas {
     Q_OBJECT
 public:
     /// \brief One curve on the Smith chart (frequency and reflection coefficient).
@@ -30,7 +30,7 @@ public:
     void setCurves(const QVector<Curve>& curves);
 
 protected:
-    void paintEvent(QPaintEvent* event) override;
+    void paintPlot(QPainter& painter) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void leaveEvent(QEvent* event) override;
 

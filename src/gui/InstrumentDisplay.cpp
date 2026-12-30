@@ -27,6 +27,11 @@ InstrumentDisplay::InstrumentDisplay(const SpectrumPlot::YScale& defaultScale) :
     controls_ = new QHBoxLayout;
     controls_->addWidget(new ScaleBar(plot_));
     controls_->addStretch(1);
+    auto* placeButton = new QToolButton;
+    placeButton->setText(tr("Place in schematic"));
+    placeButton->setToolTip(tr("Add a graph with this plot to the sheet of the open cell"));
+    controls_->addWidget(placeButton);
+    connect(placeButton, &QToolButton::clicked, this, &InstrumentDisplay::placeRequested);
     auto* panelButton = new QToolButton;
     panelButton->setText(tr("Side panel"));
     panelButton->setToolTip(tr("Show or hide the trace list and the marker table"));

@@ -11,7 +11,7 @@
 
 namespace rf {
 
-SmithChart::SmithChart(QWidget* parent) : QWidget(parent) {
+SmithChart::SmithChart(QWidget* parent) : PlotCanvas(parent) {
     setMinimumSize(240, 240);
     setMouseTracking(true);
 }
@@ -22,8 +22,9 @@ void SmithChart::setCurves(const QVector<Curve>& curves) {
 }
 
 QRectF SmithChart::chartRect() const {
-    const double side = std::min(width(), height()) - 24.0;
-    return QRectF((width() - side) / 2.0, (height() - side) / 2.0, side, side);
+    const QSize c = canvasSize();
+    const double side = std::min(c.width(), c.height()) - 24.0;
+    return QRectF((c.width() - side) / 2.0, (c.height() - side) / 2.0, side, side);
 }
 
 QPointF SmithChart::toPixel(Complex g) const {
@@ -31,13 +32,12 @@ QPointF SmithChart::toPixel(Complex g) const {
     return QPointF(r.center().x() + g.real() * r.width() / 2.0, r.center().y() - g.imag() * r.height() / 2.0);
 }
 
-void SmithChart::paintEvent(QPaintEvent*) {
-    QPainter p(this);
+void SmithChart::paintPlot(QPainter& p) {
     p.setRenderHint(QPainter::Antialiasing);
     p.setFont(pixelFont(11));
-    p.fillRect(rect(), palette().color(QPalette::Base));
+    p.fillRect(QRect(QPoint(0, 0), canvasSize()), canvasColor(QPalette::Base));
     const QRectF r = chartRect();
-    const QColor text = palette().color(QPalette::Text);
+    const QColor text = canvasColor(QPalette::Text);
     QColor grid = text;
     grid.setAlpha(60);
 
@@ -86,11 +86,11 @@ void SmithChart::paintEvent(QPaintEvent*) {
     }
     if (!curves_.isEmpty()) {
         p.setPen(text);
-        p.drawText(8, height() - 8, tr("● start frequency   ■ stop frequency"));
+        p.drawText(8, canvasSize().height() - 8, tr("● start frequency   ■ stop frequency"));
     }
 
     // Hover read-out: nearest curve point within 14 px.
-    if (cursor_.x() < 0) return;
+    if (cursor_.x() < 0 || onSheet()) return;
     double best = 14.0 * 14.0;
     const Curve* bestCurve = nullptr;
     std::size_t bestIndex = 0;
@@ -117,7 +117,7 @@ void SmithChart::paintEvent(QPaintEvent*) {
     p.setBrush(Qt::NoBrush);
     p.drawEllipse(pt, 7, 7);
     const QRectF box(width() - 190, height() - 64, 184, 58);
-    p.fillRect(box, palette().color(QPalette::Window));
+    p.fillRect(box, canvasColor(QPalette::Window));
     p.setPen(text);
     p.drawRect(box);
     p.drawText(box.adjusted(6, 4, -4, -4), Qt::AlignLeft | Qt::AlignVCenter, info);

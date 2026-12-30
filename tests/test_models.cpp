@@ -330,6 +330,7 @@ static void testProject() {
     b.circuit.addBlock("Network Analyzer", {});
     project.settings = QJsonObject{{"fftSize", 4096}};
     a.displays = QJsonObject{{"Spectrum 1", QJsonObject{{"added", true}}}};
+    a.addGraph({"Spectrum 1", QRectF(100, 200, 520, 320)});
 
     Project loaded;
     QString error;
@@ -342,6 +343,7 @@ static void testProject() {
     CHECK_NEAR(loaded.cell(0).circuit.blocks()[0]->text("mode") == "Multitone" ? 1 : 0, 1, 0, "Choice parameters are kept");
     CHECK_NEAR(loaded.settings["fftSize"].toInt(), 4096, 0, "Project settings are kept");
     CHECK_NEAR(loaded.cell(0).displays == a.displays && loaded.cell(1).displays.isEmpty() ? 1 : 0, 1, 0, "Display settings are kept per cell");
+    CHECK_NEAR(loaded.cell(0).graphs.size() == 1 && loaded.cell(0).graphs.at(1).rect == QRectF(100, 200, 520, 320) ? 1 : 0, 1, 0, "Graphs are kept");
 
     // Duplicate: independent copy with a unique name.
     Project::Cell& copy = project.duplicateCell(0);

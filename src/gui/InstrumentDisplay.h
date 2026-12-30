@@ -41,9 +41,13 @@ public:
     /// True if at least one trace is drawn.
     bool hasTraces() const;
     SpectrumPlot* plot() const { return plot_; }
+    /// The plot that is visible now, for graphs on the schematic.
+    virtual PlotCanvas* visiblePlot() const { return plot_; }
 
 signals:
     void closedByUser();
+    /// The user wants a graph of this display on the schematic.
+    void placeRequested();
 
 protected:
     /// One line of the trace list.

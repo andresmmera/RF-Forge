@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include <QGraphicsSceneContextMenuEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
 #include <QLineF>
@@ -105,6 +106,64 @@ void SchematicScene::rotateSelection() {
     }
 }
 
+// ---- Graphs -----------------------------------------------------------------------
+
+void SchematicScene::addGraphItem(int id) {
+    auto* item = new GraphItem(id, cell_.graphs.at(id), graphPainter_);
+    addItem(item);
+    graphItems_[id] = item;
+}
+
+void SchematicScene::addGraph(const QString& display, const QPointF& fallback) {
+    const QSizeF size(520, 320);
+    const QRectF content = itemsBoundingRect();
+    const QRectF area = frameRect().adjusted(10, 10, -10, -10);
+    QRectF rect(fallback - QPointF(size.width() / 2, size.height() / 2), size);
+    if (!content.isEmpty()) {
+        for (const QPointF& corner : {content.bottomLeft() + QPointF(20, 30), content.topRight() + QPointF(30, 20)}) {
+            const QRectF candidate(corner, size);
+            if (area.contains(candidate) && !titleBlockRect().intersects(candidate)) { rect = candidate; break; }
+        }
+    }
+    addGraphItem(cell_.addGraph({display, rect}));
+    GraphItem* item = graphItems_.rbegin()->second;
+    item->setPos(rect.topLeft());  // snaps to the grid
+    cell_.graphs.rbegin()->second.rect.moveTopLeft(item->pos());
+    clearSelection();
+    item->setSelected(true);
+    for (QGraphicsView* view : views()) view->ensureVisible(item);
+    emit graphsEdited();
+}
+
+void SchematicScene::setGraphDisplay(int id, const QString& display) {
+    graphItems_.at(id)->setDisplay(display);
+    emit graphsEdited();
+}
+
+void SchematicScene::removeGraph(int id) {
+    delete graphItems_.at(id);
+    graphItems_.erase(id);
+    cell_.graphs.erase(id);
+    emit graphsEdited();
+}
+
+void SchematicScene::updateGraphs(const QString& display) {
+    for (const auto& [id, item] : graphItems_) {
+        if (item->display() == display) item->update();
+    }
+}
+
+void SchematicScene::contextMenuEvent(QGraphicsSceneContextMenuEvent* event) {
+    for (QGraphicsItem* item : items(event->scenePos())) {
+        if (auto* graph = qgraphicsitem_cast<GraphItem*>(item)) {
+            event->accept();
+            emit graphMenuRequested(graph->id(), event->screenPos());  // may delete the item
+            return;
+        }
+    }
+    QGraphicsScene::contextMenuEvent(event);
+}
+
 void SchematicScene::selectBlock(int blockId) {
     const auto it = blockItems_.find(blockId);
     if (it == blockItems_.end()) return;
@@ -154,11 +213,13 @@ void SchematicScene::removeBlockItem(int blockId) {
 }
 
 void SchematicScene::deleteSelection() {
-    std::vector<int> wires, blocks;
+    std::vector<int> wires, blocks, graphs;
     for (QGraphicsItem* item : selectedItems()) {
         if (auto* w = qgraphicsitem_cast<WireItem*>(item)) wires.push_back(w->connectionId());
         if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) blocks.push_back(b->block()->id());
+        if (auto* g = qgraphicsitem_cast<GraphItem*>(item)) graphs.push_back(g->id());
     }
+    for (int id : graphs) removeGraph(id);
     for (int id : wires) removeWireItem(id, true);
     for (int id : blocks) removeBlockItem(id);
     if (!wires.empty() || !blocks.empty()) emit circuitEdited();
@@ -169,14 +230,17 @@ void SchematicScene::clearItems() {
     emit blockSelected(nullptr);
     for (const auto& [id, wire] : wireItems_) delete wire;
     for (const auto& [id, item] : blockItems_) delete item;
+    for (const auto& [id, item] : graphItems_) delete item;
     wireItems_.clear();
     blockItems_.clear();
+    graphItems_.clear();
 }
 
 void SchematicScene::rebuild() {
     clearItems();
     for (const auto& block : circuit_.blocks()) addBlockItem(block.get());
     for (const Connection& c : circuit_.connections()) addWireItem(c);
+    for (const auto& [id, graph] : cell_.graphs) addGraphItem(id);
 }
 
 void SchematicScene::refreshBlocks() {
@@ -267,6 +331,11 @@ void SchematicScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) {
         if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) {
             event->accept();
             emit blockActivated(b->block());  // may replace the scene shown in the view
+            return;
+        }
+        if (auto* g = qgraphicsitem_cast<GraphItem*>(item)) {
+            event->accept();
+            emit graphActivated(g->display());
             return;
         }
     }

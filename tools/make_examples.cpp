@@ -31,6 +31,7 @@ Block* add(Project::Cell& cell, const QString& type, double x, double y, const Q
     Block* b = cell.circuit.addBlock(type, QPointF(x, y));
     if (!b) throw std::runtime_error("unknown block type " + type.toStdString());
     b->setName(name);
+    if (type == "Source") b->setParameter("thermalNoise", "Off");  // the examples ask for noise where they need it
     for (const auto& [key, value] : params) {
         if (!b->setParameter(key, value)) throw std::runtime_error("unknown parameter " + key.toStdString() + " on " + type.toStdString());
     }

@@ -31,7 +31,7 @@
                     "Off",
                     "On"
                 ],
-                "default": "Off",
+                "default": "On",
                 "key": "thermalNoise",
                 "label": "Source thermal noise (290 K)",
                 "type": "choice",

@@ -22,7 +22,7 @@ SourceBlock::SourceBlock(int id) : Block(id) {
     addParameter(Parameter::choice("mode", "Signal type",
                                    {kModeOfdm, kModeTwoTone, kModeMultitone, kModeFile}, kModeOfdm));
     addParameter(Parameter::number("centerMHz", "Center frequency", "MHz", 2140.0, 0.0, 100000.0));
-    addParameter(Parameter::choice("thermalNoise", "Source thermal noise (290 K)", {"Off", "On"}, "Off"));
+    addParameter(Parameter::choice("thermalNoise", "Source thermal noise (290 K)", {"Off", "On"}, "On"));
 
     // OFDM
     addParameter(Parameter::choice("preset", "Waveform", OfdmPresets::names(), "LTE 20 MHz"));

@@ -106,7 +106,7 @@ $(document).ready(function(){initNavTree('structrf_1_1ChannelPlan.html',''); ini
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" frameborder="0" src="structrf_1_1ChannelPlan__coll__graph.svg" width="182" height="176"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="structrf_1_1ChannelPlan__coll__graph.svg" width="182" height="196"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -114,8 +114,11 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4e359e305831eccea9e79361d36b6334" id="r_a4e359e305831eccea9e79361d36b6334"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structrf_1_1ChannelPlan.html#a4e359e305831eccea9e79361d36b6334">enabled</a> = false</td></tr>
 <tr class="separator:a4e359e305831eccea9e79361d36b6334"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa1de011aad4ef274db34fe1887816547" id="r_aa1de011aad4ef274db34fe1887816547"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structrf_1_1ChannelPlan.html#aa1de011aad4ef274db34fe1887816547">offsetHz</a> = 0.0</td></tr>
-<tr class="memdesc:aa1de011aad4ef274db34fe1887816547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wanted-channel centre relative to the signal centre.  <br /></td></tr>
+<tr class="memdesc:aa1de011aad4ef274db34fe1887816547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wanted-channel centre relative to the signal centre (or absolute, see below).  <br /></td></tr>
 <tr class="separator:aa1de011aad4ef274db34fe1887816547"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3cd85778828a0db3e9a734d28f767b1b" id="r_a3cd85778828a0db3e9a734d28f767b1b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structrf_1_1ChannelPlan.html#a3cd85778828a0db3e9a734d28f767b1b">absolutePosition</a> = false</td></tr>
+<tr class="memdesc:a3cd85778828a0db3e9a734d28f767b1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">True: offsetHz is the absolute RF frequency of the channel centre.  <br /></td></tr>
+<tr class="separator:a3cd85778828a0db3e9a734d28f767b1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae935e522e988ec04001a3fd7cd041eef" id="r_ae935e522e988ec04001a3fd7cd041eef"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structrf_1_1ChannelPlan.html#ae935e522e988ec04001a3fd7cd041eef">bandwidthHz</a> = 0.0</td></tr>
 <tr class="memdesc:ae935e522e988ec04001a3fd7cd041eef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wanted-channel integration bandwidth.  <br /></td></tr>
 <tr class="separator:ae935e522e988ec04001a3fd7cd041eef"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -148,7 +151,7 @@ Public Attributes</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00022">22</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00037">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00560">rf::MainWindow::updatePlot()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>, <a class="el" href="test__models_8cpp_source.html#l00209">testChannelPowerAndAclr()</a>, and <a class="el" href="MainWindow_8cpp_source.html#l00560">rf::MainWindow::updatePlot()</a>.</p>
 
 </div>
 </div>
@@ -164,11 +167,31 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Wanted-channel centre relative to the signal centre. </p>
+<p>Wanted-channel centre relative to the signal centre (or absolute, see below). </p>
 
 <p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00023">23</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00037">rf::ScopeBlock::channelPlan()</a>, and <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>.</p>
+
+</div>
+</div>
+<a id="a3cd85778828a0db3e9a734d28f767b1b" name="a3cd85778828a0db3e9a734d28f767b1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cd85778828a0db3e9a734d28f767b1b">&#9670;&#160;</a></span>absolutePosition</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool rf::ChannelPlan::absolutePosition = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>True: offsetHz is the absolute RF frequency of the channel centre. </p>
+
+<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00024">24</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>.</p>
 
 </div>
 </div>
@@ -186,9 +209,9 @@ Public Attributes</h2></td></tr>
 
 <p>Wanted-channel integration bandwidth. </p>
 
-<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00024">24</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00025">25</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00037">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>, and <a class="el" href="test__models_8cpp_source.html#l00209">testChannelPowerAndAclr()</a>.</p>
 
 </div>
 </div>
@@ -206,9 +229,9 @@ Public Attributes</h2></td></tr>
 
 <p>Centre-to-centre spacing of adjacent channels. </p>
 
-<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00025">25</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00026">26</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00037">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>, and <a class="el" href="test__models_8cpp_source.html#l00209">testChannelPowerAndAclr()</a>.</p>
 
 </div>
 </div>
@@ -226,9 +249,9 @@ Public Attributes</h2></td></tr>
 
 <p>Integration bandwidth of adjacent channels. </p>
 
-<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00026">26</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00027">27</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00037">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>, and <a class="el" href="test__models_8cpp_source.html#l00209">testChannelPowerAndAclr()</a>.</p>
 
 </div>
 </div>
@@ -246,9 +269,9 @@ Public Attributes</h2></td></tr>
 
 <p>Adjacent channels on each side. </p>
 
-<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00027">27</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ChannelMeasurement_8h_source.html#l00028">28</a> of file <a class="el" href="ChannelMeasurement_8h_source.html">ChannelMeasurement.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00037">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00202">measureLte()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="ScopeBlock_8cpp_source.html#l00038">rf::ScopeBlock::channelPlan()</a>, <a class="el" href="ChannelMeasurement_8cpp_source.html#l00054">rf::measureChannels()</a>, and <a class="el" href="test__models_8cpp_source.html#l00203">measureLte()</a>.</p>
 
 </div>
 </div>

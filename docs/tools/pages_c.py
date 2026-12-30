@@ -2,7 +2,7 @@ import json, os
 from lib import *
 
 def examples():
-    lead = 'Eight ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
+    lead = 'Nine ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
     ex = [
      ('01', 'LTE transmitter linearity (ACLR)', 'ui_transmitter_aclr.png', 'Chapters 4, 5',
       'A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
@@ -52,12 +52,19 @@ def examples():
       ['Cell 1: the coupled port is 20 dB down; each splitter output &minus;3.31 dB; leg B 6 dB weaker (&minus;19.6 dBm); the combined output is &minus;13.3 dBm.',
        'Cell 2: products at 90/110 MHz and 1890/1910 MHz; the IF filter keeps 90/110.',
        'Cell 3: 450 MHz crossover; carriers near it appear 3 dB down on both outputs.'],
-      'In cell 1 make leg B equal to leg A (0 dB pad). The combiner output rises by how many dB? Why is it not 3 dB?')]
+      'In cell 1 make leg B equal to leg A (0 dB pad). The combiner output rises by how many dB? Why is it not 3 dB?'),
+     ('09', 'Image frequency and image rejection', 'ui_image_no_filter.png', 'Chapter 8',
+      'A wanted LTE 5 MHz signal at 3500 MHz (&minus;70 dBm) and an interferer 20 dB stronger at the image frequency 2500 MHz (&minus;50 dBm) enter a receiver with LO = 3000 MHz and IF = 500 MHz. Cell 1 has no image filter, cell 2 has a 300 MHz wide band-pass filter before the mixer, cell 3 sweeps the receiver response with the network analyzer.',
+      ['Cell 1: the scope <i>before the LNA</i> (Spectrum 1) shows both signals, 1 GHz apart with the LO exactly between them; the scopes <i>wanted alone</i> and <i>interferer alone</i> (Spectrum 3) show &minus;70.1 and &minus;50.0 dBm. At the IF output (Spectrum 2, absolute channel position 500 MHz) there is a single signal of &minus;19.0 dBm: it is the interferer, amplified by the same gain as the wanted signal would have been (&minus;50 &minus; 3 + 18 &minus; 7 &minus; 2 + 25). The wanted signal, 20 dB weaker, is buried underneath.',
+       'Cell 2: the image filter attenuates 2500 MHz by 50 dB (and the wanted signal by its 1.5 dB insertion loss). The IF channel power falls to &minus;40.6 dBm: this is the wanted signal alone (&minus;70 &minus; 3 + 18 &minus; 1.5 &minus; 7 &minus; 2 + 25 = &minus;40.5 dBm). The interferer is now about 30 dB <i>below</i> it. The scope <i>after the image filter</i> (Spectrum 1) shows the image already gone before the mixer.',
+       'Cell 3 (F6): without the filter the receiver has two equally sensitive passbands, S21 = +9.4 dB at 3500 MHz and at 2500 MHz, mirror images around the LO. With the filter the image passband is at &minus;42.3 dB while the wanted one is at +7.8 dB: 50 dB of image rejection.'],
+      'Move the LO to 4000 MHz (high-side injection). Where is the image now, and does the filter in front of the mixer still protect the receiver? (The image is at 4500 MHz; the filter at 3500 MHz still removes it.) What happens to the spectrum of the wanted signal at the IF? (It is mirrored.)')]
     body = ''
     for num, title, shot, chapters, desc, obs, question in ex:
         body += '<h2>%s &mdash; %s</h2><p><i>Chapters: %s.</i> %s</p>' % (num, title, chapters, desc)
         body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in obs) + '</ul>'
         body += callout('try', 'Question', question)
+    body += figure(img('ui_image_no_filter.png', 'Image frequency'), 'Example 09, cell 1: without an image filter the interferer at 2500 MHz appears at the 500 MHz IF.') + figure(img('ui_image_with_filter.png', 'Image rejection'), 'Example 09, cell 2: with the image filter the IF contains only the wanted signal.') + figure(img('ui_image_sparams.png', 'Image response'), 'Example 09, cell 3: the receiver listens at 3500 MHz and at the image 2500 MHz.')
     body += figure(img('ui_mixer_products.png', 'Mixer products'), 'Example 08, cell 2: the real-passband mixer creates sum and difference products.')
     body += '''<h2>Extra: multiband LTE repeater (not in the menu)</h2>
 <p>The file <code>examples/extra/multiband_lte_repeater.rfproj</code> is not listed under <i>Open example</i>: open it with <b>File &#9656; Open project</b>. It models the downlink path of a <b>two-band repeater</b> with <b>five sources</b>: three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz), each &minus;60 dBm at the donor antenna, with thermal noise.</p>
@@ -174,7 +181,7 @@ protected:
  ['Nonlinearity', 'Memoryless polynomial; no AM/PM, no memory effects', 'No dependence on signal bandwidth or history; real PAs with memory show asymmetric ACLR'],
  ['Filters', 'Butterworth magnitude, zero phase', 'No group delay or in-band phase distortion; real filters add both'],
  ['Complex baseband', 'One centre frequency, one window', 'Image band, harmonics and sum products are not shown (use real passband)'],
- ['Mixer', 'No LO phase noise, no LO leakage, no spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled'],
+ ['Mixer', 'Difference mode: if the simulated window contains the LO, components on both sides fold onto |f - LO| (image included); otherwise single-sideband translation. No LO phase noise, leakage or spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled; an image outside the window does not exist. Put the interferer in the window with a combiner'],
  ['Noise', 'White, Gaussian, added per block (Friis model)', 'No 1/f noise, no phase noise'],
  ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
  ['Splitter / combiner', 'Ideal power division; outputs independent. Combiner inputs with different windows are resampled onto their union (Kaiser-windowed sinc, 32 taps)', 'Port isolation exists only in the S-parameter model; the combined window is limited to 16 M samples'],

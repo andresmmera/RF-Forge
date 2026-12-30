@@ -33,6 +33,8 @@ var test__models_8cpp =
     [ "testCombinerOfDifferentSources", "test__models_8cpp.html#ad96ac891e0a9257edbefdff31b5599b9", null ],
     [ "testResampler", "test__models_8cpp.html#a361569f0495dea599928e428bb755f97", null ],
     [ "testWiringBothWays", "test__models_8cpp.html#a34ca178c1b40156c8345b3e92d7956f8", null ],
+    [ "testAbsoluteChannelPosition", "test__models_8cpp.html#af21147e637c8c4d4fa332c52a4372208", null ],
+    [ "testMixerImage", "test__models_8cpp.html#aa5a41d509f5a7c3d637b3a7bf0f07c22", null ],
     [ "main", "test__models_8cpp.html#ae66f6b31b5ad750f1fe042a706a4e3d4", null ],
     [ "failures", "test__models_8cpp.html#a5c7ba59d434acf5dafb8ec5fd28e9a1e", null ]
 ];

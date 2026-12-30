@@ -16,6 +16,7 @@
 #include "dsp/Noise.h"
 #include "dsp/Resample.h"
 #include "dsp/Touchstone.h"
+#include "blocks/ScopeBlock.h"
 #include "blocks/SourceBlock.h"
 #include "core/Circuit.h"
 #include "core/NetworkAnalysis.h"
@@ -824,7 +825,90 @@ static void testWiringBothWays() {
     CHECK_NEAR(vna->hasParameter("display") ? 1 : 0, 1, 0, "Analyzers select a display");
 }
 
+static void testAbsoluteChannelPosition() {
+    // A tone comb centred on 100 MHz; measure a channel at the absolute frequency 105 MHz.
+    Signal s = tone(100e6, 5e6, 50e6, 65536, -20.0);
+    const Spectrum sp = computeSpectrum(s, 8192);
+    ChannelPlan plan;
+    plan.enabled = true;
+    plan.bandwidthHz = 2e6;
+    plan.spacingHz = 10e6;
+    plan.adjacentBandwidthHz = 2e6;
+    plan.offsetHz = 105e6;
+    plan.absolutePosition = true;
+    CHECK_NEAR(measureChannels(sp, plan).channels[0].powerDbm, -20.0, 0.3, "Channel at an absolute frequency");
+    plan.absolutePosition = false;
+    plan.offsetHz = 5e6;  // same place, relative to the window centre
+    CHECK_NEAR(measureChannels(sp, plan).channels[0].powerDbm, -20.0, 0.3, "Channel at an offset from the window centre");
+    auto scope = BlockFactory::create("Scope", 3);
+    scope->setParameter("channelPreset", "LTE 5 MHz");
+    scope->setParameter("channelReference", "Absolute frequency");
+    scope->setParameter("channelOffsetMHz", 500.0);
+    CHECK_NEAR(static_cast<ScopeBlock*>(scope.get())->channelPlan().absolutePosition ? 1 : 0, 1, 0, "Scope selects absolute channel position");
+}
+
+static void testMixerImage() {
+    // (a) Two tones in one window that contains the LO: RF at 3500 MHz and an image at 2490 MHz.
+    Signal two = tone(3000e6, 500e6, 1100e6, 65536, -40.0);
+    const Signal image = tone(3000e6, -510e6, 1100e6, 65536, -40.0);
+    for (std::size_t i = 0; i < two.samples.size(); ++i) two.samples[i] += image.samples[i];
+    auto mixer = BlockFactory::create("Mixer", 1);
+    mixer->setParameter("loMHz", 3000.0);
+    mixer->setParameter("conversionGainDb", -7.0);
+    QStringList log;
+    const Signal folded = mixer->run({&two}, log).front();
+    const Spectrum sp = computeSpectrum(folded, 16384);
+    CHECK_NEAR(bandPowerDbm(sp, 498e6, 502e6), -47.0, 0.3, "Image test: the RF tone lands at the IF");
+    CHECK_NEAR(bandPowerDbm(sp, 508e6, 512e6), -47.0, 0.3, "Image test: the image tone folds to |f - LO| (510 MHz)");
+    CHECK_NEAR(bandPowerDbm(sp, 0e6, 1e6) < -90 && bandPowerDbm(sp, -520e6 > sp.freqHz.front() ? -520e6 : sp.freqHz.front(), -500e6) < -90 ? 1 : 0, 1, 0,
+               "Image test: nothing appears at negative frequency");
+    CHECK_NEAR(folded.averagePowerDbm(), -44.0, 0.3, "Image test: both tones are present at the output");
+
+    // (b) System level: wanted LTE 5 MHz at 3500 MHz (-70 dBm), interferer 20 dB stronger at the image 2500 MHz.
+    auto ifPower = [](bool withImageFilter) {
+        Circuit c;
+        Block* wanted = c.addBlock("Source", {});
+        Block* interferer = c.addBlock("Source", {});
+        for (Block* b : {wanted, interferer}) { b->setParameter("preset", "LTE 5 MHz"); b->setParameter("symbols", 8); }
+        wanted->setParameter("centerMHz", 3500.0);
+        wanted->setParameter("powerDbm", -70.0);
+        interferer->setParameter("centerMHz", 2500.0);
+        interferer->setParameter("powerDbm", -50.0);
+        Block* comb = c.addBlock("Combiner", {});
+        comb->setParameter("excessLossDb", 0.0);
+        Block* mix = c.addBlock("Mixer", {});
+        mix->setParameter("loMHz", 3000.0);
+        Block* iff = c.addBlock("Filter", {});
+        iff->setParameter("centerMHz", 500.0);
+        iff->setParameter("bandwidthMHz", 20.0);
+        iff->setParameter("insertionLossDb", 0.0);
+        Block* scope = c.addBlock("Scope", {});
+        c.connect(wanted->id(), 0, comb->id(), 0);
+        c.connect(interferer->id(), 0, comb->id(), 1);
+        Block* last = comb;
+        if (withImageFilter) {
+            Block* f = c.addBlock("Filter", {});
+            f->setParameter("centerMHz", 3500.0);
+            f->setParameter("bandwidthMHz", 300.0);
+            f->setParameter("order", 3);
+            f->setParameter("insertionLossDb", 1.5);
+            c.connect(comb->id(), 0, f->id(), 0);
+            last = f;
+        }
+        c.connect(last->id(), 0, mix->id(), 0);
+        c.connect(mix->id(), 0, iff->id(), 0);
+        const Connection* w = c.connect(iff->id(), 0, scope->id(), 0);
+        return runSimulation(c).connectionSignals.at(w->id).averagePowerDbm();
+    };
+    const double without = ifPower(false), with = ifPower(true);
+    std::printf("     (IF power without image filter %.1f dBm, with %.1f dBm)\n", without, with);
+    CHECK_NEAR(without - with > 19.0 && without - with < 24.0 ? 1 : 0, 1, 0,
+               "Without an image filter the interferer dominates the IF; the filter removes it (about 21.5 dB less power)");
+}
+
 int main() {
+    testAbsoluteChannelPosition();
+    testMixerImage();
     testFilterFamilies();
     testCombinerOfDifferentSources();
     testResampler();

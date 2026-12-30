@@ -241,13 +241,13 @@ var NAVTREEINDEX0 =
 "adding_blocks.html":[1],
 "annotated.html":[7,0],
 "classes.html":[7,1],
-"classrf_1_1AdcBlock.html":[7,0,0,1],
 "classrf_1_1AdcBlock.html":[6,0,0,4],
+"classrf_1_1AdcBlock.html":[7,0,0,1],
 "classrf_1_1AdcBlock.html#a1b5a397335fa96b5057bc39e6edba376":[6,0,0,4,3],
 "classrf_1_1AdcBlock.html#a1b5a397335fa96b5057bc39e6edba376":[7,0,0,1,3],
 "classrf_1_1AdcBlock.html#a76f3b92d6331996021a8af7401594c6e":[6,0,0,4,1],
 "classrf_1_1AdcBlock.html#a76f3b92d6331996021a8af7401594c6e":[7,0,0,1,1],
 "classrf_1_1AdcBlock.html#ac7c34d49a0f9d0a8184447742f8b4707":[6,0,0,4,4],
 "classrf_1_1AdcBlock.html#ac7c34d49a0f9d0a8184447742f8b4707":[7,0,0,1,4],
-"classrf_1_1AdcBlock.html#ac9590a1d79a5a96c93292fd387b98fb7":[6,0,0,4,6]
+"classrf_1_1AdcBlock.html#ac9590a1d79a5a96c93292fd387b98fb7":[7,0,0,1,6]
 };

@@ -20,7 +20,8 @@ namespace rf {
 /// \brief Where and how wide the wanted and adjacent channels are.
 struct ChannelPlan {
     bool enabled = false;
-    double offsetHz = 0.0;             ///< Wanted-channel centre relative to the signal centre.
+    double offsetHz = 0.0;             ///< Wanted-channel centre relative to the signal centre (or absolute, see below).
+    bool absolutePosition = false;     ///< True: offsetHz is the absolute RF frequency of the channel centre.
     double bandwidthHz = 0.0;          ///< Wanted-channel integration bandwidth.
     double spacingHz = 0.0;            ///< Centre-to-centre spacing of adjacent channels.
     double adjacentBandwidthHz = 0.0;  ///< Integration bandwidth of adjacent channels.

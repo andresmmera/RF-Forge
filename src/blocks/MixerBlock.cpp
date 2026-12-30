@@ -1,6 +1,7 @@
 #include "blocks/MixerBlock.h"
 
 #include "dsp/AmplifierModel.h"
+#include "dsp/Fft.h"
 
 namespace rf {
 namespace {
@@ -58,6 +59,45 @@ TwoPort MixerBlock::modelTwoPort(double) const {
     return t;
 }
 
+/// Splits the spectrum at the LO frequency and maps f -> |f - f_LO|: the upper part is shifted
+/// down, the lower part is conjugated (mirrored) and shifted up. The output window keeps the
+/// sample rate; it is centred on the occupied range 0 ... max(f_hi - f_LO, f_LO - f_lo).
+Signal MixerBlock::foldAroundLo(const Signal& x) const {
+    const double lo = number("loMHz") * 1e6;
+    const double fs = x.sampleRateHz, fc = x.centerFreqHz;
+    const std::size_t count = x.samples.size();
+    const std::size_t n = nextPowerOfTwo(count + 1024);
+
+    std::vector<Sample> upper(n, Sample{}), lower(n, Sample{});
+    {
+        std::vector<Sample> spectrum(n, Sample{});
+        std::copy(x.samples.begin(), x.samples.end(), spectrum.begin());
+        fft(spectrum);
+        const double binWidth = fs / static_cast<double>(n);
+        for (std::size_t k = 0; k < n; ++k) {
+            const double index = k < n / 2 ? static_cast<double>(k) : static_cast<double>(k) - static_cast<double>(n);
+            ((fc + index * binWidth > lo) ? upper : lower)[k] = spectrum[k];
+        }
+    }
+    fft(upper, /*inverse=*/true);
+    fft(lower, /*inverse=*/true);
+
+    const double highest = std::max(fc + fs / 2.0 - lo, lo - (fc - fs / 2.0));  // top of the folded range
+    Signal out;
+    out.sampleRateHz = fs;
+    out.centerFreqHz = 0.5 * highest;
+    out.noiseEnabled = x.noiseEnabled;
+    out.samples.resize(count);
+    const double shiftUp = (fc - lo - out.centerFreqHz) / fs;    // cycles per sample
+    const double shiftLow = (lo - fc - out.centerFreqHz) / fs;
+    for (std::size_t m = 0; m < count; ++m) {
+        const double t = static_cast<double>(m);
+        out.samples[m] = upper[m] * std::polar(1.0, 2.0 * kPi * std::fmod(shiftUp * t, 1.0)) +
+                         std::conj(lower[m]) * std::polar(1.0, 2.0 * kPi * std::fmod(shiftLow * t, 1.0));
+    }
+    return out;
+}
+
 Signal MixerBlock::process(const Signal* input, QStringList& log) const {
     double gainDb = number("conversionGainDb");
     Signal shaped;
@@ -80,11 +120,20 @@ Signal MixerBlock::process(const Signal* input, QStringList& log) const {
         return out;
     }
 
+    // The RF port is nonlinear: it acts on everything inside the window, wanted signal and interferers alike.
+    for (std::size_t n = 0; n < out.samples.size(); ++n) out.samples[n] = model.amplify(in->samples[n]);
+
+    const double lo = number("loMHz") * 1e6;
+    const bool windowContainsLo = lo > in->centerFreqHz - in->sampleRateHz / 2.0 && lo < in->centerFreqHz + in->sampleRateHz / 2.0;
+    if (windowContainsLo && text("mode") != kSum) {
+        log << "note: the LO lies inside the simulated window: components on both sides of it (RF and image) fold onto the IF";
+        return foldAroundLo(out);
+    }
+
     bool inverted = false;
     out.centerFreqHz = outputFrequency(in->centerFreqHz, &inverted);
-    for (std::size_t n = 0; n < out.samples.size(); ++n) {
-        const Sample y = model.amplify(in->samples[n]);
-        out.samples[n] = inverted ? std::conj(y) : y;
+    if (inverted) {
+        for (Sample& y : out.samples) y = std::conj(y);
     }
     if (inverted) log << "note: LO above RF: output spectrum is mirrored (spectral inversion)";
     return out;

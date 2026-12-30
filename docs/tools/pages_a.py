@@ -25,7 +25,7 @@ def index():
  ['<a href="05-amplifiers-nonlinearity.html">5. Amplifiers</a>', 'Gain, P1dB, IP3, IM3, back-off, CSO/CTB', '01, 04, 07'],
  ['<a href="06-noise.html">6. Noise</a>', 'Thermal noise, noise figure, Friis, sensitivity', '02, 03, 06'],
  ['<a href="07-filters-and-passives.html">7. Filters and passives</a>', 'Filters, splitters, couplers, cables, isolators', '07, 08'],
- ['<a href="08-frequency-conversion.html">8. Frequency conversion</a>', 'Mixers, image frequency, superheterodyne receivers', '02, 04, 08'],
+ ['<a href="08-frequency-conversion.html">8. Frequency conversion</a>', 'Mixers, image frequency, superheterodyne receivers', '02, 04, 08, 09'],
  ['<a href="09-antennas-propagation.html">9. Antennas and propagation</a>', 'Friis, path loss models, link budgets', '03, 05, 06'],
  ['<a href="10-s-parameters.html">10. S-parameters</a>', 'Return loss, VSWR, Smith chart, Touchstone files', '02, 07'],
  ['<a href="11-examples.html">11. Examples</a>', 'Guided experiments with questions', 'all'],
@@ -65,6 +65,7 @@ def getting_started():
 <h2>Instruments</h2>
 <ul>
 <li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer.</li>
+<li><b>Channel / ACLR set-up.</b> A scope measures the channel at a position that is either an <i>offset from the window centre</i> or an <i>absolute frequency</i> (property <i>Channel position is</i>). Use the absolute frequency after a mixer or a combiner, where the window centre is not where you expect the signal.</li>
 <li><b>Auto re-run</b> (toolbar and <i>Simulation</i> menu, on by default): the <i>last analysis you ran</i> in the cell (spectrum or S-parameters) is repeated automatically about 0.3 s after any change: a parameter, a wire, a new or deleted block. Changes that only affect presentation (block names, display choice, show/hide, channel measurement set-up) just redraw. Switch it off for very heavy simulations and press F5/F6 yourself.</li>
 <li><b>Several displays.</b> Give scopes different <i>Display</i> values to separate signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz): displays are created when a scope uses them and disappear when none does. Network Analyzers choose among <i>Network 1&hellip;4</i> the same way. Each display has its own markers and zoom.</li>
 <li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size. <b>Range</b> sets the vertical span.</li>
@@ -75,7 +76,7 @@ def getting_started():
 <h2>Projects, examples, reports</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) and the FFT/range settings in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
-<li><b>File &#9656; Open example</b> lists the eight shipped examples (chapter 11). They are embedded in the program.</li>
+<li><b>File &#9656; Open example</b> lists the nine shipped examples (chapter 11). They are embedded in the program.</li>
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>

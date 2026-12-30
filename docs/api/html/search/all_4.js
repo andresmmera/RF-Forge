@@ -38,7 +38,7 @@ var searchData=
   ['chebyshev1_35',['Chebyshev1',['../namespacerf.html#acea5ac750eaac48a7626844fa9c6512aafd2a5fbbf098b219801ce88ef4c0cd85',1,'rf']]],
   ['chebyshev2_36',['Chebyshev2',['../namespacerf.html#acea5ac750eaac48a7626844fa9c6512aa092e7bce372cb12c216593a890b63ef0',1,'rf']]],
   ['check_5fnear_37',['CHECK_NEAR',['../test__models_8cpp.html#a058a50b4897824d2cbf738a142947ac1',1,'test_models.cpp']]],
-  ['choice_38',['choice',['../structrf_1_1Parameter.html#abeb8e2a33a249dbf28d2de4cb8106ef7',1,'rf::Parameter::choice(const QString &amp;key, const QString &amp;label, const QStringList &amp;choices, const QString &amp;value)'],['../structrf_1_1Parameter.html#a1f6c95fc25df43525cdff82f7f1e27cda458b9dcc0921f46b1192427426d59c10',1,'rf::Parameter::Choice']]],
+  ['choice_38',['choice',['../structrf_1_1Parameter.html#a1f6c95fc25df43525cdff82f7f1e27cda458b9dcc0921f46b1192427426d59c10',1,'rf::Parameter::Choice'],['../structrf_1_1Parameter.html#abeb8e2a33a249dbf28d2de4cb8106ef7',1,'rf::Parameter::choice(const QString &amp;key, const QString &amp;label, const QStringList &amp;choices, const QString &amp;value)']]],
   ['choices_39',['choices',['../structrf_1_1Parameter.html#a350daf9299fb7799216f1a5d64166cad',1,'rf::Parameter']]],
   ['circuit_40',['circuit',['../classrf_1_1Circuit.html#a48fbebb1bd47cad15190c8893a0a6820',1,'rf::Circuit::Circuit()'],['../classrf_1_1Circuit.html',1,'rf::Circuit'],['../structrf_1_1Project_1_1Cell.html#a9ffc66d11f63cee7d83a6706928f783a',1,'rf::Project::Cell::circuit'],['../classrf_1_1SchematicScene.html#a48414d6ce1283969b5e35cf5a760cf5c',1,'rf::SchematicScene::circuit()']]],
   ['circuit_20block_20simulation_20analyses_41',['Core: project, circuit, block, simulation, analyses',['../group__core.html',1,'']]],

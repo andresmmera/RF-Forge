@@ -1293,11 +1293,22 @@
                 "unit": ""
             },
             {
+                "choices": [
+                    "Offset from window centre",
+                    "Absolute frequency"
+                ],
+                "default": "Offset from window centre",
+                "key": "channelReference",
+                "label": "Channel position is",
+                "type": "choice",
+                "unit": ""
+            },
+            {
                 "default": 0,
                 "key": "channelOffsetMHz",
-                "label": "Channel offset (absolute freq. if real)",
-                "max": 5000,
-                "min": -5000,
+                "label": "Channel position (offset or frequency)",
+                "max": 100000,
+                "min": -100000,
                 "type": "number",
                 "unit": "MHz"
             },

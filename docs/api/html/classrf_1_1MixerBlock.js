@@ -11,5 +11,6 @@ var classrf_1_1MixerBlock =
     [ "modelTwoPort", "classrf_1_1MixerBlock.html#ae705098e70e4257d6689643a2a287c9d", null ],
     [ "handlesSParameterFile", "classrf_1_1MixerBlock.html#aa29290a3062c4ce4d3e2ccfacec2d7a4", null ],
     [ "outputFrequency", "classrf_1_1MixerBlock.html#a4e36f27bab15fb2fd5f6a969fc2fcf57", null ],
+    [ "foldAroundLo", "classrf_1_1MixerBlock.html#a32f9f8ee39fb491a0c12221b57b319db", null ],
     [ "kTypeName", "classrf_1_1MixerBlock.html#adc3d0dc0f91eb65c1963ad8327169b98", null ]
 ];

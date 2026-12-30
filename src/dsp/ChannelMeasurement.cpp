@@ -71,7 +71,7 @@ ChannelMeasurement measureChannels(const Spectrum& s, const ChannelPlan& plan) {
         return r;
     };
 
-    const double mainCenter = signalCenter + plan.offsetHz;
+    const double mainCenter = plan.absolutePosition ? plan.offsetHz : signalCenter + plan.offsetHz;
     result.channels.push_back(measure("Channel", mainCenter, plan.bandwidthHz, true));
     const double mainPower = result.channels.front().powerDbm;
 

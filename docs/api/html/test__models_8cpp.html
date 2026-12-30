@@ -109,6 +109,7 @@ $(document).ready(function(){initNavTree('test__models_8cpp.html',''); initResiz
 <code>#include &quot;<a class="el" href="Noise_8h_source.html">dsp/Noise.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Resample_8h_source.html">dsp/Resample.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Touchstone_8h_source.html">dsp/Touchstone.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ScopeBlock_8h_source.html">blocks/ScopeBlock.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="SourceBlock_8h_source.html">blocks/SourceBlock.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Circuit_8h_source.html">core/Circuit.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="NetworkAnalysis_8h_source.html">core/NetworkAnalysis.h</a>&quot;</code><br />
@@ -196,6 +197,10 @@ Functions</h2></td></tr>
 <tr class="separator:a361569f0495dea599928e428bb755f97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a34ca178c1b40156c8345b3e92d7956f8" id="r_a34ca178c1b40156c8345b3e92d7956f8"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__models_8cpp.html#a34ca178c1b40156c8345b3e92d7956f8">testWiringBothWays</a> ()</td></tr>
 <tr class="separator:a34ca178c1b40156c8345b3e92d7956f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af21147e637c8c4d4fa332c52a4372208" id="r_af21147e637c8c4d4fa332c52a4372208"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__models_8cpp.html#af21147e637c8c4d4fa332c52a4372208">testAbsoluteChannelPosition</a> ()</td></tr>
+<tr class="separator:af21147e637c8c4d4fa332c52a4372208"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa5a41d509f5a7c3d637b3a7bf0f07c22" id="r_aa5a41d509f5a7c3d637b3a7bf0f07c22"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__models_8cpp.html#aa5a41d509f5a7c3d637b3a7bf0f07c22">testMixerImage</a> ()</td></tr>
+<tr class="separator:aa5a41d509f5a7c3d637b3a7bf0f07c22"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae66f6b31b5ad750f1fe042a706a4e3d4" id="r_ae66f6b31b5ad750f1fe042a706a4e3d4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__models_8cpp.html#ae66f6b31b5ad750f1fe042a706a4e3d4">main</a> ()</td></tr>
 <tr class="separator:ae66f6b31b5ad750f1fe042a706a4e3d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -251,9 +256,9 @@ Variables</h2></td></tr>
 <div class="line">            std::printf(<span class="stringliteral">&quot;ok   %s (%.4f)\n&quot;</span>, what, a_);                                  \</div>
 <div class="line">        }                                                                               \</div>
 <div class="line">    } <span class="keywordflow">while</span> (0)</div>
-<div class="ttc" id="atest__models_8cpp_html_a5c7ba59d434acf5dafb8ec5fd28e9a1e"><div class="ttname"><a href="test__models_8cpp.html#a5c7ba59d434acf5dafb8ec5fd28e9a1e">failures</a></div><div class="ttdeci">static int failures</div><div class="ttdef"><b>Definition</b> <a href="test__models_8cpp_source.html#l00032">test_models.cpp:32</a></div></div>
+<div class="ttc" id="atest__models_8cpp_html_a5c7ba59d434acf5dafb8ec5fd28e9a1e"><div class="ttname"><a href="test__models_8cpp.html#a5c7ba59d434acf5dafb8ec5fd28e9a1e">failures</a></div><div class="ttdeci">static int failures</div><div class="ttdef"><b>Definition</b> <a href="test__models_8cpp_source.html#l00033">test_models.cpp:33</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00033">33</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00034">34</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
 </div>
 </div>
@@ -294,9 +299,9 @@ Variables</h2></td></tr>
 
 <p>Power (dBm) in the three Hann-main-lobe bins around <code>freqHz</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00045">45</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00046">46</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00086">testIp3()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00087">testIp3()</a>.</p>
 
 </div>
 </div>
@@ -323,9 +328,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00053">53</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00054">54</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -352,9 +357,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00064">64</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00065">65</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -381,9 +386,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00074">74</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00075">75</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -410,9 +415,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00086">86</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00087">87</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -441,9 +446,9 @@ Variables</h2></td></tr>
 
 <p>Source -&gt; Amplifier -&gt; Filter -&gt; Attenuator, as in the GUI demo. </p>
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00105">105</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00106">106</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -487,9 +492,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00138">138</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00139">139</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>, <a class="el" href="test__models_8cpp_source.html#l00174">testMarkerHelpers()</a>, and <a class="el" href="test__models_8cpp_source.html#l00150">testMultitone()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00209">testChannelPowerAndAclr()</a>, <a class="el" href="test__models_8cpp_source.html#l00175">testMarkerHelpers()</a>, and <a class="el" href="test__models_8cpp_source.html#l00151">testMultitone()</a>.</p>
 
 </div>
 </div>
@@ -516,9 +521,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00150">150</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00151">151</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -545,9 +550,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00174">174</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00175">175</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -574,9 +579,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00187">187</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00188">188</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -604,9 +609,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00202">202</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00203">203</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00208">testChannelPowerAndAclr()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00209">testChannelPowerAndAclr()</a>.</p>
 
 </div>
 </div>
@@ -633,9 +638,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00208">208</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00209">209</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -662,9 +667,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00245">245</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00246">246</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -691,9 +696,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00319">319</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00320">320</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -731,9 +736,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00362">362</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00363">363</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00649">testNetworkWithSplitterAndFile()</a>, and <a class="el" href="test__models_8cpp_source.html#l00379">testTouchstone()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00650">testNetworkWithSplitterAndFile()</a>, and <a class="el" href="test__models_8cpp_source.html#l00380">testTouchstone()</a>.</p>
 
 </div>
 </div>
@@ -789,9 +794,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00370">370</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00371">371</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="SourceBlock_8cpp_source.html#l00061">rf::SourceBlock::isParameterVisible()</a>, <a class="el" href="test__models_8cpp_source.html#l00605">testAdc()</a>, <a class="el" href="test__models_8cpp_source.html#l00505">testMixer()</a>, <a class="el" href="test__models_8cpp_source.html#l00150">testMultitone()</a>, <a class="el" href="test__models_8cpp_source.html#l00805">testResampler()</a>, <a class="el" href="test__models_8cpp_source.html#l00458">testSplitCombine()</a>, and <a class="el" href="test__models_8cpp_source.html#l00379">testTouchstone()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="SourceBlock_8cpp_source.html#l00061">rf::SourceBlock::isParameterVisible()</a>, <a class="el" href="test__models_8cpp_source.html#l00828">testAbsoluteChannelPosition()</a>, <a class="el" href="test__models_8cpp_source.html#l00606">testAdc()</a>, <a class="el" href="test__models_8cpp_source.html#l00506">testMixer()</a>, <a class="el" href="test__models_8cpp_source.html#l00850">testMixerImage()</a>, <a class="el" href="test__models_8cpp_source.html#l00151">testMultitone()</a>, <a class="el" href="test__models_8cpp_source.html#l00806">testResampler()</a>, <a class="el" href="test__models_8cpp_source.html#l00459">testSplitCombine()</a>, and <a class="el" href="test__models_8cpp_source.html#l00380">testTouchstone()</a>.</p>
 
 </div>
 </div>
@@ -818,9 +823,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00379">379</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00380">380</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -847,9 +852,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00420">420</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00421">421</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -876,9 +881,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00440">440</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00441">441</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -905,9 +910,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00458">458</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00459">459</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -934,9 +939,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00505">505</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00506">506</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -963,9 +968,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00556">556</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00557">557</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -992,9 +997,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00605">605</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00606">606</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1021,9 +1026,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00624">624</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00625">625</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1050,9 +1055,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00649">649</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00650">650</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1079,9 +1084,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00668">668</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00669">669</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1110,9 +1115,9 @@ Variables</h2></td></tr>
 
 <p>Every shipped example must load and simulate without a block error. </p>
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00682">682</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00683">683</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1150,9 +1155,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00707">707</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00708">708</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00709">testFilterFamilies()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00710">testFilterFamilies()</a>.</p>
 
 </div>
 </div>
@@ -1179,9 +1184,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00709">709</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00710">710</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1208,9 +1213,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00767">767</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00768">768</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1237,9 +1242,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00805">805</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00806">806</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1266,9 +1271,67 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00814">814</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00815">815</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
+
+</div>
+</div>
+<a id="af21147e637c8c4d4fa332c52a4372208" name="af21147e637c8c4d4fa332c52a4372208"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af21147e637c8c4d4fa332c52a4372208">&#9670;&#160;</a></span>testAbsoluteChannelPosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void testAbsoluteChannelPosition </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00828">828</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
+
+</div>
+</div>
+<a id="aa5a41d509f5a7c3d637b3a7bf0f07c22" name="aa5a41d509f5a7c3d637b3a7bf0f07c22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5a41d509f5a7c3d637b3a7bf0f07c22">&#9670;&#160;</a></span>testMixerImage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void testMixerImage </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00850">850</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>
@@ -1287,7 +1350,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00827">827</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00909">909</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
 </div>
 </div>
@@ -1312,9 +1375,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00032">32</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="test__models_8cpp_source.html#l00033">33</a> of file <a class="el" href="test__models_8cpp_source.html">test_models.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00827">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="test__models_8cpp_source.html#l00909">main()</a>.</p>
 
 </div>
 </div>

@@ -6,7 +6,7 @@ channel power and ACLR; sweep **S-parameters** with a network analyzer; read the
 (gain, noise figure, intercept points); export everything as a **PDF report**.
 
 It is also a teaching tool: the HTML manual in `docs/html/` explains the communication-systems theory
-behind every block, with eight guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite,
+behind every block, with nine guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite, image frequency,
 CATV, ...).
 
 ![main window](docs/html/img/ui_transmitter_aclr.png)
@@ -22,7 +22,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
 * **Press F5** to simulate (spectra), **F6** for the network analyzer, **F1** for the manual,
   **Ctrl+P** for the PDF report.
-* **File > Open example** has eight ready-made projects.
+* **File > Open example** has nine ready-made projects.
 
 ## Features
 
@@ -43,7 +43,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
     src/gui      main window, ribbon, schematic scene (sheet/grid/title block), plots, panels, PDF exporter
-    examples/    eight example projects + sample Touchstone files (embedded in the program);
+    examples/    nine example projects + sample Touchstone files (embedded in the program);
                  examples/extra/ has more projects that are not in the menu (multiband LTE repeater)
     tests/       engine tests (110+ checks, also loads and runs every example)
     tools/       make_examples (rebuilds the examples), dump_blocks (feeds the block reference)

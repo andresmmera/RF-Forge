@@ -411,8 +411,8 @@ Project lteRepeater() {
     wire(c, cout, pa); wire(c, pa, of); wire(c, of, ant);
     // Instruments: three displays.
     scope(c, ant, 0, 2060, 330, "Scope: service antenna", "Off", {{"display", "Spectrum 1"}});
-    const Params b20block = {{"channelOffsetMHz", -64.5}, {"channelBwMHz", 30}, {"adjSpacingMHz", 30}, {"adjBwMHz", 30}, {"adjCount", 1}, {"display", "Spectrum 1"}};
-    const Params b8block = {{"channelOffsetMHz", 67.0}, {"channelBwMHz", 30}, {"adjSpacingMHz", 30}, {"adjBwMHz", 30}, {"adjCount", 1}, {"display", "Spectrum 1"}};
+    const Params b20block = {{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 806.0}, {"channelBwMHz", 30}, {"adjSpacingMHz", 30}, {"adjBwMHz", 30}, {"adjCount", 1}, {"display", "Spectrum 1"}};
+    const Params b8block = {{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 937.5}, {"channelBwMHz", 30}, {"adjSpacingMHz", 30}, {"adjBwMHz", 30}, {"adjCount", 1}, {"display", "Spectrum 1"}};
     scope(c, pa, 0, 1640, 470, "Scope: PA out, B20 block", "Custom", b20block);
     scope(c, pa, 0, 1640, 600, "Scope: PA out, B8 block", "Custom", b8block);
     scope(c, c20, 0, 430, 440, "Scope: donor B20", "Off", {{"display", "Spectrum 2"}});
@@ -438,6 +438,86 @@ Project lteRepeater() {
     return p;
 }
 
+
+/// Image frequency: a wanted signal at 3500 MHz and a 20 dB stronger interferer at the image frequency
+/// (2500 MHz) share one window; the mixer (LO 3000 MHz) folds both onto the 500 MHz IF.
+Project imageFrequency() {
+    Project p;
+    p.setName("Image frequency and image rejection");
+    p.settings = QJsonObject{{"fftSize", 16384}, {"rangeDb", 120}};
+    const char* const kLte5 = "LTE 5 MHz";
+
+    auto receiver = [&](Project::Cell& c, bool withImageFilter) {
+        Block* wanted = add(c, "Source", 60, 140, "Wanted signal 3500 MHz",
+                            {{"preset", kLte5}, {"centerMHz", 3500}, {"powerDbm", -70}, {"thermalNoise", "On"}, {"symbols", 12}});
+        Block* image = add(c, "Source", 60, 300, "Interferer at the image 2500 MHz",
+                           {{"preset", kLte5}, {"centerMHz", 2500}, {"powerDbm", -50}, {"symbols", 12}});
+        Block* both = add(c, "Combiner", 260, 220, "Antenna: both signals", {{"ways", 2}, {"excessLossDb", 0}});
+        Block* lna = add(c, "Amplifier", 460, 240, "LNA", amp(18, 2, 10, 22));
+        wire(c, wanted, 0, both, 0);
+        wire(c, image, 0, both, 1);
+        wire(c, both, lna);
+        Block* last = lna;
+        double x = 660;
+        Block* imgFilter = nullptr;
+        if (withImageFilter) {
+            imgFilter = add(c, "Filter", x, 240, "Image reject filter", bandpass(3500, 300, 3, 1.5));
+            wire(c, last, imgFilter);
+            last = imgFilter;
+            x += 200;
+        }
+        Block* mix = add(c, "Mixer", x, 240, "Mixer (LO 3000 MHz)", {{"loMHz", 3000}, {"conversionGainDb", -7}, {"noiseFigureDb", 8}});
+        Block* iff = add(c, "Filter", x + 200, 240, "IF filter 500 MHz", bandpass(500, 20, 5, 2));
+        Block* ifa = add(c, "Amplifier", x + 400, 240, "IF amplifier", amp(25, 4, 15, 28));
+        wire(c, last, mix); wire(c, mix, iff); wire(c, iff, ifa);
+        scope(c, wanted, 0, 230, 80, "Scope: wanted alone", kLte5, {{"display", "Spectrum 3"}});
+        scope(c, image, 0, 230, 440, "Scope: interferer alone", kLte5, {{"display", "Spectrum 3"}});
+        scope(c, both, 0, 430, 440, "Scope: before the LNA", "Off", {{"display", "Spectrum 1"}});
+        if (imgFilter) scope(c, imgFilter, 0, 630, 440, "Scope: after the image filter", "Off", {{"display", "Spectrum 1"}});
+        scope(c, ifa, 0, x + 370, 440, "Scope: IF output", kLte5,
+              {{"display", "Spectrum 2"}, {"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 500.0}});
+    };
+
+    auto& a = newCell(p, "No image filter", "Receiver without image rejection",
+        "Press F5. The wanted LTE signal (-70 dBm at 3500 MHz) and an interferer 20 dB stronger at the image frequency 2500 MHz "
+        "(LO 3000 MHz - IF 500 MHz) enter the receiver together. The mixer converts |f - LO|: both land on the 500 MHz IF. "
+        "Spectrum 2 (IF output) shows one signal, and its power is that of the interferer; the wanted signal is buried 20 dB below. "
+        "Spectrum 1 shows the two inputs; Spectrum 3 each source alone. Nothing before the mixer can tell them apart afterwards.");
+    receiver(a, false);
+
+    auto& b = newCell(p, "With image filter", "Receiver with an image-reject filter before the mixer",
+        "Press F5. A 300 MHz wide band-pass filter at 3500 MHz (3rd order, 1.5 dB loss) sits in front of the mixer: it passes the wanted "
+        "signal and attenuates the image at 2500 MHz by about 50 dB. The IF output now carries the wanted signal, with the interferer "
+        "about 30 dB below it. Compare the IF channel power with the previous cell. Try: change the filter order to 2 or 5, the bandwidth "
+        "to 600 MHz, or move the LO above the RF (LO 4000 MHz: the image becomes 4500 MHz).");
+    receiver(b, true);
+
+    auto& c = newCell(p, "Image response (S-parameters)", "Where does a receiver listen? The two responses of a mixer",
+        "Press F6. The analyzer sweeps the input (RF) frequency from 2000 to 4000 MHz through the LNA, the mixer and the 500 MHz IF filter. "
+        "Without an image filter (Network 1) the receiver has TWO passbands: the wanted one at 3500 MHz and the image at 2500 MHz, "
+        "symmetric around the LO at 3000 MHz. With the image filter (Network 2) the image response is suppressed by the filter attenuation. "
+        "Use the markers on S21 to read the difference in dB.");
+    auto bench = [&](const QString& tag, const QString& display, bool withFilter, double y) {
+        Block* v = add(c, "Network Analyzer", 60, y + 200, "VNA " + tag, {{"startMHz", 2000}, {"stopMHz", 4000}, {"points", 801}, {"display", display}});
+        Block* lna = add(c, "Amplifier", 260, y, tag + " LNA", amp(18, 2, 10, 22));
+        wire(c, v, lna);
+        Block* last = lna;
+        double x = 460;
+        if (withFilter) {
+            Block* f = add(c, "Filter", x, y, "Image reject filter", bandpass(3500, 300, 3, 1.5));
+            wire(c, last, f);
+            last = f;
+            x += 200;
+        }
+        Block* mix = add(c, "Mixer", x, y, "Mixer (LO 3000 MHz)", {{"loMHz", 3000}});
+        Block* iff = add(c, "Filter", x + 200, y, "IF filter 500 MHz", bandpass(500, 20, 5, 2));
+        wire(c, last, mix); wire(c, mix, iff); wire(c, iff, v);
+    };
+    bench("no image filter", "Network 1", false, 160);
+    bench("with image filter", "Network 2", true, 560);
+    return p;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -459,6 +539,7 @@ int main(int argc, char** argv) {
         v.emplace_back("06_satellite_ku_downlink_lnb", satellite());
         v.emplace_back("07_catv_wideband_downstream", catv());
         v.emplace_back("08_rf_building_blocks_lab", buildingBlocks());
+        v.emplace_back("09_image_frequency_and_rejection", imageFrequency());
         return v;
     }();
 

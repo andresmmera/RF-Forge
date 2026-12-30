@@ -625,7 +625,7 @@ void MainWindow::onParameterChanged(const QString& key) {
     if (key == "display") updateNetworkDisplays();
     // These only change how results are shown or measured, not the simulated signals.
     static const QSet<QString> presentationOnly = {"name", "display", "visible", "channelPreset", "channelOffsetMHz", "adjCount",
-                                                    "channelBwMHz", "adjSpacingMHz", "adjBwMHz"};
+                                                    "channelBwMHz", "adjSpacingMHz", "adjBwMHz", "channelReference"};
     if (!presentationOnly.contains(key)) scheduleRerun();
 }
 

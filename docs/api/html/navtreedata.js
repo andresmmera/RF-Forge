@@ -80,11 +80,11 @@ var NAVTREEINDEX =
 "classrf_1_1AdcBlock.html#ac9590a1d79a5a96c93292fd387b98fb7",
 "classrf_1_1BlockItem.html#a016b203bfd800690801fe3375026ffcb",
 "classrf_1_1LineBlock.html#a6649f254712109c6eac9c88c0b50124d",
-"classrf_1_1PortItem.html#a5c611560f9fc8273f06d353dc025a4d6",
-"classrf_1_1SourceBlock.html#a40c34aa17f09d0563806529015c637ed",
-"classrf_1_1WireItem.html#a9d7a39128f34c21165b2f6de07c99d64",
-"structrf_1_1ChannelPlan.html#a4e359e305831eccea9e79361d36b6334",
-"structrf_1_1SpectrumPlot_1_1Trace.html#abe0a835b30f3b5b9592771a326af930d"
+"classrf_1_1PortItem.html#a3e00684681431732ec247c453f1e1d9e",
+"classrf_1_1SourceBlock.html#a33ab0dd0f87eafb981356bf74dc80bc9",
+"classrf_1_1WireItem.html#a799f9e5a5b7374e844d3c93d0dd94f81",
+"structrf_1_1ChannelPlan.html#a3bde85a9fb64fa8b469498a5c97d21ac",
+"structrf_1_1SpectrumPlot_1_1Trace.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

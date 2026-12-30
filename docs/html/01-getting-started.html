@@ -52,6 +52,7 @@ figcaption { font-size:14px; color:var(--muted); margin-top:6px; }
 <h2>Instruments</h2>
 <ul>
 <li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer.</li>
+<li><b>Channel / ACLR set-up.</b> A scope measures the channel at a position that is either an <i>offset from the window centre</i> or an <i>absolute frequency</i> (property <i>Channel position is</i>). Use the absolute frequency after a mixer or a combiner, where the window centre is not where you expect the signal.</li>
 <li><b>Auto re-run</b> (toolbar and <i>Simulation</i> menu, on by default): the <i>last analysis you ran</i> in the cell (spectrum or S-parameters) is repeated automatically about 0.3 s after any change: a parameter, a wire, a new or deleted block. Changes that only affect presentation (block names, display choice, show/hide, channel measurement set-up) just redraw. Switch it off for very heavy simulations and press F5/F6 yourself.</li>
 <li><b>Several displays.</b> Give scopes different <i>Display</i> values to separate signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz): displays are created when a scope uses them and disappear when none does. Network Analyzers choose among <i>Network 1&hellip;4</i> the same way. Each display has its own markers and zoom.</li>
 <li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size. <b>Range</b> sets the vertical span.</li>
@@ -62,7 +63,7 @@ figcaption { font-size:14px; color:var(--muted); margin-top:6px; }
 <h2>Projects, examples, reports</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks) and the FFT/range settings in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
-<li><b>File &#9656; Open example</b> lists the eight shipped examples (chapter 11). They are embedded in the program.</li>
+<li><b>File &#9656; Open example</b> lists the nine shipped examples (chapter 11). They are embedded in the program.</li>
 <li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
 </ul>
 <figure><img src="img/report_schematic-02.png" alt="PDF schematic page"><figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>

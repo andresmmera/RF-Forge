@@ -11,7 +11,8 @@ ScopeBlock::ScopeBlock(int id) : Block(id) {
     presets += ChannelPresets::names();
     presets << "Custom";
     addParameter(Parameter::choice("channelPreset", "Channel / ACLR", presets, "Off"));
-    addParameter(Parameter::number("channelOffsetMHz", "Channel offset (absolute freq. if real)", "MHz", 0.0, -5000.0, 5000.0, 4));
+    addParameter(Parameter::choice("channelReference", "Channel position is", {"Offset from window centre", "Absolute frequency"}, "Offset from window centre"));
+    addParameter(Parameter::number("channelOffsetMHz", "Channel position (offset or frequency)", "MHz", 0.0, -100000.0, 100000.0, 4));
     addParameter(Parameter::number("adjCount", "Adjacent channels per side", "", 1, 1, 3, 0));
     // Custom plan only:
     addParameter(Parameter::number("channelBwMHz", "Channel bandwidth", "MHz", 18.0, 0.001, 5000.0, 4));
@@ -23,7 +24,7 @@ bool ScopeBlock::isParameterVisible(const QString& key) const {
     if (key == "display" || key == "visible" || key == "channelPreset") return true;
     const QString preset = text("channelPreset");
     if (preset == "Off") return false;
-    if (key == "channelOffsetMHz" || key == "adjCount") return true;
+    if (key == "channelReference" || key == "channelOffsetMHz" || key == "adjCount") return true;
     return preset == "Custom";  // the remaining keys define a custom plan
 }
 
@@ -46,6 +47,7 @@ ChannelPlan ScopeBlock::channelPlan() const {
         plan = ChannelPresets::byName(preset);
     }
     plan.enabled = true;
+    plan.absolutePosition = text("channelReference") == "Absolute frequency";
     plan.offsetHz = number("channelOffsetMHz") * 1e6;
     plan.adjacentCount = static_cast<int>(number("adjCount"));
     return plan;

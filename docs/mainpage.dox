@@ -53,7 +53,7 @@ engine can be unit tested and run from the command line.
    port counts for multi-port blocks). Copy the incoming rf::Signal and modify the copy so the
    sample rate, centre frequency and flags are preserved.
 3. Optional: `modelTwoPort()` for the network analyzer, `noiseFigureDb()` for noise and the
-   cascade table, `stageSpec()` for intercept points, `translatedFrequency()` for frequency
+   cascade table, `isPassive()` if its only noise comes from its loss, `stageSpec()` for intercept points, `translatedFrequency()` for frequency
    converters, `isParameterVisible()` to hide parameters that do not apply.
 4. Register the class in `core/BlockFactory.cpp` (ribbon tab, group, tooltip) and add the
    source file to `CMakeLists.txt`. If the block needs a new symbol add an entry to

@@ -317,7 +317,7 @@
                 "author": "RF-Forge",
                 "comment": "Press F5. A -70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and the LNA (both from Touchstone files), an image-reject filter, a mixer (LO 3.0 GHz, IF 500 MHz), an IF filter, an IF amplifier and a 12-bit ADC. The Cascade tab shows the Friis noise figure and the intercept points; the Channel / ACLR tab shows the signal power, and compare the noise floor at each scope. Try: change the ADC resolution or its full scale.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-28",
+                "date": "2026-12-30",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "5G NR n78 receiver: RF front-end, down-conversion and ADC"
@@ -483,10 +483,201 @@
                 "author": "RF-Forge",
                 "comment": "Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF filter at 500 MHz is evaluated at the right frequency for every RF sweep point (the x axis is the RF frequency). Compare S21 with the n78 band 3300 - 3800 MHz.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-28",
+                "date": "2026-12-30",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "Receiver front-end: S-parameters from Touchstone files"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "NF analyzer",
+                        "parameters": {
+                            "display": "Noise 1",
+                            "points": 321,
+                            "startMHz": 3420,
+                            "stopMHz": 3580
+                        },
+                        "type": "Noise Figure Analyzer",
+                        "x": 60,
+                        "y": 460
+                    },
+                    {
+                        "id": 2,
+                        "name": "n78 band filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1.2,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": ":/examples/touchstone/n78_bandpass_filter.s2p",
+                            "sparamSource": "Touchstone file",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 1.4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 24,
+                            "op1dBDbm": 12,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": ":/examples/touchstone/lna_3p5ghz.s2p",
+                            "sparamSource": "Touchstone file"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Image reject filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 200,
+                            "centerMHz": 3500,
+                            "insertionLossDb": 1.5,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "Mixer (LO 3 GHz)",
+                        "parameters": {
+                            "conversionGainDb": -7,
+                            "ifReturnLossDb": 12,
+                            "iip3Dbm": 10,
+                            "ip1dBDbm": 0,
+                            "loMHz": 3000,
+                            "mode": "Difference (down: |RF - LO|)",
+                            "noiseFigureDb": 8,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Mixer",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "IF filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 120,
+                            "centerMHz": 500,
+                            "insertionLossDb": 2,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "IF amplifier",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 4,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 28,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Noise figure",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. The noise figure analyzer measures the receiver from the antenna to the IF amplifier: noise figure and gain versus the RF frequency. Both get worse towards the edges of the channel, where the filters lose more. Try: move the LNA in front of the band filter, or show the noise temperature.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Receiver front-end: noise figure versus frequency"
             }
         }
     ],

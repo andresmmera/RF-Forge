@@ -96,11 +96,12 @@ Ribbon::Ribbon(QWidget* parent) : QTabWidget(parent) {
             }
             if (group == kGraphGroup) {
                 const bool circuit = tab == "Analysis";
-                for (const QString& type : circuit ? QStringList{"Network"} : QStringList{"Spectrum", "Network"}) {
-                    const bool spectrum = type == "Spectrum";
-                    auto* button = makeButton(BlockSymbols::icon(spectrum ? Block::Kind::Scope : Block::Kind::Analyzer, QSize(44, 34)), type + " Graph",
-                                              spectrum ? tr("Graph on the sheet with the traces of a spectrum display")
-                                                       : tr("Graph on the sheet with the S-parameters of a network display"));
+                for (const QString& type : circuit ? QStringList{"Network"} : QStringList{"Spectrum", "Network", "Noise"}) {
+                    const Block::Kind kind = type == "Spectrum" ? Block::Kind::Scope : type == "Noise" ? Block::Kind::NoiseAnalyzer : Block::Kind::Analyzer;
+                    const QString tip = type == "Spectrum" ? tr("Graph on the sheet with the traces of a spectrum display")
+                                        : type == "Noise"  ? tr("Graph on the sheet with the noise figure and gain of a noise display")
+                                                           : tr("Graph on the sheet with the S-parameters of a network display");
+                    auto* button = makeButton(BlockSymbols::icon(kind, QSize(44, 34)), type + " Graph", tip);
                     connect(button, &QToolButton::clicked, this, [this, type] { emit graphRequested(type); });
                     buttonRow->addWidget(button);
                 }

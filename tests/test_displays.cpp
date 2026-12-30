@@ -33,6 +33,7 @@
 #include "gui/InstrumentDisplay.h"
 #include "gui/MainWindow.h"
 #include "gui/MarkdownDialog.h"
+#include "gui/NoiseView.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
 #include "gui/Ribbon.h"
@@ -268,6 +269,35 @@ static QImage picture(QGraphicsScene* scene, const QRectF& area) {
     QPainter p(&image);
     scene->render(&p, QRectF(), area);
     return image;
+}
+
+static void testNoiseFigure() {
+    MainWindow window;
+    window.show();
+    check(window.openProjectFile(QString(EXAMPLES_DIR) + "/02_5g_nr_n78_receiver_frontend.rfproj"), "Receiver example loads");
+    check(!find("Noise 1"), "No noise display without a noise figure analyzer");
+    emit tree(window)->cellRequested(2);
+    trigger(window, "Run network analysis");
+    InstrumentDisplay* noise = find("Noise 1");
+    check(noise && noise->isVisible() && !find("Network 1")->isVisible(), "The noise figure analyzer opens its display");
+    check(noise->plot()->traces().size() == 2 && listed(noise) == 2 && noise->plot()->yUnit() == "dB", "Noise figure and gain are shown");
+    auto* mode = noise->findChild<QComboBox*>("noiseMode");
+    mode->setCurrentIndex(1);
+    check(noise->plot()->traces().size() == 1 && noise->plot()->yUnit() == "K", "The noise temperature is shown in kelvin");
+    const QJsonObject state = noise->state();
+    NoiseView restored;
+    restored.setState(state);
+    check(restored.state() == state && !state.isEmpty(), "Noise display settings round trip");
+    mode->setCurrentIndex(0);
+
+    auto* view = window.findChild<SchematicView*>();
+    auto* scene = qobject_cast<SchematicScene*>(view->scene());
+    emit window.findChild<Ribbon*>()->graphRequested("Noise");
+    check(scene->cell().graphs.size() == 1 && inkOf(picture(scene, scene->cell().graphs.begin()->second.rect), QColor("#d62728")) > 1e-3,
+          "Its graph is drawn on the sheet");
+    QTemporaryDir folder;
+    QString error;
+    check(window.exportReportTo(folder.filePath("report.pdf"), &error), "The report is written");
 }
 
 /// Each port of the network analyzer is wired by dragging to an input or to an output.
@@ -617,6 +647,7 @@ int main(int argc, char* argv[]) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);  // keep the output if a test crashes (MSVC rejects _IOLBF without a size)
     testSpectrum();
     testNetwork();
+    testNoiseFigure();
     testCells();
     testUpdate();
     testWires();

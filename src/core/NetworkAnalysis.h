@@ -23,6 +23,20 @@
 
 namespace rf {
 
+/// \brief The device between the two ports of an instrument: a chain of blocks in the direction of the signal.
+struct DevicePath {
+    struct Hop {
+        const Block* block;
+        int inPort;
+        int outPort;
+    };
+    std::vector<Hop> hops;
+    bool reversed = false;  ///< The signal enters the device from port 2 of the instrument.
+    QString description() const;
+};
+/// \brief Finds the device wired to a network or noise figure analyzer. Throws std::runtime_error if there is none.
+DevicePath findDevicePath(const Circuit& circuit, int instrumentId);
+
 /// \brief S-parameters of one analyzer versus (input) frequency.
 struct SParamSweep {
     int analyzerId = 0;

@@ -191,7 +191,7 @@ void writeCover(Report& r, const QString& project, const std::vector<ReportCellD
             {false, false, false, false, false, false, true, true});
     r.paragraph("For every cell the report contains the schematic sheet, the table of blocks and parameters, the cascade budget "
                 "(gain, noise figure, intercept points) of each signal path, one page per scope with its spectrum and the "
-                "channel power / ACLR measurements, and the S-parameter plots of the network analyzers.", 20, false, QColor("#444"));
+                "channel power / ACLR measurements, and the plots of the network and noise figure analyzers.", 20, false, QColor("#444"));
 }
 
 void writeSchematic(Report& r, const ReportCellData& d, int number) {
@@ -387,6 +387,42 @@ void writeNetwork(Report& r, const ReportCellData& d, int number) {
     }
 }
 
+void writeNoise(Report& r, const ReportCellData& d, int number) {
+    if (!d.noise) return;
+    for (const NoiseSweep& sweep : d.noise->sweeps) {
+        r.newPage();
+        r.heading(QString("%1. %2 — noise figure (%3)").arg(number).arg(d.cell->name, sweep.analyzerName), 30);
+        QVector<SpectrumPlot::Trace> traces;
+        for (int gain = 0; gain < 2; ++gain) {
+            SpectrumPlot::Trace t;
+            t.id = gain;
+            t.label = gain ? "Gain" : "Noise figure";
+            t.color = QColor(gain ? "#1f77b4" : "#d62728");
+            t.spectrum.freqHz = sweep.freqHz;
+            t.spectrum.binWidthHz = sweep.freqHz[1] - sweep.freqHz[0];
+            t.spectrum.powerDbm = gain ? sweep.gainDb : sweep.noiseFigureDb;
+            traces.append(t);
+        }
+        SpectrumPlot plot;
+        plot.setYAxis("dB", "Noise figure and gain (dB)", true);
+        plot.setTraces(traces);
+        const int h = std::min(r.remaining() - 120, 720);
+        r.widget(plot, QSize(1300, 560), QRect(r.content().left(), r.y(), r.content().width(), h));
+        r.gap(h + 12);
+
+        const auto best = std::min_element(sweep.noiseFigureDb.begin(), sweep.noiseFigureDb.end()) - sweep.noiseFigureDb.begin();
+        const auto i = static_cast<std::size_t>(best);
+        r.paragraph(QString("Sweep %1 – %2 MHz, %3 points   ·   lowest noise figure %4 dB (%5 K) at %6 MHz, with a gain of %7 dB")
+                        .arg(sweep.freqHz.front() / 1e6, 0, 'f', 1)
+                        .arg(sweep.freqHz.back() / 1e6, 0, 'f', 1)
+                        .arg(sweep.freqHz.size())
+                        .arg(sweep.noiseFigureDb[i], 0, 'f', 2)
+                        .arg(noiseTemperatureK(sweep.noiseFigureDb[i]), 0, 'f', 0)
+                        .arg(sweep.freqHz[i] / 1e6, 0, 'f', 1)
+                        .arg(sweep.gainDb[i], 0, 'f', 2), 19, false, QColor("#444"));
+    }
+}
+
 }  // namespace
 
 bool exportPdfReport(const QString& path, const QString& projectName, const std::vector<ReportCellData>& cells, QString* error) {
@@ -415,6 +451,7 @@ bool exportPdfReport(const QString& path, const QString& projectName, const std:
         writeDisplays(report, d, number);
         writeScopes(report, d, number);
         writeNetwork(report, d, number);
+        writeNoise(report, d, number);
         ++number;
     }
     return true;

@@ -107,6 +107,11 @@ TwoPort Block::twoPortBetween(double freqHz, int inputPort, int outputPort) cons
     return modelTwoPortBetween(freqHz, inputPort, outputPort);
 }
 
+double Block::measuredNoiseFigureDb(double freqHz, int inputPort, int outputPort) const {
+    if (!isPassive()) return noiseFigureDb(freqHz);
+    return std::max(0.0, -20.0 * std::log10(std::max(std::abs(twoPortBetween(freqHz, inputPort, outputPort).s21), 1e-15)));
+}
+
 StageSpec Block::stageSpec(double centerFreqHz) const {
     StageSpec spec;
     const double s21 = std::abs(twoPortBetween(centerFreqHz, 0, 0).s21);

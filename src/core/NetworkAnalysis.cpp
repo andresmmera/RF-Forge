@@ -1,5 +1,6 @@
 #include "core/NetworkAnalysis.h"
 
+#include <algorithm>
 #include <set>
 #include <stdexcept>
 
@@ -8,11 +9,7 @@
 namespace rf {
 namespace {
 
-struct Hop {
-    const Block* block;
-    int inPort;
-    int outPort;
-};
+using Hop = DevicePath::Hop;
 
 /// Whether a wire joins the two pins.
 bool areJoined(const Circuit& circuit, const Pin& a, const Pin& b) {
@@ -36,7 +33,7 @@ bool searchFrom(const Circuit& circuit, const Pin& goal, const Pin& output, std:
 /// Depth-first search for a path that enters a block at `input` and ends at an output wired to `goal`.
 bool searchPath(const Circuit& circuit, const Pin& goal, const Pin& input, std::set<int>& visited, std::vector<Hop>& path) {
     const Block* block = circuit.block(input.block);
-    if (block->kind() == Block::Kind::Analyzer || !visited.insert(block->id()).second) return false;
+    if (block->isTwoPortInstrument() || !visited.insert(block->id()).second) return false;
     for (int out = 0; out < block->outputCount(); ++out) {
         path.push_back({block, input.index, out});
         if (searchFrom(circuit, goal, {block->id(), true, out}, visited, path)) return true;
@@ -89,6 +86,22 @@ NetworkAnalysisResult sweepCircuit(const Circuit& circuit) {
 
 }  // namespace
 
+QString DevicePath::description() const {
+    QStringList names;
+    for (const Hop& h : hops) names << h.block->name();
+    return names.join(" → ") + (reversed ? " (port 2 at the input, port 1 at the output)" : "");
+}
+
+DevicePath findDevicePath(const Circuit& circuit, int instrumentId) {
+    const Pin port1{instrumentId, true, 0}, port2{instrumentId, false, 0};
+    DevicePath path;
+    path.hops = findPath(circuit, port1, port2);
+    path.reversed = path.hops.empty();
+    if (path.reversed) path.hops = findPath(circuit, port2, port1);
+    if (path.hops.empty()) throw std::runtime_error("no path between its ports; wire one to an input and the other to an output of the device");
+    return path;
+}
+
 NetworkAnalysisResult runNetworkAnalysis(const Circuit& circuit) {
     if (circuit.level() == CellLevel::Circuit) return sweepCircuit(circuit);
     NetworkAnalysisResult result;
@@ -98,18 +111,14 @@ NetworkAnalysisResult runNetworkAnalysis(const Circuit& circuit) {
         if (analyzer->kind() != Block::Kind::Analyzer) continue;
         anyAnalyzer = true;
 
-        // The signal enters the device from port 1 or, if the analyzer is wired the other way round, from port 2.
-        const Pin port1{analyzer->id(), true, 0}, port2{analyzer->id(), false, 0};
-        std::vector<Hop> path = findPath(circuit, port1, port2);
-        const bool reversed = path.empty();
-        if (reversed) path = findPath(circuit, port2, port1);
-        if (path.empty()) {
-            result.log << analyzer->name() + ": no path between its ports; wire one to an input and the other to an output of the device";
+        DevicePath path;
+        try {
+            path = findDevicePath(circuit, analyzer->id());
+        } catch (const std::exception& error) {
+            result.log << analyzer->name() + ": " + error.what();
             continue;
         }
-        QStringList names;
-        for (const Hop& h : path) names << h.block->name();
-        result.log << analyzer->name() + ": DUT = " + names.join(" → ") + (reversed ? " (port 2 at the input, port 1 at the output)" : "");
+        result.log << analyzer->name() + ": DUT = " + path.description();
 
         const double start = analyzer->number("startMHz") * 1e6;
         const double stop = analyzer->number("stopMHz") * 1e6;
@@ -127,11 +136,11 @@ NetworkAnalysisResult runNetworkAnalysis(const Circuit& circuit) {
                 const double f0 = start + (stop - start) * i / (points - 1);
                 double f = f0;  // frequency at the input of the current block
                 TwoPort total = TwoPort::thru();
-                for (const Hop& h : path) {
+                for (const Hop& h : path.hops) {
                     total = cascade(total, h.block->twoPortBetween(f, h.inPort, h.outPort));
                     f = h.block->translatedFrequency(f);
                 }
-                if (reversed) sweep.append(f0, {total.s22, total.s21, total.s12, total.s11});
+                if (path.reversed) sweep.append(f0, {total.s22, total.s21, total.s12, total.s11});
                 else sweep.append(f0, {total.s11, total.s12, total.s21, total.s22});
             }
         } catch (const std::exception& e) {
@@ -140,7 +149,8 @@ NetworkAnalysisResult runNetworkAnalysis(const Circuit& circuit) {
         }
         result.sweeps.push_back(std::move(sweep));
     }
-    if (!anyAnalyzer) result.log << "No Network Analyzer block in this cell.";
+    const bool otherInstrument = std::any_of(circuit.blocks().begin(), circuit.blocks().end(), [](const auto& b) { return b->isTwoPortInstrument(); });
+    if (!anyAnalyzer && !otherInstrument) result.log << "No Network Analyzer block in this cell.";
     return result;
 }
 

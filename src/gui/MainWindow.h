@@ -12,7 +12,9 @@
 ///   * "Spectrum N": scope traces, channel power / ACLR. Every Scope chooses its
 ///     default display in its properties;
 ///   * "Network N": S-parameters (magnitude, phase, Smith chart); every Network
-///     Analyzer chooses its default display.
+///     Analyzer chooses its default display;
+///   * "Noise N": noise figure, gain and noise temperature of the Noise Figure
+///     Analyzers. They are run together with the network analyzers.
 /// Running an analysis opens the displays that have something to show; the
 /// Displays menu opens, closes and adds displays. Their settings belong to the
 /// cell (Project::Cell::displays) and are saved with the project.
@@ -29,6 +31,7 @@
 
 #include "core/CascadeAnalysis.h"
 #include "core/NetworkAnalysis.h"
+#include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "core/Simulator.h"
 #include "dsp/Spectrum.h"
@@ -80,7 +83,7 @@ private slots:
     void onBlockActivated(rf::Block* block);  ///< Double click: opens the cell behind a Circuit Cell block.
     // Analysis
     void runSimulation();       ///< Time-domain run of the current cell (F5).
-    void runNetworkAnalysis();  ///< S-parameter sweep of the current cell (F6).
+    void runNetworkAnalysis();  ///< S-parameter and noise figure sweeps of the current cell (F6).
     /// A structural edit (block added/removed, wire made/removed).
     void onCircuitEdited();
     /// A block name or parameter changed; `key` says which ("name" for the name).
@@ -104,6 +107,7 @@ private:
         SimulationResult result;
         std::map<int, Spectrum> spectra;  ///< Scope block id -> spectrum.
         NetworkAnalysisResult network;
+        NoiseAnalysisResult noise;
         QString log;
         RunKind lastRun = RunKind::None;
         bool needsFit = true;  ///< Zoom the schematic to fit the first time it is shown.

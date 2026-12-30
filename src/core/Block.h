@@ -58,7 +58,7 @@ class Block {
 public:
     /// \brief Selects the symbol and colour drawn in the schematic and ribbon.
     enum class Kind {
-        Source, Amplifier, Attenuator, Filter, Scope, Line, Tilt, Analyzer,
+        Source, Amplifier, Attenuator, Filter, Scope, Line, Tilt, Analyzer, NoiseAnalyzer,
         Splitter, Combiner, Coupler, Diplexer, Isolator, Mixer, QuadratureMixer, IqCombiner,
         Antenna, PathLoss, Adc, Cell,
         // Circuit-level cells:
@@ -94,9 +94,11 @@ public:
     virtual QString summary() const = 0;
     /// Level of the cells in which the block can be placed.
     virtual CellLevel level() const { return CellLevel::System; }
-    /// Whether BlockFactory offers a Touchstone file in place of the block's model. The analyzer
-    /// has none: it is the instrument that measures the S-parameters.
-    virtual bool acceptsSParameterFile() const { return hasInput() && kind() != Kind::Analyzer; }
+    /// Whether BlockFactory offers a Touchstone file in place of the block's model. The
+    /// network and noise figure analyzers have none: they are the instruments.
+    virtual bool acceptsSParameterFile() const { return hasInput() && !isTwoPortInstrument(); }
+    /// An instrument that measures the device between its two ports; they can be wired to inputs and to outputs.
+    bool isTwoPortInstrument() const { return kind() == Kind::Analyzer || kind() == Kind::NoiseAnalyzer; }
     /// Gives the block access to the project's circuit-level cells (called when it joins a circuit).
     virtual void setCellLibrary(const CellLibrary* /*library*/) {}
     /// Updates choices that depend on the rest of the project (called before the block is edited).
@@ -128,6 +130,8 @@ public:
     virtual std::vector<Signal> processPorts(const std::vector<const Signal*>& inputs, QStringList& log) const;
 
     // ---- Small-signal behaviour ----------------------------------------
+    /// Whether the block has no source of noise other than its loss.
+    virtual bool isPassive() const { return false; }
     /// \brief S-parameters of the path input 0 -> output 0 at an absolute frequency
     /// (from the Touchstone file if selected, else from the model).
     TwoPort twoPort(double freqHz) const { return twoPortBetween(freqHz, 0, 0); }
@@ -141,6 +145,10 @@ public:
     /// \brief Noise figure used to inject noise in the time-domain run. Equals
     /// noiseFigureDb() unless a block handles its noise itself (antenna, path loss).
     virtual double injectedNoiseFigureDb(double centerFreqHz) const { return noiseFigureDb(centerFreqHz); }
+    /// \brief Noise figure of the path inputPort -> outputPort as an instrument with matched ports measures it
+    /// (other ports end in matched loads at 290 K). A passive block at 290 K gives out as much noise as it
+    /// receives, so its noise figure is its loss at that frequency, also outside the passband of a filter.
+    virtual double measuredNoiseFigureDb(double freqHz, int inputPort, int outputPort) const;
     /// \brief Data for the cascade (Friis) analysis; the default derives the
     /// gain from twoPortBetween() and the noise figure from noiseFigureDb().
     virtual StageSpec stageSpec(double centerFreqHz) const;

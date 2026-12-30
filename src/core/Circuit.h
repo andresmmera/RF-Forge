@@ -10,7 +10,7 @@
 ///   * a wire goes from an output port to an input port of two different blocks;
 ///   * an input port accepts at most one wire;
 ///   * an output port may feed several wires (ideal, lossless junction);
-///   * the two ports of a network analyzer measure, so each of them can also be wired to a port
+///   * the two ports of a network or noise figure analyzer measure, so each of them can also be wired to a port
 ///     of its own side (output to output, input to input), with one wire. No signal flows there.
 /// In a circuit-level schematic the wires join pins without direction, so any pins of two
 /// different blocks can be connected, with any number of wires per pin (canJoin).
@@ -35,7 +35,7 @@ struct Pin {
 };
 
 /// \brief One wire. It goes from an output to an input port, except in circuit-level schematics
-/// and at a network analyzer, where the two flags tell the side of each pin.
+/// and at a network or noise figure analyzer, where the two flags tell the side of each pin.
 struct Connection {
     int id = 0;
     int fromBlock = 0;  ///< Block whose output drives the wire.

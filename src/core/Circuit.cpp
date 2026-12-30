@@ -77,7 +77,7 @@ bool Circuit::canJoin(const Pin& a, const Pin& b) const {
         });
     }
     if ((!a.isOutput && isUsed(a)) || (!b.isOutput && isUsed(b))) return false;  // an input accepts a single wire
-    auto isAnalyzer = [&](const Pin& pin) { return block(pin.block)->kind() == Block::Kind::Analyzer; };
+    auto isAnalyzer = [&](const Pin& pin) { return block(pin.block)->isTwoPortInstrument(); };
     if (a.isOutput == b.isOutput) {  // only an analyzer, with a port that has no other wire
         return isAnalyzer(a) != isAnalyzer(b) && !isUsed(isAnalyzer(a) ? a : b);
     }
@@ -91,7 +91,7 @@ const Connection* Circuit::join(const Pin& a, const Pin& b) {
     if (!canJoin(a, b)) return nullptr;
     Pin from = a, to = b;
     if (level_ == CellLevel::System) {  // from the output; between equal sides, away from the block's output or into its input
-        const bool startsAtAnalyzer = block(a.block)->kind() == Block::Kind::Analyzer;
+        const bool startsAtAnalyzer = block(a.block)->isTwoPortInstrument();
         if (a.isOutput != b.isOutput ? b.isOutput : startsAtAnalyzer == a.isOutput) std::swap(from, to);
     }
     connections_.push_back({nextConnectionId_++, from.block, from.index, to.block, to.index, !from.isOutput, to.isOutput});

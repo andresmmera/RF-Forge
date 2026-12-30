@@ -118,6 +118,11 @@ double CellBlock::noiseFigureDb(double centerFreqHz) const {
     return std::max(0.0, -10.0 * std::log10(std::max(available, 1e-20)));
 }
 
+bool CellBlock::isPassive() const {
+    const NonlinearElement* n = nonlinearElement(circuit());
+    return !(n && n->hasNoiseFigure());
+}
+
 StageSpec CellBlock::stageSpec(double centerFreqHz) const {
     StageSpec s = Block::stageSpec(centerFreqHz);
     if (const NonlinearElement* n = nonlinearElement(circuit()); n && n->isNonlinear()) {

@@ -48,6 +48,7 @@
 #include "gui/PropertyEditor.h"
 #include "gui/ReportExporter.h"
 #include "gui/Ribbon.h"
+#include "gui/NoiseView.h"
 #include "gui/SParamView.h"
 #include "gui/SchematicScene.h"
 #include "gui/SchematicView.h"
@@ -67,6 +68,7 @@ QColor traceColor(int blockId) {
 
 const char* const kSpectrum = "Spectrum";  ///< First word of every display name: selects its type.
 const char* const kNetwork = "Network";
+const char* const kNoise = "Noise";
 
 const char* const kOpenFilter = "RF project (*.rfproj *.rfsim)";
 const char* const kSaveFilter = "RF project (*.rfproj)";
@@ -242,8 +244,8 @@ void MainWindow::createActions() {
     toolbar->addSeparator();
     runSpectrumAction_ = addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true);
     runSpectrumAction_->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
-    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
-    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks"));
+    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
+    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure for its Noise Figure Analyzers"));
     for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
     autoRunAction_->setCheckable(true);
@@ -252,7 +254,7 @@ void MainWindow::createActions() {
     toolbar->addAction(autoRunAction_);
     auto* displaysButton = new QToolButton;
     displaysButton->setText(tr("Displays"));
-    displaysButton->setToolTip(tr("Open, close or add spectrum and network displays"));
+    displaysButton->setToolTip(tr("Open, close or add spectrum, network and noise displays"));
     displaysButton->setMenu(displaysMenu_);
     displaysButton->setPopupMode(QToolButton::InstantPopup);
     toolbar->addWidget(displaysButton);
@@ -570,23 +572,25 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
     if (!v) return;
     QApplication::setOverrideCursor(Qt::WaitCursor);
     v->network = rf::runNetworkAnalysis(v->scene->circuit());
+    v->noise = rf::runNoiseAnalysis(v->scene->circuit());
     v->circuitRevision = circuitRevision_;
     QApplication::restoreOverrideCursor();
     v->lastRun = RunKind::Network;
 
-    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + v->network.log.join('\n');
+    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log).join('\n');
     logView_->setPlainText(v->log);
     updateDisplays();
+    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty();
     if (interactive) {
-        if (v->network.sweeps.empty()) {  // the log says why
+        if (!done) {  // the log says why
             logDock_->show();
             logDock_->raise();
-        } else {
-            openDisplaysWithTraces(kNetwork);
         }
+        if (!v->noise.sweeps.empty()) openDisplaysWithTraces(kNoise);
+        if (!v->network.sweeps.empty()) openDisplaysWithTraces(kNetwork);
     }
-    statusBar()->showMessage(v->network.sweeps.empty() ? tr("No S-parameters: see the Log window")
-                                                       : (interactive ? tr("Network analysis finished") : tr("S-parameters updated automatically")), 4000);
+    statusBar()->showMessage(!done ? tr("No result: see the Log window")
+                                   : (interactive ? tr("Network analysis finished") : tr("Network analysis updated automatically")), 4000);
 }
 
 void MainWindow::recomputeSpectra() {
@@ -608,11 +612,11 @@ std::set<QString> MainWindow::displayNames() {
     if (v->scene->circuit().level() == CellLevel::Circuit) names.erase(QString(kSpectrum) + " 1");
     for (const auto& block : v->scene->circuit().blocks()) {
         if (const auto* scope = dynamic_cast<const ScopeBlock*>(block.get())) names.insert(scope->displayName());
-        else if (block->kind() == Block::Kind::Analyzer) names.insert(block->text("display"));
+        else if (block->isTwoPortInstrument()) names.insert(block->text("display"));
     }
     for (auto it = shownCell_->displays.constBegin(); it != shownCell_->displays.constEnd(); ++it) {
         const QJsonObject state = it.value().toObject();
-        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork);
+        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork) || it.key().startsWith(kNoise);
         const bool live = displays_.count(it.key());  // then the window knows better than the stored state
         if (known && (state["added"].toBool() || (!live && hasOwnTraces(state)))) names.insert(it.key());
     }
@@ -626,6 +630,7 @@ std::set<QString> MainWindow::displayNames() {
 std::unique_ptr<InstrumentDisplay> MainWindow::createDisplay(const QString& name, const Project::Cell& cell) const {
     std::unique_ptr<InstrumentDisplay> window;
     if (name.startsWith(kNetwork)) window = std::make_unique<SParamView>();
+    else if (name.startsWith(kNoise)) window = std::make_unique<NoiseView>();
     else window = std::make_unique<SpectrumDisplay>(project_.settings.value("rangeDb").toDouble(100));
     window->setObjectName(name);
     window->setState(cell.displays.value(name).toObject());
@@ -836,6 +841,9 @@ void MainWindow::populateDisplaysMenu() {
         displaysMenu_->addAction(tr("New &spectrum display"), this, [this] { addDisplay(kSpectrum); });
     }
     displaysMenu_->addAction(tr("New &network display"), this, [this] { addDisplay(kNetwork); });
+    if (scene && scene->circuit().level() == CellLevel::System) {
+        displaysMenu_->addAction(tr("New n&oise figure display"), this, [this] { addDisplay(kNoise); });
+    }
     displaysMenu_->addSeparator();
     displaysMenu_->addAction(tr("&Bring all to front"), this, [this] {
         for (const auto& [name, window] : displays_) {
@@ -871,6 +879,13 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
             if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
         }
         network->setSources(sources);
+    } else if (auto* noise = qobject_cast<NoiseView*>(&window)) {
+        std::vector<NoiseView::Source> sources;
+        for (const NoiseSweep& sweep : v.noise.sweeps) {
+            const Block* analyzer = circuit.block(sweep.analyzerId);
+            if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
+        }
+        noise->setSources(sources);
     } else if (auto* spectrum = qobject_cast<SpectrumDisplay*>(&window)) {
         QVector<SpectrumDisplay::Source> sources;
         for (const auto& block : circuit.blocks()) {
@@ -1049,20 +1064,23 @@ bool MainWindow::exportReportTo(const QString& path, QString* error) {
         CellView& v = views_[static_cast<std::size_t>(i)];
         v.scene->refreshBlocks();
         Circuit& circuit = project_.cell(i).circuit;
-        bool hasScope = false, hasAnalyzer = false;
+        bool hasScope = false, hasAnalyzer = false, hasNoiseAnalyzer = false;
         for (const auto& b : circuit.blocks()) {
             hasScope = hasScope || b->kind() == Block::Kind::Scope;
             hasAnalyzer = hasAnalyzer || b->kind() == Block::Kind::Analyzer;
+            hasNoiseAnalyzer = hasNoiseAnalyzer || b->kind() == Block::Kind::NoiseAnalyzer;
         }
         const bool outdated = isOutdated(v);
         if (hasScope && (v.spectra.empty() || outdated)) simulateCell(v);
         if (hasAnalyzer && (v.network.sweeps.empty() || outdated)) v.network = rf::runNetworkAnalysis(circuit);
+        if (hasNoiseAnalyzer && (v.noise.sweeps.empty() || outdated)) v.noise = rf::runNoiseAnalysis(circuit);
 
         ReportCellData d;
         d.cell = &project_.cell(i);
         d.scene = v.scene;
         d.spectra = v.spectra;
         d.network = &v.network;
+        d.noise = &v.noise;
         d.cascades = analyzeCascades(circuit);
         data.push_back(std::move(d));
     }

@@ -14,6 +14,7 @@
 #include <QJsonDocument>
 
 #include "core/NetworkAnalysis.h"
+#include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "core/Simulator.h"
 
@@ -187,6 +188,23 @@ Project nrReceiver() {
     Block* m = add(sp, "Mixer", 860, 200, "Mixer (LO 3 GHz)", {{"loMHz", 3000}});
     Block* f3 = add(sp, "Filter", 1060, 200, "IF filter", bandpass(500, 120, 5, 2));
     wire(sp, v, f1); wire(sp, f1, l1); wire(sp, l1, f2); wire(sp, f2, m); wire(sp, m, f3); wire(sp, f3, v);
+
+    auto& nf = newCell(p, "Noise figure", "Receiver front-end: noise figure versus frequency",
+        "Press F6. The noise figure analyzer measures the receiver from the antenna to the IF amplifier: noise figure and gain "
+        "versus the RF frequency. Both get worse towards the edges of the channel, where the filters lose more. "
+        "Try: move the LNA in front of the band filter, or show the noise temperature.");
+    Block* a = add(nf, "Noise Figure Analyzer", 60, 460, "NF analyzer", {{"startMHz", 3420}, {"stopMHz", 3580}, {"points", 321}});
+    Block* n1 = add(nf, "Filter", 260, 200, "n78 band filter",
+                    {{"insertionLossDb", 1.2}, {"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "n78_bandpass_filter.s2p"}});
+    Block* n2 = add(nf, "Amplifier", 460, 200, "LNA",
+                    {{"gainDb", 18}, {"noiseFigureDb", 1.4}, {"op1dBDbm", 12}, {"oip3Dbm", 24},
+                     {"sparamSource", "Touchstone file"}, {"sparamFile", QString(kTouchstoneDir) + "lna_3p5ghz.s2p"}});
+    Block* n3 = add(nf, "Filter", 660, 200, "Image reject filter", bandpass(3500, 200, 4, 1.5));
+    Block* n4 = add(nf, "Mixer", 860, 200, "Mixer (LO 3 GHz)",
+                    {{"loMHz", 3000}, {"conversionGainDb", -7}, {"noiseFigureDb", 8}, {"ip1dBDbm", 0}, {"iip3Dbm", 10}});
+    Block* n5 = add(nf, "Filter", 1060, 200, "IF filter", bandpass(500, 120, 5, 2));
+    Block* n6 = add(nf, "Amplifier", 1260, 200, "IF amplifier", amp(25, 4, 15, 28));
+    wire(nf, a, n1); wire(nf, n1, n2); wire(nf, n2, n3); wire(nf, n3, n4); wire(nf, n4, n5); wire(nf, n5, n6); wire(nf, n6, a);
     return p;
 }
 
@@ -912,7 +930,8 @@ int main(int argc, char** argv) {
         for (int i = 0; i < check.cellCount(); ++i) {
             const SimulationResult sim = runSimulation(check.cell(i).circuit);
             const NetworkAnalysisResult net = runNetworkAnalysis(check.cell(i).circuit);
-            for (const QString& line : sim.log + net.log) {
+            const NoiseAnalysisResult noise = runNoiseAnalysis(check.cell(i).circuit);
+            for (const QString& line : sim.log + net.log + noise.log) {
                 if (line.contains("ERROR")) { std::fprintf(stderr, "%s / %s: %s\n", qPrintable(name), qPrintable(check.cell(i).name), qPrintable(line)); ++errors; }
             }
         }

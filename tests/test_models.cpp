@@ -21,6 +21,7 @@
 #include "blocks/SourceBlock.h"
 #include "core/Circuit.h"
 #include "core/NetworkAnalysis.h"
+#include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "dsp/ChannelMeasurement.h"
 #include "core/Simulator.h"
@@ -812,6 +813,79 @@ static void testCascade() {
     CHECK_NEAR(results.front().inputNoiseDbmPerHz, -174.0 + 5.09, 0.06, "Cascade: input noise floor");
 }
 
+static void testNoiseFigureAnalyzer() {
+    // Pad, LNA, mixer and IF amplifier between two ports; returns the last block.
+    auto receiver = [](Circuit& c, const Pin& from) {
+        Block* pad = c.addBlock("Attenuator", {});
+        Block* lna = c.addBlock("Amplifier", {});
+        Block* mixer = c.addBlock("Mixer", {});
+        Block* ifa = c.addBlock("Amplifier", {});
+        pad->setParameter("lossDb", 3.0);
+        lna->setParameter("gainDb", 12.0);
+        lna->setParameter("noiseFigureDb", 2.0);
+        mixer->setParameter("noiseFigureDb", 9.0);
+        ifa->setParameter("noiseFigureDb", 6.0);
+        c.join(from, {pad->id(), false, 0});
+        c.connect(pad->id(), lna->id());
+        c.connect(lna->id(), mixer->id());
+        c.connect(mixer->id(), ifa->id());
+        return Pin{ifa->id(), true, 0};
+    };
+    auto db = [](double x) { return std::pow(10.0, x / 10.0); };
+    const double friis = 3.0 + 10 * std::log10(db(2) + (db(9) - 1) / db(12) + (db(6) - 1) / db(12 - 7));
+
+    for (const bool swapped : {false, true}) {
+        Circuit c;
+        Block* nfa = c.addBlock("Noise Figure Analyzer", {});
+        const Pin port1{nfa->id(), true, 0}, port2{nfa->id(), false, 0};
+        const Pin out = receiver(c, swapped ? port2 : port1);
+        CHECK_NEAR(c.join(out, swapped ? port1 : port2) ? 1 : 0, 1, 0, "The noise figure analyzer is wired in either direction");
+        const NoiseAnalysisResult r = runNoiseAnalysis(c);
+        CHECK_NEAR(r.sweeps.size() == 1 && r.sweeps[0].freqHz.size() == 201 ? 1 : 0, 1, 0, "One noise sweep");
+        CHECK_NEAR(r.sweeps[0].noiseFigureDb[100], friis, 1e-6, "Measured noise figure = Friis formula");
+        CHECK_NEAR(r.sweeps[0].gainDb[100], -3.0 + 12 - 7 + 20, 1e-6, "Measured gain");
+        CHECK_NEAR(runNetworkAnalysis(c).log.isEmpty() ? 1 : 0, 1, 0, "No complaint about a missing network analyzer");
+    }
+    {   // The same receiver in the time domain and in the cascade table.
+        Circuit c;
+        Block* s = c.addBlock("Source", {});
+        s->setParameter("mode", "Two-tone");
+        s->setParameter("centerMHz", 2140.0);
+        s->setParameter("tonePowerDbm", -150.0);
+        const Pin out = receiver(c, {s->id(), true, 0});
+        Block* scope = c.addBlock("Scope", {});
+        const int wire = c.join(out, {scope->id(), false, 0})->id;
+        const Signal signal = runSimulation(c).connectionSignals.at(wire);
+        CHECK_NEAR(signal.averagePowerDbm() - 22.0 - wattsToDbm(kT0 * signal.sampleRateHz), friis, 0.05, "Simulated noise agrees with the noise figure analyzer");
+        CHECK_NEAR(analyzeCascades(c).front().stages.back().cumNoiseFigureDb, friis, 1e-6, "... and so does the cascade table");
+    }
+    // One block between the ports, seen from output `port`.
+    auto measure = [](const char* type, int port, double startMHz, double stopMHz, const std::vector<std::pair<const char*, QVariant>>& parameters) {
+        Circuit c;
+        Block* nfa = c.addBlock("Noise Figure Analyzer", {});
+        nfa->setParameter("startMHz", startMHz);
+        nfa->setParameter("stopMHz", stopMHz);
+        nfa->setParameter("points", 2);
+        Block* b = c.addBlock(type, {});
+        for (const auto& [key, value] : parameters) b->setParameter(key, value);
+        c.connect(nfa->id(), b->id());
+        c.connect(b->id(), port, nfa->id(), 0);
+        return runNoiseAnalysis(c).sweeps.at(0);
+    };
+    const NoiseSweep filter = measure("Filter", 0, 2140, 2180, {{"insertionLossDb", 1.0}});
+    CHECK_NEAR(filter.noiseFigureDb[0], 1.0, 0.01, "Filter: noise figure = insertion loss in the passband");
+    CHECK_NEAR(filter.noiseFigureDb[1], -filter.gainDb[1], 1e-9, "... and = attenuation outside it");
+    CHECK_NEAR(measure("Splitter", 1, 2100, 2200, {}).noiseFigureDb[0], 3.31, 0.01, "Splitter: noise figure = loss of the path");
+    CHECK_NEAR(measure("Coupler", 1, 2100, 2200, {}).noiseFigureDb[0], 20.0, 0.01, "Coupler: noise figure of the coupled path");
+    CHECK_NEAR(measure("Tilt", 0, 2100, 2200, {{"gainStopDb", 5.0}}).noiseFigureDb[0], 0.0, 1e-9, "Passive blocks never have a negative noise figure");
+    CHECK_NEAR(noiseTemperatureK(3.0103), 290.0, 0.01, "3 dB is a noise temperature of 290 K");
+
+    Circuit open;
+    open.addBlock("Noise Figure Analyzer", {});
+    const NoiseAnalysisResult none = runNoiseAnalysis(open);
+    CHECK_NEAR(none.sweeps.empty() && none.log.join(' ').contains("no path") ? 1 : 0, 1, 0, "An unconnected analyzer is reported");
+}
+
 static void testNetworkWithSplitterAndFile() {
     Circuit c;
     Block* vna = c.addBlock("Network Analyzer", {});
@@ -863,8 +937,9 @@ static void testExamples() {
         for (int i = 0; ok && i < project.cellCount(); ++i) {
             const SimulationResult sim = runSimulation(project.cell(i).circuit);
             const NetworkAnalysisResult net = runNetworkAnalysis(project.cell(i).circuit);
-            for (const QString& line : sim.log + net.log) errors += line.contains("ERROR") || line.contains("no path");
-            produced += static_cast<int>(sim.connectionSignals.size() + net.sweeps.size());
+            const NoiseAnalysisResult noise = runNoiseAnalysis(project.cell(i).circuit);
+            for (const QString& line : sim.log + net.log + noise.log) errors += line.contains("ERROR") || line.contains("no path");
+            produced += static_cast<int>(sim.connectionSignals.size() + net.sweeps.size() + noise.sweeps.size());
         }
         CHECK_NEAR(ok && errors == 0 && produced > 0 ? 1 : 0, 1, 0, qPrintable("Example runs cleanly: " + name));
     }
@@ -1088,6 +1163,7 @@ int main() {
     testPropagation();
     testAdc();
     testCascade();
+    testNoiseFigureAnalyzer();
     testNetworkWithSplitterAndFile();
     testSheetAndProjectPorts();
     testChannelPowerAndAclr();

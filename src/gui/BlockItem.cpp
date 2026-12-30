@@ -17,7 +17,7 @@ PortItem::PortItem(BlockItem* owner, bool isOutput, int index)
       owner_(owner),
       isOutput_(isOutput),
       index_(index) {
-    const bool anySide = owner->block()->kind() == Block::Kind::Analyzer;  // it can be wired to inputs and to outputs
+    const bool anySide = owner->block()->isTwoPortInstrument();  // it can be wired to inputs and to outputs
     setBrush(anySide ? QColor("#8e44ad") : isOutput ? QColor("#27ae60") : QColor("#2980b9"));
     setPen(QPen(Qt::black, 1.0));
     setZValue(2);
@@ -25,7 +25,7 @@ PortItem::PortItem(BlockItem* owner, bool isOutput, int index)
 
 void PortItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
     QGraphicsEllipseItem::paint(painter, option, widget);
-    if (owner_->block()->kind() != Block::Kind::Analyzer) return;
+    if (!owner_->block()->isTwoPortInstrument()) return;
     painter->setFont(pixelFont(10, true));
     painter->setPen(Qt::white);
     painter->drawText(rect(), Qt::AlignCenter, isOutput_ ? "1" : "2");

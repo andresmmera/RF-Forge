@@ -29,8 +29,8 @@ FilterBlock::FilterBlock(int id) : Block(id) {
                                    {kBandPass, kLowPass, kHighPass, kBandStop}, kBandPass));
     addParameter(Parameter::choice("approximation", "Approximation (mask)",
                                    {kButterworth, kChebyshev1, kChebyshev2, kElliptic}, kButterworth));
-    addParameter(Parameter::number("centerMHz", "Center / cutoff (edge)", "MHz", 2140.0, 0.001, 100000.0));
-    addParameter(Parameter::number("bandwidthMHz", "Bandwidth (-3 dB / ripple edge / stop edge)", "MHz", 40.0, 0.001, 100000.0));
+    addParameter(Parameter::number("centerMHz", "Center / cutoff (edge)", "MHz", 2140.0, 0.001, 100000.0, 4));
+    addParameter(Parameter::number("bandwidthMHz", "Bandwidth (-3 dB / ripple edge / stop edge)", "MHz", 40.0, 0.0001, 100000.0, 4));
     addParameter(Parameter::number("order", "Order", "", 4, 1, 20, 0));
     addParameter(Parameter::number("rippleDb", "Passband ripple", "dB", 0.5, 0.01, 3.0, 2));
     addParameter(Parameter::number("stopbandDb", "Stopband attenuation", "dB", 40.0, 10.0, 120.0, 1));
@@ -56,8 +56,8 @@ QString FilterBlock::summary() const {
     return QString("%1 %2, order %3\n%4 MHz%5, IL %6 dB")
         .arg(text("approximation"), r)
         .arg(static_cast<int>(number("order")))
-        .arg(number("centerMHz"), 0, 'f', 1)
-        .arg(hasBandwidth ? QString(" / BW %1").arg(number("bandwidthMHz"), 0, 'f', 1) : QString())
+        .arg(number("centerMHz"), 0, 'g', 6)
+        .arg(hasBandwidth ? QString(" / BW %1").arg(number("bandwidthMHz"), 0, 'g', 6) : QString())
         .arg(number("insertionLossDb"), 0, 'f', 1);
 }
 

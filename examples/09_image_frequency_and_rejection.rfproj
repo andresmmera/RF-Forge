@@ -298,7 +298,7 @@
             "name": "No image filter",
             "sheet": {
                 "author": "RF-Forge",
-                "comment": "Press F5. The wanted LTE signal (-70 dBm at 3500 MHz) and an interferer 20 dB stronger at the image frequency 2500 MHz (LO 3000 MHz - IF 500 MHz) enter the receiver together. The mixer converts |f - LO|: both land on the 500 MHz IF. Spectrum 2 (IF output) shows one signal, and its power is that of the interferer; the wanted signal is buried 20 dB below. Spectrum 1 shows the two inputs; Spectrum 3 each source alone. Nothing before the mixer can tell them apart afterwards.",
+                "comment": "Press F5. The wanted LTE signal (-70 dBm at 3500 MHz) and an interferer 20 dB stronger at the image frequency 2500 MHz (LO 3000 MHz - IF 500 MHz) enter the receiver together. The mixer converts |f - LO|: both land on the 500 MHz IF. Spectrum 2 (IF output) shows one signal, and its power is that of the interferer; the wanted signal is buried 20 dB below. Spectrum 1 shows the two inputs; Spectrum 3 each source alone. Nothing after the mixer can tell them apart.",
                 "company": "RF-Forge - examples",
                 "date": "2026-12-28",
                 "revision": "1.0",

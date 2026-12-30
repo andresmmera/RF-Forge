@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QInputDialog>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -34,6 +35,7 @@
 #include "dsp/ChannelMeasurement.h"
 #include "gui/BlockItem.h"
 #include "gui/CascadePanel.h"
+#include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
@@ -87,6 +89,7 @@ MainWindow::~MainWindow() {
         delete v.scene;
     }
     for (auto& [name, window] : displays_) delete window;  // top-level windows: no parent deletes them
+    delete examples_;
 }
 
 // ---- UI construction --------------------------------------------------------
@@ -198,8 +201,6 @@ void MainWindow::createActions() {
     };
     addAction(file, tr("&New project"), QKeySequence::New, &MainWindow::newProject, true);
     addAction(file, tr("&Open project…"), QKeySequence::Open, &MainWindow::openProject, true);
-    examplesMenu_ = file->addMenu(tr("Open e&xample"));
-    populateExamplesMenu();
     addAction(file, tr("&Save project"), QKeySequence::Save, &MainWindow::saveProject, true);
     file->addAction(tr("Save project &as…"), this, &MainWindow::saveProjectAs);
     file->addSeparator();
@@ -256,7 +257,11 @@ void MainWindow::createActions() {
         }
     });
 
-    addAction(help, tr("&Documentation (HTML)"), QKeySequence::HelpContents, &MainWindow::openDocumentation, false);
+    addAction(help, tr("&Documentation (HTML)"), QKeySequence::HelpContents, [this] { openDocumentation(); }, false);
+    QAction* examples = addAction(help, tr("&Examples"), QKeySequence(Qt::CTRL | Qt::Key_E), &MainWindow::showExamples, false);
+    examples->setToolTip(tr("Browse the example projects, read what they show and open them (Ctrl+E)"));
+    toolbar->insertAction(runSpectrumAction_, examples);
+    toolbar->insertSeparator(runSpectrumAction_);
     help->addAction(tr("&About"), this, &MainWindow::about);
 
     // Delete only acts while the schematic has focus, so it never steals the
@@ -291,18 +296,6 @@ void MainWindow::createActions() {
         recomputeSpectra();
         updateDisplays();
     });
-}
-
-/// Lists the example projects embedded in the executable (":/examples").
-void MainWindow::populateExamplesMenu() {
-    const QDir dir(":/examples");
-    for (const QString& name : dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name)) {
-        const QString path = dir.filePath(name);
-        QFile f(path);
-        QString title = name;
-        if (f.open(QIODevice::ReadOnly)) title = QJsonDocument::fromJson(f.readAll()).object()["name"].toString(name);
-        examplesMenu_->addAction(title, this, [this, path] { loadProjectFile(path, true); });
-    }
 }
 
 // ---- Cells ------------------------------------------------------------------------
@@ -1007,28 +1000,45 @@ bool MainWindow::exportReportTo(const QString& path, QString* error) {
 
 // ---- Help ----------------------------------------------------------------------------
 
-void MainWindow::openDocumentation() {
+void MainWindow::showExamples() {
+    if (!examples_) {
+        examples_ = new ExampleBrowser;
+        connect(examples_, &ExampleBrowser::openRequested, this, [this](const QString& example, int cell) {
+            if (!loadProjectFile(":/examples/" + example + ".rfproj", true)) return;
+            if (cell < project_.cellCount()) selectCell(cell);
+            raise();
+            activateWindow();
+        });
+        connect(examples_, &ExampleBrowser::manualRequested, this, &MainWindow::openDocumentation);
+    }
+    examples_->show();
+    examples_->raise();
+    examples_->activateWindow();
+}
+
+void MainWindow::openDocumentation(const QString& page) {
+    const QString file = "/docs/html/" + page;
     const QString appDir = QCoreApplication::applicationDirPath();
     const QStringList candidates = {
 #ifdef RFSIM_SOURCE_DIR
-        QString(RFSIM_SOURCE_DIR) + "/docs/html/index.html",
+        QString(RFSIM_SOURCE_DIR) + file,
 #endif
-        appDir + "/../docs/html/index.html", appDir + "/docs/html/index.html", appDir + "/../../docs/html/index.html",
-        QDir::currentPath() + "/docs/html/index.html"};
+        appDir + "/.." + file, appDir + file, appDir + "/../.." + file,
+        QDir::currentPath() + file};
     for (const QString& path : candidates) {
         if (QFileInfo::exists(path)) {
             QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath()));
             return;
         }
     }
-    QMessageBox::information(this, tr("Documentation"), tr("The HTML documentation (docs/html/index.html) was not found next to the program."));
+    QMessageBox::information(this, tr("Documentation"), tr("The HTML documentation (docs/html/%1) was not found next to the program.").arg(page));
 }
 
 void MainWindow::about() {
     QMessageBox::about(this, tr("About RF-Forge"),
                        tr("<b>RF-Forge</b><br>Block-diagram simulation of RF and communication systems: "
                           "spectra, noise, nonlinearity, S-parameters, link budgets.<br><br>"
-                          "Press F1 for the documentation, or open an example from File ▸ Open example."));
+                          "Press F1 for the documentation, or click Examples on the toolbar."));
 }
 
 }  // namespace rf

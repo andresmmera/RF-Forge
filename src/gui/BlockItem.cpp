@@ -178,14 +178,15 @@ void BlockItem::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) {
     p->setFont(pixelFont(10));
     p->drawText(QRectF(8, 30, kWidth - 16, height_ - 32), Qt::AlignTop | Qt::AlignLeft, block_->summary());
 
-    // Port numbers outside the body when there are several ports on a side.
+    // Port numbers outside the body when there are several ports on a side; one-letter names (I, Q) instead of them.
+    auto mark = [](const QString& name, int index) { return name.size() == 1 ? name : QString::number(index + 1); };
     p->setFont(pixelFont(9));
     p->setPen(QColor("#555"));
     for (PortItem* port : inputs_) {
-        if (inputs_.size() > 1) p->drawText(QRectF(-18, port->pos().y() - 7, 9, 14), Qt::AlignCenter, QString::number(port->index() + 1));
+        if (inputs_.size() > 1) p->drawText(QRectF(-18, port->pos().y() - 7, 9, 14), Qt::AlignCenter, mark(block_->inputName(port->index()), port->index()));
     }
     for (PortItem* port : outputs_) {
-        if (outputs_.size() > 1) p->drawText(QRectF(kWidth + 9, port->pos().y() - 7, 9, 14), Qt::AlignCenter, QString::number(port->index() + 1));
+        if (outputs_.size() > 1) p->drawText(QRectF(kWidth + 9, port->pos().y() - 7, 9, 14), Qt::AlignCenter, mark(block_->outputName(port->index()), port->index()));
     }
 }
 

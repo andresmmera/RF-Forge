@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generates the HTML documentation in docs/html.  Run:  python3 docs/tools/build_docs.py
+"""Generates the HTML documentation in docs/html and the example pages in examples/html.  Run:  python3 docs/tools/build_docs.py
 Regenerate docs/blocks.json first when blocks changed:  ./build/dump_blocks > docs/blocks.json"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
-import pages_a, pages_b, pages_c
+import examples, pages_a, pages_b, pages_c
 
 CHAPTERS = [
     ('index.html', 'Welcome', 'Start', pages_a.index),
@@ -30,3 +30,5 @@ for fn, title, group, fn_build in CHAPTERS:
     lead, body = fn_build()
     lib.write_page(fn, 'RF-Forge' if fn == 'index.html' else title, lead, body)
 print('wrote %d pages to %s' % (len(CHAPTERS), os.path.abspath(lib.OUT)))
+count = examples.write_pages({int(fn[:2]): (fn, title) for fn, title, _, _ in CHAPTERS if fn[:2].isdigit()})
+print('wrote %d pages to %s' % (count, os.path.join(os.path.abspath(examples.ROOT), 'html')))

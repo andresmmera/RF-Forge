@@ -8,6 +8,8 @@
 ///  * cumulative noise factor (Friis)  F = F1 + (F2-1)/G1 + (F3-1)/(G1 G2) + ...
 ///  * cumulative output intercept / compression (linear power, output referred)
 ///        1/P = 1/P_k + 1/(P_prev * G_k)
+/// Between a Quadrature Mixer and the I/Q Combiner the gains in the Friis formula count 3 dB more: both
+/// sides of the LO share one real signal of half the bandwidth (StageSpec::noiseFoldingDb).
 /// The frequency is tracked through mixers, so every stage is evaluated at its own
 /// input frequency.
 

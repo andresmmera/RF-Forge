@@ -27,6 +27,8 @@ QColor fillColor(Block::Kind kind) {
         case Block::Kind::Diplexer: return QColor("#d4e6f1");
         case Block::Kind::Isolator: return QColor("#f6ddcc");
         case Block::Kind::Mixer: return QColor("#fdebd0");
+        case Block::Kind::QuadratureMixer: return QColor("#fdebd0");
+        case Block::Kind::IqCombiner: return QColor("#f2f3f4");
         case Block::Kind::Antenna: return QColor("#d5f5e3");
         case Block::Kind::PathLoss: return QColor("#eaf2f8");
         case Block::Kind::Adc: return QColor("#f2f3f4");
@@ -276,6 +278,33 @@ void drawSymbol(QPainter* p, Block::Kind kind, const QRectF& r) {
             path.lineTo(c.x() + h * 0.35, c.y() + h * 0.35);
             path.moveTo(c.x() - h * 0.35, c.y() + h * 0.35);
             path.lineTo(c.x() + h * 0.35, c.y() - h * 0.35);
+            break;
+        case Block::Kind::QuadratureMixer: {  // one line in, two mixers, two lines out
+            const qreal rad = h * 0.21, x = c.x() + h * 0.1;
+            path.moveTo(r.left(), c.y());
+            path.lineTo(x - h * 0.45, c.y());
+            for (qreal y : {r.top() + rad, r.bottom() - rad}) {
+                path.moveTo(x - h * 0.45, c.y());
+                path.lineTo(x - h * 0.45, y);
+                path.lineTo(x - rad, y);
+                path.addEllipse(QPointF(x, y), rad, rad);
+                path.moveTo(x - rad * 0.7, y - rad * 0.7);
+                path.lineTo(x + rad * 0.7, y + rad * 0.7);
+                path.moveTo(x - rad * 0.7, y + rad * 0.7);
+                path.lineTo(x + rad * 0.7, y - rad * 0.7);
+                path.moveTo(x + rad, y);
+                path.lineTo(r.right(), y);
+            }
+            break;
+        }
+        case Block::Kind::IqCombiner:  // a vector in the complex plane
+            path.moveTo(c.x() - h * 0.5, r.bottom() - h * 0.2);
+            path.lineTo(c.x() + h * 0.6, r.bottom() - h * 0.2);
+            path.moveTo(c.x() - h * 0.3, r.bottom());
+            path.lineTo(c.x() - h * 0.3, r.top());
+            path.moveTo(c.x() - h * 0.3, r.bottom() - h * 0.2);
+            path.lineTo(c.x() + h * 0.35, r.top() + h * 0.15);
+            path.addEllipse(QPointF(c.x() + h * 0.35, r.top() + h * 0.15), 2, 2);
             break;
         case Block::Kind::Antenna:  // pole with a Y on top
             path.moveTo(c.x(), r.bottom());

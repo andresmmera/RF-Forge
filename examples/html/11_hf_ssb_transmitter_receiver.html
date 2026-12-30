@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>11 HF SSB transmitter and receiver (double conversion)</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Double-conversion transmitters and receivers</p>
+<h1>11 &nbsp;HF SSB transmitter and receiver (double conversion)</h1>
+<p><b>A shortwave transceiver with two intermediate frequencies, where strong neighbours matter more than noise.</b></p>
+<p>A 14.2 MHz single-sideband (SSB) voice link of 1000 km. Transmitter: 455 kHz &rarr; 45 MHz &rarr; 14.2 MHz, PA of 100 W peak envelope power (PEP), harmonic filter. Receiver: preselector, RF amplifier, 45 MHz first IF with a 15 kHz roofing filter, 455 kHz second IF with the SSB filter, 16-bit ADC. Both use the same oscillators, 59.2 and 45.455 MHz. Each oscillator is above the signal, so each mixer mirrors the spectrum and the two inversions cancel.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:11_hf_ssb_transmitter_receiver">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p><b>Why two conversions.</b> The receiver has to select a voice channel only 2.4 kHz wide, and this needs a low frequency: a 455 kHz filter. But with an IF of 455 kHz the image would be only 910 kHz from the wanted signal, and no preselector could remove it. The first IF of 45 MHz solves the problem: the image is at 59.2 + 45 = 104.2 MHz, far above the HF band. Between the two mixers a narrow <b>roofing filter</b> protects the following stages from strong stations nearby.</p>
+<p><b>The transmitter</b> uses the same oscillators in the opposite direction. Its quality is measured with two tones: their third-order products (2f<sub>1</sub> &minus; f<sub>2</sub>) are what the neighbours on the band hear as splatter. The harmonics of the PA are a separate problem. They fall outside the band, so a filter can remove them.</p>
+<p><b>The receiver</b> hears atmospheric and man-made noise that is about 35 dB above thermal noise. A receiver noise figure of 9 dB is therefore good enough, and an LNA with a lot of gain would do harm: it would only make the strong stations stronger. What counts is linearity in the stages before the roofing filter.</p>
+<p>The signal levels, the 1000 km link and the noise are typical values and not a prediction for a certain day: HF propagation changes with the hour, the season and the solar cycle.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Transmitter</h3>
+<p>Press F5. Two audio tones 1.2 kHz apart, the usual test of an SSB transmitter, leave the exciter at 455 kHz and go up to 45 MHz and then down to 14.2 MHz. The PA gives 100 W peak envelope power (47 dBm average for two tones). The graph shows the intermodulation at the PA: adjacent channel = third-order products. Try: lower both tones by 3 dB and compare.</p>
+<p><a href="open:11_hf_ssb_transmitter_receiver#0"><img src="schematic:11_hf_ssb_transmitter_receiver/0"></a></p>
+<h3>PA harmonics</h3>
+<p>Press F5. The same PA and output, simulated from 0 to 100 MHz with the real waveform, so that its harmonics appear at 28.4, 42.6 ... MHz. The harmonic filter must bring them at least 43 dB below the carrier (FCC 97.307, below 30 MHz). Try: move the cutoff of the filter to 30 MHz: the second harmonic goes through.</p>
+<p><a href="open:11_hf_ssb_transmitter_receiver#1"><img src="schematic:11_hf_ssb_transmitter_receiver/1"></a></p>
+<h3>Receiver</h3>
+<p>Press F5. The transmitter arrives by one ionospheric hop (1000 km). Two strong stations 20 and 40 kHz higher produce a third-order product exactly on the wanted channel. External noise at HF is far above the thermal noise, so the receiver needs linearity and not a low noise figure. Spectrum 1: antenna; Spectrum 2: first IF; Spectrum 3: ADC. Try: raise the interferers by 10 dB, and switch the wanted signal off (-150 dBm).</p>
+<p><a href="open:11_hf_ssb_transmitter_receiver#2"><img src="schematic:11_hf_ssb_transmitter_receiver/2"></a></p>
+<h3>Receiver noise budget</h3>
+<p>Press F5 and open the Cascade tab. The same receiver without external noise or interferers: the table shows its own gain, noise figure and OIP3 after each stage. Compare its noise figure (about 9 dB) with the external noise of the Receiver cell (35 dB): a better noise figure would not be heard. Try: set the gain of the RF amplifier to 0 dB.</p>
+<p><a href="open:11_hf_ssb_transmitter_receiver#3"><img src="schematic:11_hf_ssb_transmitter_receiver/3"></a></p>
+<h3>Receiver selectivity</h3>
+<p>Press F6. Network 1: the filters before the first mixer. Read S21 at 104.2 MHz (the image, LO 59.2 + IF 45) and at 45 MHz (a signal at the first IF). Network 2: the whole receiver, 20 kHz to each side of 14.2 MHz: the roofing filter and the SSB filter set the selectivity.</p>
+<p><a href="open:11_hf_ssb_transmitter_receiver#4"><img src="schematic:11_hf_ssb_transmitter_receiver/4"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li><i>Transmitter</i> (F5): the two test tones carry +46.8 dBm on average, about 50 dBm PEP. Each third-order product is +12.3 dBm, 31 dB below one tone. Lower the exciter by 3 dB: the output falls by 2.7 dB and the products by 7.3 dB.</li>
+<li><i>PA harmonics</i> (F5): at the PA the second harmonic (28.4 MHz) is 31 dB below the carrier and the third (42.6 MHz) 33 dB. After the harmonic filter they are 57 and 79 dB below; the United States rule for amateur transmitters asks for 43 dB (FCC 97.307).</li>
+<li><i>Receiver</i> (F5): the wanted channel has &minus;81.9 dBm at the antenna scope and the external noise &minus;104.8 dBm: SNR 23 dB, and still 23 dB at the ADC.</li>
+<li>Raise the interferers from &minus;27 to &minus;17 dBm and switch the wanted signal off (&minus;150 dBm): at the ADC the channel holds &minus;37.8 dBm instead of the &minus;46.6 dBm of noise. This is 2 &times; 14.22 &minus; 14.24 = 14.20 MHz, the third-order product of two stations that are far outside the channel. No filter after the first mixer can remove it.</li>
+<li><i>Receiver noise budget</i> (F5): the receiver alone has a noise figure of about 9 dB. The external noise, 35 dB, is what limits the SNR.</li>
+<li><i>Receiver selectivity</i> (F6): the filters before the first mixer attenuate the image at 104.2 MHz by 175 dB and a signal at 45 MHz by 96 dB (ideal filters; leakage around a real one stops near 100 dB). The complete receiver is 80 dB down 3 kHz from the channel centre.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Tune the receiver to 7.1 MHz: which oscillator changes and to what frequency, and where is the image? (Only the first, to 52.1 MHz; the image moves to 97.1 MHz and the same low-pass filter removes it.) The model has no oscillator phase noise, fading or automatic gain control. Which of them would let a strong neighbour disturb the wanted channel even with perfect linearity? (Phase noise: reciprocal mixing.)</td></tr></table>
+<h2>Read more</h2>
+<p><b>Double-conversion transmitters and receivers.</b> One intermediate frequency cannot do both jobs: a high one puts the image far away but makes a narrow filter difficult, a low one does the opposite. So the receiver uses both. At HF the first IF is <b>above</b> the whole 1.8&ndash;30 MHz band (up-conversion), and one fixed low-pass filter removes the image for every channel. The same oscillators and filters serve the transmitter in the opposite direction, which is why HF radios are transceivers.</p>
+<p>Manual (opens in the web browser): <a href="manual:05-amplifiers-nonlinearity.html">5. Amplifiers and nonlinearity</a> &nbsp;&middot;&nbsp; <a href="manual:06-noise.html">6. Noise and sensitivity</a> &nbsp;&middot;&nbsp; <a href="manual:08-frequency-conversion.html">8. Frequency conversion</a> &nbsp;&middot;&nbsp; <a href="manual:09-antennas-propagation.html">9. Antennas and propagation</a></p>
+</body></html>

@@ -58,7 +58,7 @@ void CascadePanel::setResults(const std::vector<CascadeResult>& results) {
         for (const CascadeStage& s : r.stages) {
             table_->insertRow(row);
             table_->setItem(row, 0, item(s.name, false));
-            table_->setItem(row, 1, item(QString::number(s.frequencyHz / 1e6, 'f', 1)));
+            table_->setItem(row, 1, item(QString::number(s.frequencyHz / 1e6, 'g', 8)));
             table_->setItem(row, 2, item(db(s.spec.gainDb)));
             table_->setItem(row, 3, item(db(s.spec.noiseFigureDb)));
             table_->setItem(row, 4, item(db(s.cumGainDb)));

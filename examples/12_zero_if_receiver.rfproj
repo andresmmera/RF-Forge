@@ -1,0 +1,1487 @@
+{
+    "cells": [
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Neighbour 2150 MHz",
+                        "parameters": {
+                            "centerMHz": 2150,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -57,
+                            "preset": "LTE 5 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 40,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 300
+                    },
+                    {
+                        "id": 2,
+                        "name": "Wanted channel 2140 MHz",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -82,
+                            "preset": "LTE 5 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 40,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 120
+                    },
+                    {
+                        "id": 3,
+                        "name": "Antenna: both signals",
+                        "parameters": {
+                            "excessLossDb": 0,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Band filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 60,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1.5,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 1.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 17,
+                            "op1dBDbm": 5,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "I/Q mixer (LO 2140 MHz)",
+                        "parameters": {
+                            "conversionGainDb": 5,
+                            "gainImbalanceDb": 0.5,
+                            "ifReturnLossDb": 12,
+                            "iip2Dbm": 60,
+                            "iip3Dbm": 16,
+                            "ip1dBDbm": 5,
+                            "loLeakageDbm": -65,
+                            "loMHz": 2140,
+                            "noiseFigureDb": 12,
+                            "phaseImbalanceDeg": 3,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Quadrature Mixer",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "Digital: I + jQ",
+                        "parameters": {
+                            "removeDc": "On"
+                        },
+                        "type": "I/Q Combiner",
+                        "x": 1660,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "I channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2.5,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 120
+                    },
+                    {
+                        "id": 9,
+                        "name": "I baseband amplifier",
+                        "parameters": {
+                            "gainDb": 45,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 15,
+                            "oip2Dbm": 60,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 120
+                    },
+                    {
+                        "id": 10,
+                        "name": "I ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": 10,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 120
+                    },
+                    {
+                        "id": 11,
+                        "name": "Q channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2.5,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 300
+                    },
+                    {
+                        "id": 12,
+                        "name": "Q baseband amplifier",
+                        "parameters": {
+                            "gainDb": 45,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 15,
+                            "oip2Dbm": 60,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 300
+                    },
+                    {
+                        "id": 13,
+                        "name": "Q ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": 10,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 300
+                    },
+                    {
+                        "id": 14,
+                        "name": "Scope: antenna",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 2140,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 430,
+                        "y": 460
+                    },
+                    {
+                        "id": 15,
+                        "name": "Scope: I at the mixer",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "channelReference": "Offset from window centre",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1060,
+                        "y": 460
+                    },
+                    {
+                        "id": 16,
+                        "name": "Scope: I after the filter",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "channelReference": "Offset from window centre",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1260,
+                        "y": 460
+                    },
+                    {
+                        "id": 17,
+                        "name": "Scope: I + jQ",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1860,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 1,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 16,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 17,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 420,
+                    "width": 820,
+                    "x": 60,
+                    "y": 620
+                },
+                {
+                    "display": "Spectrum 3",
+                    "height": 420,
+                    "width": 820,
+                    "x": 940,
+                    "y": 620
+                }
+            ],
+            "name": "Receiver",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. An LTE 5 MHz channel (-85 dBm) and a neighbour 10 MHz higher and 25 dB stronger. The LO is at the centre of the wanted channel, so there is no image filter and no IF: two low-pass filters select the channel. Spectrum 1: antenna; Spectrum 2: I before and after its filter (a real signal, 0 Hz on the left); Spectrum 3: I + jQ. Try: move the LO to 2150 MHz.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "Zero-IF receiver: 2140 MHz to baseband in one step"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Strong carrier 2145 MHz",
+                        "parameters": {
+                            "centerMHz": 2145,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -52,
+                            "preset": "LTE 5 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 40,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 300
+                    },
+                    {
+                        "id": 2,
+                        "name": "Weak carrier 2135 MHz",
+                        "parameters": {
+                            "centerMHz": 2135,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -82,
+                            "preset": "LTE 5 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 40,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 120
+                    },
+                    {
+                        "id": 3,
+                        "name": "Antenna: both signals",
+                        "parameters": {
+                            "excessLossDb": 0,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Band filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 60,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1.5,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 1.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 17,
+                            "op1dBDbm": 5,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "I/Q mixer (LO 2140 MHz)",
+                        "parameters": {
+                            "conversionGainDb": 5,
+                            "gainImbalanceDb": 0.5,
+                            "ifReturnLossDb": 12,
+                            "iip2Dbm": 60,
+                            "iip3Dbm": 16,
+                            "ip1dBDbm": 5,
+                            "loLeakageDbm": -65,
+                            "loMHz": 2140,
+                            "noiseFigureDb": 12,
+                            "phaseImbalanceDeg": 3,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Quadrature Mixer",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "Digital: I + jQ",
+                        "parameters": {
+                            "removeDc": "On"
+                        },
+                        "type": "I/Q Combiner",
+                        "x": 1660,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "I channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 8,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 120
+                    },
+                    {
+                        "id": 9,
+                        "name": "I baseband amplifier",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 15,
+                            "oip2Dbm": 60,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 120
+                    },
+                    {
+                        "id": 10,
+                        "name": "I ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": 10,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 120
+                    },
+                    {
+                        "id": 11,
+                        "name": "Q channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 8,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 300
+                    },
+                    {
+                        "id": 12,
+                        "name": "Q baseband amplifier",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 15,
+                            "oip2Dbm": 60,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 300
+                    },
+                    {
+                        "id": 13,
+                        "name": "Q ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": 10,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 300
+                    },
+                    {
+                        "id": 14,
+                        "name": "Scope: antenna",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 2135,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 430,
+                        "y": 460
+                    },
+                    {
+                        "id": 15,
+                        "name": "Scope: weak carrier",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": -5,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1860,
+                        "y": 120
+                    },
+                    {
+                        "id": 16,
+                        "name": "Scope: strong carrier",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 5,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1860,
+                        "y": 300
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 1,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 16,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 420,
+                    "width": 820,
+                    "x": 60,
+                    "y": 620
+                },
+                {
+                    "display": "Spectrum 3",
+                    "height": 420,
+                    "width": 820,
+                    "x": 940,
+                    "y": 620
+                }
+            ],
+            "name": "I-Q imbalance",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. One zero-IF receiver takes two carriers, 5 MHz below and above its LO, as in a base station. The strong one (2145 MHz, -55 dBm) has its image at 2135 MHz, where the weak one (-85 dBm) is. With 0.5 dB and 3 degrees of imbalance the image is 28 dB down, and still stronger than the weak carrier. Try: set both imbalances of the I/Q mixer to 0.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "Two carriers around the LO: the image of the strong one falls on the weak one"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Two tones 2155 and 2156 MHz",
+                        "parameters": {
+                            "centerMHz": 2155.5,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "Two-tone",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -10,
+                            "preset": "LTE 20 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 50,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -22,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 300
+                    },
+                    {
+                        "id": 2,
+                        "name": "Wanted channel 2140 MHz",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -82,
+                            "preset": "LTE 5 MHz",
+                            "qam": "64",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 40,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 120
+                    },
+                    {
+                        "id": 3,
+                        "name": "Antenna: both signals",
+                        "parameters": {
+                            "excessLossDb": 0,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Combiner",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "Band filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 60,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1.5,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 1.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 17,
+                            "op1dBDbm": 5,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 6,
+                        "name": "I/Q mixer (LO 2140 MHz)",
+                        "parameters": {
+                            "conversionGainDb": 5,
+                            "gainImbalanceDb": 0.5,
+                            "ifReturnLossDb": 12,
+                            "iip2Dbm": 60,
+                            "iip3Dbm": 16,
+                            "ip1dBDbm": 5,
+                            "loLeakageDbm": -65,
+                            "loMHz": 2140,
+                            "noiseFigureDb": 12,
+                            "phaseImbalanceDeg": 3,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Quadrature Mixer",
+                        "x": 860,
+                        "y": 200
+                    },
+                    {
+                        "id": 7,
+                        "name": "Digital: I + jQ",
+                        "parameters": {
+                            "removeDc": "On"
+                        },
+                        "type": "I/Q Combiner",
+                        "x": 1660,
+                        "y": 200
+                    },
+                    {
+                        "id": 8,
+                        "name": "I channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2.5,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 120
+                    },
+                    {
+                        "id": 9,
+                        "name": "I baseband amplifier",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 15,
+                            "oip2Dbm": 60,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 120
+                    },
+                    {
+                        "id": 10,
+                        "name": "I ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": 10,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 120
+                    },
+                    {
+                        "id": 11,
+                        "name": "Q channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2.5,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 1060,
+                        "y": 300
+                    },
+                    {
+                        "id": 12,
+                        "name": "Q baseband amplifier",
+                        "parameters": {
+                            "gainDb": 25,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 15,
+                            "oip2Dbm": 60,
+                            "oip3Dbm": 27,
+                            "op1dBDbm": 15,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 1260,
+                        "y": 300
+                    },
+                    {
+                        "id": 13,
+                        "name": "Q ADC",
+                        "parameters": {
+                            "bits": 12,
+                            "fullScaleDbm": 10,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "ADC",
+                        "x": 1460,
+                        "y": 300
+                    },
+                    {
+                        "id": 14,
+                        "name": "Scope: antenna",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 2140,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 1",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 430,
+                        "y": 460
+                    },
+                    {
+                        "id": 15,
+                        "name": "Scope: I at the mixer",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "Off",
+                            "channelReference": "Offset from window centre",
+                            "display": "Spectrum 2",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1060,
+                        "y": 460
+                    },
+                    {
+                        "id": 16,
+                        "name": "Scope: I + jQ",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 3",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 1860,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 8,
+                        "fromPort": 0,
+                        "to": 9,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 9,
+                        "fromPort": 0,
+                        "to": 10,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 10,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 1,
+                        "to": 11,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 11,
+                        "fromPort": 0,
+                        "to": 12,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 12,
+                        "fromPort": 0,
+                        "to": 13,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 13,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 14,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 15,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 16,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 420,
+                    "width": 820,
+                    "x": 60,
+                    "y": 620
+                },
+                {
+                    "display": "Spectrum 3",
+                    "height": 420,
+                    "width": 820,
+                    "x": 940,
+                    "y": 620
+                }
+            ],
+            "name": "DC offset and IP2",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. The wanted channel (-85 dBm) with two strong tones 15 and 16 MHz above it. The mixer turns their difference, 1 MHz, into a line inside the channel, and its own LO leakage into a DC offset. No analog filter after the mixer can remove them. Try: set Remove the DC offset to Off; lower the input IP2 of the mixer to 40 dBm.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A2",
+                "title": "What falls on 0 Hz: LO leakage and second-order distortion"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "VNA",
+                        "parameters": {
+                            "display": "Network 1",
+                            "points": 801,
+                            "startMHz": 2120,
+                            "stopMHz": 2160
+                        },
+                        "type": "Network Analyzer",
+                        "x": 60,
+                        "y": 440
+                    },
+                    {
+                        "id": 2,
+                        "name": "Band filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 60,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1.5,
+                            "order": 3,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 260,
+                        "y": 200
+                    },
+                    {
+                        "id": 3,
+                        "name": "LNA",
+                        "parameters": {
+                            "gainDb": 18,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 1.5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 17,
+                            "op1dBDbm": 5,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 460,
+                        "y": 200
+                    },
+                    {
+                        "id": 4,
+                        "name": "I/Q mixer (LO 2140 MHz)",
+                        "parameters": {
+                            "conversionGainDb": 5,
+                            "gainImbalanceDb": 0.5,
+                            "ifReturnLossDb": 12,
+                            "iip2Dbm": 60,
+                            "iip3Dbm": 16,
+                            "ip1dBDbm": 5,
+                            "loLeakageDbm": -65,
+                            "loMHz": 2140,
+                            "noiseFigureDb": 12,
+                            "phaseImbalanceDeg": 3,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Quadrature Mixer",
+                        "x": 660,
+                        "y": 200
+                    },
+                    {
+                        "id": 5,
+                        "name": "I channel filter",
+                        "parameters": {
+                            "approximation": "Chebyshev I",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2.5,
+                            "insertionLossDb": 1,
+                            "order": 5,
+                            "passbandReturnLossDb": 20,
+                            "response": "Low-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 860,
+                        "y": 200
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Receiver selectivity",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. The analyzer sweeps the RF frequency through the band filter, the LNA, the I/Q mixer and the low-pass filter of the I path. The low-pass filter becomes a band-pass filter around the LO. Compare with example 09, cell 3, where the superheterodyne receiver has two passbands. Try: change the LO frequency: the passband follows it.",
+                "company": "RF-Forge - examples",
+                "date": "2026-12-30",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "One passband, centred on the LO"
+            }
+        }
+    ],
+    "name": "Zero-IF receiver (direct conversion)",
+    "settings": {
+        "fftSize": 16384,
+        "rangeDb": 120
+    },
+    "version": 2
+}

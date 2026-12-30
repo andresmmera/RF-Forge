@@ -76,7 +76,7 @@ bool SourceBlock::isParameterVisible(const QString& key) const {
 }
 
 QString SourceBlock::summary() const {
-    const QString fc = QString("%1 MHz").arg(number("centerMHz"), 0, 'f', 1);
+    const QString fc = QString("%1 MHz").arg(number("centerMHz"), 0, 'g', 8);
     switch (mode()) {
         case Mode::Ofdm:
             return QString("%1, %2\n%3 dBm").arg(text("preset"), fc).arg(number("powerDbm"), 0, 'f', 1);

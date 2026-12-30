@@ -1,81 +1,38 @@
 import json, os
+import examples as shipped
 from lib import *
 
 def examples():
-    lead = 'Ten ready-made projects, each a small lesson. Open them from <b>File &#9656; Open example</b>, press F5 (or F6 for S-parameters), and follow the experiments.'
-    ex = [
-     ('01', 'LTE transmitter linearity (ACLR)', 'ui_transmitter_aclr.png', 'Chapters 4, 5',
-      'A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
-      ['The source scope shows ACLR 41.6 dB; at the PA output it falls to about 40.5 dB and the output channel power is +9.9 dBm (a 20 dB gain would give +10).',
-       'Set OIP3 to 25 dBm: ACLR 37.2 dB. Set it to 41 dBm: 41.3 dB: you cannot be cleaner than the input.',
-       'The band-pass filter removes the far-out skirt but not the shoulder inside its passband. Widen its bandwidth to 80 MHz and compare.',
-       'Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.'],
-      'Why does ACLR at the PA output not simply equal the PA\'s IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)'),
-     ('02', '5G NR n78 receiver front-end', 'ui_5g_receiver_cascade.png', 'Chapters 6, 8, 10',
-      'A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC.',
-      ['Cascade tab: total noise figure about 3 dB; the first filter\'s 1.2 dB and the LNA decide it.',
-       'Scope: antenna reads &minus;70 dBm; its &laquo;ACLR&raquo; of 24 dB is the SNR against the &minus;94 dBm noise floor. After the LNA the channel power is &minus;53.2 dBm.',
-       'Set the ADC to 8 bit: the quantization floor now exceeds the thermal noise.',
-       'Cell 2 (F6): S21 of the whole chain versus RF frequency; the mixer shifts the analysis to the IF filter.'],
-      'Where would you add gain to protect the ADC from clipping, and what does it do to the mixer\'s linearity (look at the cumulative OIP3)?'),
-     ('03', '5G NR downlink link budget', 'ui_propagation_models.png', 'Chapter 9',
-      'Base station (PA, filter, 17 dBi array), 3GPP UMa NLOS channel at 300 m, handset antenna with body loss, LNA. Cell 2 compares six propagation models at 200 m.',
-      ['Transmitted channel power +28.9 dBm; received &minus;78.2 dBm; noise floor &minus;94.0 dBm; SNR 15.8 dB at the antenna and 13.9 dB after the LNA.',
-       'Switch to LOS: received power &minus;50.5 dBm (SNR 40 dB). The NLOS penalty is 28 dB.',
-       'Cell 2: free space is the optimistic bound; change all distances to 1000 m and see how the models diverge.'],
-      'The PA delivers +29 dBm. How many dB of extra loss (e.g. a wall) can the link tolerate before SNR falls below 10 dB?'),
-     ('04', '5G NR n78 transmitter (up-conversion and PA ACLR)', 'ui_5g_sparams.png', 'Chapters 5, 8',
-      'A 500 MHz IF signal is up-converted with a 3 GHz LO (sum), filtered, amplified by a driver and a PA that is driven into compression, and filtered again.',
-      ['ACLR at the PA output about 35.6 dB; the output filter improves the far-out skirt.',
-       'Driver gain 20 &rarr; 14 dB: ACLR 42 dB, channel power drops from +16.1 to +10.4 dBm (6 dB back-off costs 5.7 dB of power).',
-       'Gain 10 dB: ACLR hardly improves, limited by the source\'s own 41&ndash;42 dB.'],
-      'Digital pre-distortion tries to keep ACLR while reducing back-off. What would you expect it to do to the efficiency?'),
-     ('05', 'Wi-Fi 6 (802.11ax, 80 MHz) indoor link', 'ui_satellite.png', 'Chapters 4, 9',
-      'An 80 MHz 802.11ax signal, PA, 3 dBi antennas, the 3GPP InH office channel at 15 m (NLOS) and an LNA.',
-      ['PA output +12.9 dBm with ACLR 38.7 dB; received &minus;63.1 dBm; SNR 31 dB at the antenna, 28.6 dB after the LNA.',
-       'Increase the distance until the SNR drops to 15 dB: roughly what distance do you reach? (The InH NLOS exponent is 3.83: 10 dB costs a factor 1.8 in distance.)'],
-      'Wi-Fi 6 80 MHz needs about 30 dB SNR for 1024-QAM. At what distance is that no longer available?'),
-     ('06', 'Satellite Ku-band downlink with LNB', 'ui_satellite.png', 'Chapters 6, 8, 9',
-      'A GEO satellite (44 dBm, 38 dBi) 35 786 km away, a 1.2 m dish (41 dBi, 100 K), and an LNB: LNA, image filter, 10.75 GHz mixer, IF amplifier.',
-      ['FSPL 204.9 dB (plus 2 dB rain margin); carrier &minus;83.9 dBm at the dish; noise &minus;106.0 dBm; SNR 22 dB at the dish and 20.4 dB at the IF output.',
-       'Heavy rain: set the extra loss to 12 dB: SNR 10.7 dB.',
-       'Set the dish temperature to 290 K: the noise floor rises by 4.6 dB.'],
-      'A bigger dish (3 m, +8 dB) costs more. What other change buys the same 8 dB of SNR?'),
-     ('07', 'CATV wideband downstream (real passband)', 'ui_catv.png', 'Chapters 5, 7',
-      '159 carriers (54&ndash;1002 MHz, 6 MHz grid) with the 528 MHz channel left empty, 20 dB (at 1 GHz) of coax, equalizer, line amplifier and a 2-way splitter. Cell 2 compares the coax model with a Touchstone file.',
-      ['Composite beat in the empty channel: &minus;47 dBc. OIP2 60&rarr;90 dBm: &minus;58 dBc. OIP3 41&rarr;51 dBm alone: &minus;49 dBc. Both: &minus;71 dBc. Second-order distortion dominates.',
-       'The equalizer cancels the coax tilt: compare the scopes before the cable and after the amplifier.',
-       'Home 1 and home 2 each lose 3.3 dB at the splitter.'],
-      'A push-pull amplifier cancels even-order products. Which parameter of this example would it improve?'),
-     ('08', 'RF building blocks lab', 'ui_mixer_products.png', 'Chapters 7, 8',
-      'Three cells: (1) coupler, splitter, combiner; (2) a real-passband mixer with sum and difference products and an IF filter; (3) a diplexer splitting 40 carriers into two bands.',
-      ['Cell 1: the coupled port is 20 dB down; each splitter output &minus;3.31 dB; leg B 6 dB weaker (&minus;19.6 dBm); the combined output is &minus;13.3 dBm.',
-       'Cell 2: products at 90/110 MHz and 1890/1910 MHz; the IF filter keeps 90/110.',
-       'Cell 3: 450 MHz crossover; carriers near it appear 3 dB down on both outputs.'],
-      'In cell 1 make leg B equal to leg A (0 dB pad). The combiner output rises by how many dB? Why is it not 3 dB?'),
-     ('09', 'Image frequency and image rejection', 'ui_image_no_filter.png', 'Chapter 8',
-      'A wanted LTE 5 MHz signal at 3500 MHz (&minus;70 dBm) and an interferer 20 dB stronger at the image frequency 2500 MHz (&minus;50 dBm) enter a receiver with LO = 3000 MHz and IF = 500 MHz. Cell 1 has no image filter, cell 2 has a 300 MHz wide band-pass filter before the mixer, cell 3 sweeps the receiver response with the network analyzer.',
-      ['Cell 1: the scope <i>before the LNA</i> (Spectrum 1) shows both signals, 1 GHz apart with the LO exactly between them; the scopes <i>wanted alone</i> and <i>interferer alone</i> (Spectrum 3) show &minus;70.1 and &minus;50.0 dBm. At the IF output (Spectrum 2, absolute channel position 500 MHz) there is a single signal of &minus;19.0 dBm: it is the interferer, amplified by the same gain as the wanted signal would have been (&minus;50 &minus; 3 + 18 &minus; 7 &minus; 2 + 25). The wanted signal, 20 dB weaker, is buried underneath.',
-       'Cell 2: the image filter attenuates 2500 MHz by 50 dB (and the wanted signal by its 1.5 dB insertion loss). The IF channel power falls to &minus;40.6 dBm: this is the wanted signal alone (&minus;70 &minus; 3 + 18 &minus; 1.5 &minus; 7 &minus; 2 + 25 = &minus;40.5 dBm). The interferer is now about 30 dB <i>below</i> it. The scope <i>after the image filter</i> (Spectrum 1) shows the image already gone before the mixer.',
-       'Cell 3 (F6): without the filter the receiver has two equally sensitive passbands, S21 = +9.4 dB at 3500 MHz and at 2500 MHz, mirror images around the LO. With the filter the image passband is at &minus;42.3 dB while the wanted one is at +7.8 dB: 50 dB of image rejection.'],
-      'Move the LO to 4000 MHz (high-side injection). Where is the image now, and does the filter in front of the mixer still protect the receiver? (The image is at 4500 MHz; the filter at 3500 MHz still removes it.) What happens to the spectrum of the wanted signal at the IF? (It is mirrored.)'),
-     ('10', 'Circuit-level cells: LC filter and LNA', 'ui_circuit_cell.png', 'Chapters 1, 5, 7, 10',
-      'A receiver front-end whose band filter and LNA are circuits of components. The project tree shows two system-level cells (the front-end and its S-parameter bench) and two circuit-level ones.',
-      ['Open <i>LC band-pass</i> and press F6: at 2140 MHz the insertion loss is 1.8 dB and S11 is &minus;26 dB; at 1800 MHz the loss is 24 dB. Set the Q of the inductors to 0 (lossless) and see how much of the insertion loss they cause.',
-       'Open <i>Feedback LNA</i> and press F6: the gain is 15.6 dB with S11 near &minus;26 dB, both set by the feedback resistor. Its OIP3, OIP2, OP1dB and noise figure are in the Nonlinear Parameters block.',
-       'Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell.',
-       'Change <code>gm</code> in the LNA circuit and return to <i>Front-end</i>: it is simulated again with the new gain.'],
-      'The LNA is matched when R<sub>f</sub> = g<sub>m</sub> Z<sub>0</sub>&sup2;. Halve both g<sub>m</sub> and R<sub>f</sub>: what gain do you expect, and does the match survive? (S21 = 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;2.5, 8 dB; it does.)')]
-    body = ''
-    for num, title, shot, chapters, desc, obs, question in ex:
-        body += '<h2>%s &mdash; %s</h2><p><i>Chapters: %s.</i> %s</p>' % (num, title, chapters, desc)
-        body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in obs) + '</ul>'
-        body += callout('try', 'Question', question)
+    lead = 'Twelve ready-made projects, each a small lesson, grouped by RF architecture. Click <b>Examples</b> on the toolbar to read about them inside the program and to open them, press F5 (or F6 for S-parameters), and follow the experiments.'
+    groups = shipped.groups()
+    body = '<h2>The examples by architecture</h2><p>The <b>architecture</b> of a radio is the order of its blocks and the frequencies at which it filters, amplifies and digitizes. The <b>Examples</b> window (<kbd>Ctrl</kbd>+<kbd>E</kbd>) shows the same groups and numbers as this page, with a picture of every schematic.</p>'
+    body += table(['Architecture', 'Signal path', 'Examples'],
+                  [['<b>%s</b>' % esc(g['name']), g['chain'] or '&ndash;', '<br>'.join('%s %s' % (e['num'], e['title']) for e in g['examples'])] for g in groups]
+                  + [['<b>On-frequency repeaters</b>', 'Donor antenna &rarr; one filter and amplifier chain per band &rarr; combiner &rarr; PA &rarr; service antenna', 'Multiband LTE repeater (a file, not in the Examples window)']])
+    body += """<h2>Architectures without an example</h2>
+<p>No example covers these common architectures yet. The last column says whether the present blocks are enough to draw one.</p>""" + table(['Architecture', 'Idea', 'With the present blocks'], [
+     ['Direct RF sampling receiver', 'Filter, LNA and an ADC at RF; the conversion is digital', 'Partly: the ADC accepts an RF signal, but its sampling rate and aliasing are not modelled'],
+     ['Low-IF and image-reject receivers (Hartley, Weaver)', 'I and Q paths cancel the image instead of a filter', 'Partly: with the LO beside the channel, the Quadrature Mixer and the I/Q Combiner separate the channel from its image (see the question of example 12). The analog versions need a phase shifter'],
+     ['Direct conversion (I/Q) transmitter', 'I and Q modulate the carrier directly; LO leakage and I/Q imbalance limit it', 'No: the Quadrature Mixer only converts down; needs a quadrature modulator'],
+     ['High-efficiency transmitters (Doherty, envelope tracking, outphasing, polar)', 'Keep the PA efficient at back-off', 'No: the amplifier has no efficiency or supply model'],
+     ['Phased arrays and beamforming', 'Many antennas with controlled phases', 'No: needs a phase shifter and an array; the Antenna block has only a total gain'],
+    ])
+    for g in groups:
+        body += '<h2>%s</h2><p>%s %s</p>' % (esc(g['name']), esc(g['summary']), g['about'])
+        if g['chain']: body += '<p><b>Signal path:</b> %s</p>' % g['chain']
+        for e in g['examples']:
+            chapters = ('Chapters' if len(e['chapters']) > 1 else 'Chapter') + ' ' + ', '.join(map(str, e['chapters']))
+            body += '<h3>%s &mdash; %s</h3><p><i>%s.</i> %s</p>%s' % (e['num'], e['title'], chapters, e['text'], e['how'])
+            body += '<p><b>What to look at</b></p><ul>' + ''.join('<li>%s</li>' % o for o in e['look']) + '</ul>'
+            body += callout('try', 'Question', e['question'])
+    body += '<h2>Pictures</h2>'
     body += figure(img('ui_image_no_filter.png', 'Image frequency'), 'Example 09, cell 1: without an image filter the interferer at 2500 MHz appears at the 500 MHz IF.') + figure(img('ui_image_with_filter.png', 'Image rejection'), 'Example 09, cell 2: with the image filter the IF contains only the wanted signal.') + figure(img('ui_image_sparams.png', 'Image response'), 'Example 09, cell 3: the receiver listens at 3500 MHz and at the image 2500 MHz.')
     body += figure(img('ui_mixer_products.png', 'Mixer products'), 'Example 08, cell 2: the real-passband mixer creates sum and difference products.')
     body += figure(img('ui_circuit_cell.png', 'Circuit-level cell'), 'Example 10: the circuit of the LNA with its S-parameters.')
-    body += '''<h2>Extra: multiband LTE repeater (not in the menu)</h2>
-<p>The file <code>examples/extra/multiband_lte_repeater.rfproj</code> is not listed under <i>Open example</i>: open it with <b>File &#9656; Open project</b>. It models the downlink path of a <b>two-band repeater</b> with <b>five sources</b>: three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz), each &minus;60 dBm at the donor antenna, with thermal noise.</p>
+    body += '''<h2>On-frequency repeaters</h2>
+<p>A repeater receives, amplifies and transmits again at the same frequency. Its gain is limited by the isolation between its two antennas, which this example does not model.</p>
+<h3>Extra: multiband LTE repeater (not in the Examples window)</h3>
+<p>The file <code>examples/extra/multiband_lte_repeater.rfproj</code> is not listed in the Examples window: open it with <b>File &#9656; Open project</b>. It models the downlink path of a <b>two-band repeater</b> with <b>five sources</b>: three LTE 10 MHz carriers of band 20 (796, 806, 816 MHz) and two of band 8 (930, 945 MHz), each &minus;60 dBm at the donor antenna, with thermal noise.</p>
 <ul>
 <li>Each band has its own chain: a combiner that merges the carriers (they come from different sources with different centre frequencies; the combiner resamples them onto a common window), a band filter (Chebyshev I for band 20, elliptic for band 8), an LNA, a gain-control pad and an amplifier. A band combiner, the output PA and an output filter lead to the service antenna.</li>
 <li>Three displays: <b>Spectrum 1</b> shows the PA output and the service antenna with custom channel/ACLR measurements on both band blocks (out-of-block emission); <b>Spectrum 2</b> the donor inputs; <b>Spectrum 3</b> the branch outputs. Cell 2 sweeps the S-parameters of both branches in <b>Network 1</b> and <b>Network 2</b>.</li>
@@ -98,6 +55,8 @@ NOTES = {
  'Combiner': 'N-way combiner adding its inputs, each attenuated by 10 log N dB plus excess loss. All connected inputs must have the same sample rate, centre frequency, length and representation.',
  'Coupler': 'Through and coupled outputs; coupling in dB, excess loss, return loss.',
  'Mixer': 'LO frequency, difference (down) or sum (up) conversion, conversion gain, noise figure, input P1dB and IIP3. Complex baseband: ideal single-sideband translation (spectrum mirrored when LO &gt; RF); real passband: multiplication by 2cos(2&pi;f<sub>LO</sub>t) giving all products. The network analyzer follows the frequency through the mixer.',
+ 'Quadrature Mixer': 'Two mixers with one LO, 90&deg; apart: the down-converter of a zero-IF receiver. The outputs I and Q are real signals and always go together. The conversion gain is from the RF input to each output; the noise figure is the double-sideband one. <b>Gain and phase imbalance</b> set the image rejection (the Log shows it), <b>LO leakage</b> gives the DC offset, and the <b>input IP2</b> the second-order products that fall on the baseband. The channel filter is a low-pass Filter block in each path.',
+ 'I/Q Combiner': 'Reads two real signals as one complex signal, (I + jQ)/&radic;2, as the digital part of a receiver does. Positive frequencies are above the LO, negative ones below. The scale keeps the power of one path. It can subtract the DC offset. Both inputs must be connected and have equal sample rates.',
  'Antenna': 'Gain in dBi minus pointing/polarization loss, return loss and an antenna noise temperature: with noise on, the block adds k&middot;T<sub>ant</sub>&middot;B at its terminals regardless of its gain.',
  'Path Loss': 'Radio channel: free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa/UMi/InH. Evaluated per frequency bin; an extra loss parameter covers rain, foliage and margins. The Log warns outside a model\'s validity range.',
  'Scope': 'A transparent spectrum probe connected to any output. <i>Channel / ACLR</i> integrates the wanted channel and 1&ndash;3 adjacent channels per side from presets or custom bandwidths. For real signals the offset is an absolute frequency.',
@@ -116,7 +75,7 @@ def blockref():
     lead = 'Every block, its ports and parameters. This page is generated from the program\'s own block catalog, so it always matches the code.'
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blocks.json')
     blocks = json.load(open(path))
-    body = '<p>All system-level blocks that have an input (except the network analyzer and the circuit cell) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
+    body = '<p>All system-level blocks that have an input (except the network analyzer, the circuit cell and the I/Q combiner) also have the <b>S-parameters</b> option (built-in model or Touchstone file); it is listed once here to keep the tables short.</p>'
     for b in blocks:
         ports = '%d input%s, %d output%s' % (b['inputs'], '' if b['inputs'] == 1 else 's', b['outputs'], '' if b['outputs'] == 1 else 's')
         body += '<h2 id="%s">%s</h2><p><i>%s &#9656; %s &middot; %s</i></p><p>%s</p>' % (b['type'].replace(' ', '-'), b['type'], b['tab'], b['group'], ports, NOTES.get(b['type'], b['tooltip']))
@@ -198,6 +157,7 @@ protected:
  ['Filters', 'Butterworth magnitude, zero phase', 'No group delay or in-band phase distortion; real filters add both'],
  ['Complex baseband', 'One centre frequency, one window', 'Image band, harmonics and sum products are not shown (use real passband)'],
  ['Mixer', 'Difference mode: if the simulated window contains the LO, components on both sides fold onto |f - LO| (image included); otherwise single-sideband translation. No LO phase noise, leakage or spurs beyond the real passband products', 'Reciprocal mixing and LO feedthrough are not modelled; an image outside the window does not exist. Put the interferer in the window with a combiner'],
+ ['Quadrature mixer', 'Memoryless RF port, then an ideal I/Q conversion with constant gain and phase errors; LO leakage as a constant; second-order products reach I and Q equally', 'Image rejection does not depend on the frequency; no 1/f noise, no LO phase noise, no slow change of the DC offset'],
  ['Noise', 'White, Gaussian, added per block (Friis model)', 'No 1/f noise, no phase noise'],
  ['S-parameters', 'Small signal, linear, 50 &Omega;, zero delay except the Line and Path Loss blocks', 'Amplifier S21 is the small-signal gain (no compression)'],
  ['Circuit cell in a system', 'Linear response of the circuit followed by one memoryless nonlinearity; 50 &Omega; on both sides', 'Distortion is not filtered by the output network of the circuit; mismatch between blocks appears only in the network analyzer'],
@@ -240,6 +200,7 @@ GLOSSARY = [
  ('Compression point (P1dB)', 'Output (input) power where the gain has dropped by 1 dB.'),
  ('CP (cyclic prefix)', 'Guard interval of an OFDM symbol, a copy of its end; absorbs multipath.'),
  ('CSO / CTB', 'Composite second order / composite triple beat: distortion products of many carriers.'),
+ ('DC offset', 'Constant voltage at the output of a zero-IF mixer, mostly from LO leakage mixed with itself.'),
  ('dBc, dBi, dBm', 'dB relative to the carrier, to an isotropic antenna, to 1 mW.'),
  ('EIRP', 'Equivalent isotropically radiated power: transmit power plus antenna gain.'),
  ('EVM', 'Error vector magnitude: distance of received constellation points from their ideal positions.'),
@@ -249,6 +210,7 @@ GLOSSARY = [
  ('I/Q', 'In-phase and quadrature components: the real and imaginary parts of the complex envelope.'),
  ('IF', 'Intermediate frequency of a superheterodyne radio.'),
  ('Image frequency', 'The frequency mirrored around the LO that converts to the same IF as the wanted signal.'),
+ ('Image rejection', 'How much weaker the image is received than the wanted signal; set by a filter, or by the balance of I and Q.'),
  ('Insertion loss', 'Loss of a filter or passive device in its passband.'),
  ('Intermodulation (IM2, IM3)', 'New frequencies created by nonlinearity from two or more input signals.'),
  ('IP2, IP3 (IIP, OIP)', 'Second / third-order intercept point (input / output referred): where extrapolated product and fundamental lines cross.'),
@@ -274,6 +236,7 @@ GLOSSARY = [
  ('Touchstone file', 'Text file (.sNp) with tabulated S-parameters.'),
  ('VSWR', 'Voltage standing wave ratio: (1+|&Gamma;|)/(1&minus;|&Gamma;|).'),
  ('Window (Hann)', 'Taper applied to a block before the FFT to reduce leakage.'),
+ ('Zero-IF', 'Receiver architecture with the LO at the carrier: the channel is converted directly to 0 Hz as I and Q. Also direct conversion.'),
 ]
 REFS = [
  'D. M. Pozar, <i>Microwave Engineering</i>, Wiley: S-parameters, matching, filters, noise, nonlinearity.',

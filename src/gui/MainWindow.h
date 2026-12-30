@@ -42,6 +42,7 @@ class QTimer;
 namespace rf {
 
 class CascadePanel;
+class ExampleBrowser;
 class InstrumentDisplay;
 class ProjectTree;
 class PropertyEditor;
@@ -89,7 +90,8 @@ private slots:
     /// Recomputes the cached spectrum of every scope (after Run or an FFT size change).
     void recomputeSpectra();
     // Help
-    void openDocumentation();
+    void openDocumentation(const QString& page = "index.html");
+    void showExamples();  ///< Opens the window with the example projects.
     void about();
 
 private:
@@ -111,7 +113,6 @@ private:
 
     void createLayout();
     void createActions();
-    void populateExamplesMenu();
 
     // Display windows
     std::set<QString> displayNames();  ///< Displays that exist in the current cell.
@@ -169,7 +170,6 @@ private:
     PropertyEditor* properties_ = nullptr;
     QPlainTextEdit* logView_ = nullptr;
     QComboBox* fftSizeCombo_ = nullptr;
-    QMenu* examplesMenu_ = nullptr;
     QMenu* displaysMenu_ = nullptr;
     QMenu* viewMenu_ = nullptr;
     QAction* autoRunAction_ = nullptr;
@@ -180,6 +180,7 @@ private:
     QDockWidget* logDock_ = nullptr;
     std::map<QString, InstrumentDisplay*> displays_;  ///< By name; top-level windows owned by this class.
     std::map<QString, QByteArray> displayGeometry_;   ///< Window placement, kept while a display does not exist.
+    ExampleBrowser* examples_ = nullptr;              ///< Top-level window, created when it is first opened.
     Project::Cell* shownCell_ = nullptr;              ///< Cell whose settings the displays hold.
 };
 

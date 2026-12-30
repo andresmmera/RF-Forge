@@ -42,7 +42,7 @@ std::vector<CascadeResult> analyzeCascades(const Circuit& circuit) {
         r.sourceName = source->name();
 
         double f = source->number("centerMHz") * 1e6;
-        double gainLin = 1.0, factor = 1.0;
+        double gainLin = 1.0, noiseGain = 1.0, factor = 1.0;
         double oip3Inv = 0.0, p1Inv = 0.0;  // 1/P in 1/mW, output referred
         for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
             const Block* b = *it;
@@ -57,11 +57,12 @@ std::vector<CascadeResult> analyzeCascades(const Circuit& circuit) {
                 continue;  // no model: skip the stage
             }
             const double g = dbToPowerRatio(s.spec.gainDb);
-            factor += (dbToPowerRatio(s.spec.noiseFigureDb) - 1.0) / gainLin;  // Friis, uses gain *before* this stage
+            factor += (dbToPowerRatio(s.spec.noiseFigureDb) - 1.0) / noiseGain;  // Friis, uses gain *before* this stage
             // Output-referred intercepts: earlier stages are amplified by g.
             oip3Inv = oip3Inv / g + (std::isfinite(s.spec.oip3Dbm) ? 1.0 / mwFromDbm(s.spec.oip3Dbm) : 0.0);
             p1Inv = p1Inv / g + (std::isfinite(s.spec.op1dBDbm) ? 1.0 / mwFromDbm(s.spec.op1dBDbm) : 0.0);
             gainLin *= g;
+            noiseGain *= g * dbToPowerRatio(s.spec.noiseFoldingDb);
 
             s.cumGainDb = 10.0 * std::log10(gainLin);
             s.cumNoiseFigureDb = 10.0 * std::log10(factor);

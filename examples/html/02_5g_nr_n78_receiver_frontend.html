@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>02 5G NR n78 receiver front-end</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Superheterodyne receivers</p>
+<h1>02 &nbsp;5G NR n78 receiver front-end</h1>
+<p><b>A complete superheterodyne receiver, and how each stage adds to the noise figure.</b></p>
+<p>A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:02_5g_nr_n78_receiver_frontend">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>The signal arrives at 3500 MHz with &minus;70 dBm. The band filter keeps strong signals of other bands away from the LNA. The LNA adds 18 dB of gain, the image filter removes what is at 2500 MHz, and the mixer moves the channel to the intermediate frequency: 3500 &minus; 3000 = 500 MHz. There the IF filter selects the 100 MHz channel, and the IF amplifier raises it to the level that the ADC needs.</p>
+<p>The <b>Cascade</b> tab shows the formula of Friis at work: F = F<sub>1</sub> + (F<sub>2</sub> &minus; 1)/G<sub>1</sub> + (F<sub>3</sub> &minus; 1)/(G<sub>1</sub>G<sub>2</sub>) + ... The noise of a stage is divided by all the gain before it. The loss of the first filter therefore adds in full, the LNA adds nearly in full, and the mixer, with a noise figure of 8 dB, adds only about 0.4 dB because the gain before it is 15 dB.</p>
+<p>Linearity goes the other way. Gain before a stage makes the signal at that stage larger, so the late stages limit the intercept point. In the table the cumulative OIP3 falls from 22.5 to 2.8 dBm at the mixer. A receiver is always a compromise between the two columns.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Receiver</h3>
+<p>Press F5. A -70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and the LNA (both from Touchstone files), an image-reject filter, a mixer (LO 3.0 GHz, IF 500 MHz), an IF filter, an IF amplifier and a 12-bit ADC. The Cascade tab shows the Friis noise figure and the intercept points; the Channel / ACLR tab shows the signal power, and compare the noise floor at each scope. Try: change the ADC resolution or its full scale.</p>
+<p><a href="open:02_5g_nr_n78_receiver_frontend#0"><img src="schematic:02_5g_nr_n78_receiver_frontend/0"></a></p>
+<h3>Front-end S-parameters</h3>
+<p>Press F6. The filter and the LNA use measured-style Touchstone files; the mixer shifts the frequency axis so the IF filter at 500 MHz is evaluated at the right frequency for every RF sweep point (the x axis is the RF frequency). Compare S21 with the n78 band 3300 - 3800 MHz.</p>
+<p><a href="open:02_5g_nr_n78_receiver_frontend#1"><img src="schematic:02_5g_nr_n78_receiver_frontend/1"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>Cascade tab: the noise figure is 2.6 dB after the LNA, of which the first filter's 1.2 dB is almost half, and 3.9 dB at the ADC.</li>
+<li>Scope: antenna reads &minus;70 dBm; its &laquo;ACLR&raquo; of 24 dB is the SNR against the &minus;94 dBm noise floor. After the LNA the channel power is &minus;53.2 dBm.</li>
+<li>Set the ADC to 8 bit: the quantization floor now exceeds the thermal noise.</li>
+<li>Cell 2 (F6): S21 of the whole chain versus RF frequency; the mixer shifts the analysis to the IF filter.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Where would you add gain to protect the ADC from clipping, and what does it do to the mixer's linearity (look at the cumulative OIP3)?</td></tr></table>
+<h2>Read more</h2>
+<p><b>Superheterodyne receivers.</b> Filters are easier to make at a low, fixed frequency, and the gain is shared between two frequencies, which helps stability. The price is the <b>image frequency</b>: the mixer also converts the signal on the other side of the LO, so a filter must remove it <i>before</i> the mixer. Start with 09, which isolates that problem; 02 is a complete receiver whose ADC samples the IF; in 06 the converter sits at the dish (an LNB), so that the cable to the house carries the low IF instead of 11.7 GHz.</p>
+<p>Manual (opens in the web browser): <a href="manual:06-noise.html">6. Noise and sensitivity</a> &nbsp;&middot;&nbsp; <a href="manual:08-frequency-conversion.html">8. Frequency conversion</a> &nbsp;&middot;&nbsp; <a href="manual:10-s-parameters.html">10. S-parameters and the VNA</a></p>
+</body></html>

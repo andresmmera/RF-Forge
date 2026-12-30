@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Example projects</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<h1>Example projects</h1>
+<p>Ready-made projects, each a small lesson, grouped by RF architecture: the order of the blocks of a radio and the frequencies at which it filters, amplifies and digitizes. Read the explanation of an example, open it, and change it freely: the original always stays here.</p>
+<h2>Superheterodyne receivers</h2>
+<p>A mixer moves the RF signal to a fixed intermediate frequency (IF), where most of the selectivity and gain are.</p>
+<p class="muted">RF filter &rarr; LNA &rarr; image filter &rarr; mixer &rarr; IF filter &rarr; IF amplifier</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="02_5g_nr_n78_receiver_frontend.html"><img src="thumbnail:02_5g_nr_n78_receiver_frontend/0"></a></td><td valign="middle"><a href="02_5g_nr_n78_receiver_frontend.html"><b>02 &nbsp;5G NR n78 receiver front-end</b></a><br>A complete superheterodyne receiver, and how each stage adds to the noise figure.<br><a href="02_5g_nr_n78_receiver_frontend.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:02_5g_nr_n78_receiver_frontend">Open project</a></td></tr>
+<tr bgcolor="#ffffff"><td width="250"><a href="06_satellite_ku_downlink_lnb.html"><img src="thumbnail:06_satellite_ku_downlink_lnb/0"></a></td><td valign="middle"><a href="06_satellite_ku_downlink_lnb.html"><b>06 &nbsp;Satellite Ku-band downlink with LNB</b></a><br>Why a satellite receiver has its LNA and its mixer at the dish.<br><a href="06_satellite_ku_downlink_lnb.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:06_satellite_ku_downlink_lnb">Open project</a></td></tr>
+<tr bgcolor="#f3f6f9"><td width="250"><a href="09_image_frequency_and_rejection.html"><img src="thumbnail:09_image_frequency_and_rejection/0"></a></td><td valign="middle"><a href="09_image_frequency_and_rejection.html"><b>09 &nbsp;Image frequency and image rejection</b></a><br>The main weakness of the superheterodyne receiver, with and without the filter that cures it.<br><a href="09_image_frequency_and_rejection.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:09_image_frequency_and_rejection">Open project</a></td></tr>
+</table>
+<h2>Double-conversion transmitters and receivers</h2>
+<p>Two mixers and two intermediate frequencies: the high first IF removes the image, the low second IF selects the channel.</p>
+<p class="muted">RF filter &rarr; mixer 1 &rarr; high first IF &rarr; mixer 2 &rarr; low second IF</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="11_hf_ssb_transmitter_receiver.html"><img src="thumbnail:11_hf_ssb_transmitter_receiver/0"></a></td><td valign="middle"><a href="11_hf_ssb_transmitter_receiver.html"><b>11 &nbsp;HF SSB transmitter and receiver (double conversion)</b></a><br>A shortwave transceiver with two intermediate frequencies, where strong neighbours matter more than noise.<br><a href="11_hf_ssb_transmitter_receiver.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:11_hf_ssb_transmitter_receiver">Open project</a></td></tr>
+</table>
+<h2>Zero-IF receivers (direct conversion)</h2>
+<p>The oscillator is at the carrier: one conversion brings the channel to 0 Hz as two signals, I and Q.</p>
+<p class="muted">RF filter &rarr; LNA &rarr; I/Q mixer &rarr; low-pass filters &rarr; baseband amplifiers &rarr; two ADCs</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="12_zero_if_receiver.html"><img src="thumbnail:12_zero_if_receiver/0"></a></td><td valign="middle"><a href="12_zero_if_receiver.html"><b>12 &nbsp;Zero-IF receiver (direct conversion)</b></a><br>A receiver without an intermediate frequency: what I and Q are for, and the three problems that replace the image filter.<br><a href="12_zero_if_receiver.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:12_zero_if_receiver">Open project</a></td></tr>
+</table>
+<h2>Heterodyne transmitters</h2>
+<p>The signal is generated at an intermediate frequency, moved up to RF by a mixer and then amplified.</p>
+<p class="muted">IF signal &rarr; mixer &rarr; RF filter &rarr; driver &rarr; PA &rarr; output filter</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="04_5g_nr_n78_transmitter_aclr.html"><img src="thumbnail:04_5g_nr_n78_transmitter_aclr/0"></a></td><td valign="middle"><a href="04_5g_nr_n78_transmitter_aclr.html"><b>04 &nbsp;5G NR n78 transmitter (up-conversion and PA ACLR)</b></a><br>A transmitter that creates the signal at an IF, and how back-off trades power for a clean spectrum.<br><a href="04_5g_nr_n78_transmitter_aclr.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:04_5g_nr_n78_transmitter_aclr">Open project</a></td></tr>
+</table>
+<h2>RF amplifier chains (no mixer)</h2>
+<p>The signal is amplified and filtered at its own frequency; nothing is converted.</p>
+<p class="muted">RF signal &rarr; amplifier &rarr; filter or splitter</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="01_lte_transmitter_linearity.html"><img src="thumbnail:01_lte_transmitter_linearity/0"></a></td><td valign="middle"><a href="01_lte_transmitter_linearity.html"><b>01 &nbsp;LTE transmitter linearity (ACLR)</b></a><br>How a power amplifier spreads a signal into its neighbours, and what ACLR measures.<br><a href="01_lte_transmitter_linearity.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:01_lte_transmitter_linearity">Open project</a></td></tr>
+<tr bgcolor="#ffffff"><td width="250"><a href="07_catv_wideband_downstream.html"><img src="thumbnail:07_catv_wideband_downstream/0"></a></td><td valign="middle"><a href="07_catv_wideband_downstream.html"><b>07 &nbsp;CATV wideband downstream (real passband)</b></a><br>Why a system with many octaves needs second-order linearity, which narrow-band radios can ignore.<br><a href="07_catv_wideband_downstream.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:07_catv_wideband_downstream">Open project</a></td></tr>
+</table>
+<h2>Radio links, end to end</h2>
+<p>Transmitter, radio channel and receiver input in one budget, all at RF.</p>
+<p class="muted">PA &rarr; filter &rarr; antenna &rarr; radio channel &rarr; antenna &rarr; LNA</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="03_5g_nr_downlink_link_budget.html"><img src="thumbnail:03_5g_nr_downlink_link_budget/0"></a></td><td valign="middle"><a href="03_5g_nr_downlink_link_budget.html"><b>03 &nbsp;5G NR downlink link budget</b></a><br>Why the radio channel, and not the electronics, decides the link budget.<br><a href="03_5g_nr_downlink_link_budget.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:03_5g_nr_downlink_link_budget">Open project</a></td></tr>
+<tr bgcolor="#ffffff"><td width="250"><a href="05_wifi6_80mhz_indoor_link.html"><img src="thumbnail:05_wifi6_80mhz_indoor_link/0"></a></td><td valign="middle"><a href="05_wifi6_80mhz_indoor_link.html"><b>05 &nbsp;Wi-Fi 6 (802.11ax, 80 MHz) indoor link</b></a><br>A short indoor link in which bandwidth and distance use up the signal-to-noise ratio.<br><a href="05_wifi6_80mhz_indoor_link.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:05_wifi6_80mhz_indoor_link">Open project</a></td></tr>
+</table>
+<h2>Building blocks and circuits</h2>
+<p>Not a system architecture: the parts that the other examples are made of.</p>
+<table width="100%" cellspacing="0" cellpadding="8">
+<tr bgcolor="#f3f6f9"><td width="250"><a href="08_rf_building_blocks_lab.html"><img src="thumbnail:08_rf_building_blocks_lab/0"></a></td><td valign="middle"><a href="08_rf_building_blocks_lab.html"><b>08 &nbsp;RF building blocks lab</b></a><br>The parts of every architecture, one at a time: coupler, splitter, combiner, mixer and diplexer.<br><a href="08_rf_building_blocks_lab.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:08_rf_building_blocks_lab">Open project</a></td></tr>
+<tr bgcolor="#ffffff"><td width="250"><a href="10_circuit_level_cells.html"><img src="thumbnail:10_circuit_level_cells/0"></a></td><td valign="middle"><a href="10_circuit_level_cells.html"><b>10 &nbsp;Circuit-level cells: LC filter and LNA</b></a><br>From the block diagram down to components: an LC filter and an LNA that set the behaviour of a receiver.<br><a href="10_circuit_level_cells.html">Explanation</a> &nbsp;&middot;&nbsp; <a href="open:10_circuit_level_cells">Open project</a></td></tr>
+</table>
+</body></html>

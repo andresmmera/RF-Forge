@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>10 Circuit-level cells: LC filter and LNA</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Building blocks and circuits</p>
+<h1>10 &nbsp;Circuit-level cells: LC filter and LNA</h1>
+<p><b>From the block diagram down to components: an LC filter and an LNA that set the behaviour of a receiver.</b></p>
+<p>A receiver front-end whose band filter and LNA are circuits of components. The project tree shows two system-level cells (the front-end and its S-parameter bench) and two circuit-level ones.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:10_circuit_level_cells">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>In the other examples a filter is a formula and an LNA is a list of numbers. Here both are circuits. The simulator solves the circuit at every frequency, and the block in the receiver takes its gain and its reflections from the solution.</p>
+<p><b>The filter</b> is a third-order Chebyshev band-pass made of three resonators: L1&ndash;C1 and L3&ndash;C3 in parallel to ground, and L2&ndash;C2 in series between them. All three resonate at 2140 MHz, where the parallel ones disappear and the series one is a short circuit. Real inductors have losses. With a quality factor of 80 they cause most of the 1.8 dB of insertion loss, and before an LNA this adds directly to the noise figure.</p>
+<p><b>The LNA</b> is a transistor model (a current source with g<sub>m</sub> = 140 mS and two small capacitors) with a 350 &Omega; resistor from output to input. The feedback matches the input without a lossy resistor in the signal path: the input is 50 &Omega; when R<sub>f</sub> = g<sub>m</sub>Z<sub>0</sub>&sup2;, and the gain is then 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;6, or 15.6 dB. A linear circuit has no distortion, so the intercept points and the noise figure of the LNA are entered in its Nonlinear Parameters block.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Front-end</h3>
+<p>Press F5: the graph shows the result. The LC filter and the LNA are Circuit Cell blocks: double-click one to open its circuit. The filter rejects the interferer at 1800 MHz. The LNA takes its gain from the circuit and its OIP3, OIP2, OP1dB and noise figure from the Nonlinear Parameters block of its cell. Try: change a capacitor of the filter and come back to this cell.</p>
+<p><a href="open:10_circuit_level_cells#0"><img src="schematic:10_circuit_level_cells/0"></a></p>
+<h3>Front-end S-parameters</h3>
+<p>Press F6. The analyzer sweeps both circuits in cascade, including the reflections between them.</p>
+<p><a href="open:10_circuit_level_cells#1"><img src="schematic:10_circuit_level_cells/1"></a></p>
+<h3>LC band-pass</h3>
+<p>Press F6. Chebyshev prototype, 0.1 dB ripple, 250 MHz wide. The inductors have Q = 80, which sets the insertion loss.</p>
+<p><a href="open:10_circuit_level_cells#2"><img src="schematic:10_circuit_level_cells/2"></a></p>
+<h3>Feedback LNA</h3>
+<p>Press F6. Transistor model (Cgs, gm, Cds) with resistive feedback, matched when Rf = gm x 50 x 50. S-parameters are linear: the OIP3, OIP2, OP1dB and noise figure of the cell are in the Nonlinear Parameters block.</p>
+<p><a href="open:10_circuit_level_cells#3"><img src="schematic:10_circuit_level_cells/3"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>Open <i>LC band-pass</i> and press F6: at 2140 MHz the insertion loss is 1.8 dB and S11 is &minus;26 dB; at 1800 MHz the loss is 24 dB. Set the Q of the inductors to 0 (lossless) and see how much of the insertion loss they cause.</li>
+<li>Open <i>Feedback LNA</i> and press F6: the gain is 15.6 dB with S11 near &minus;26 dB, both set by the feedback resistor. Its OIP3, OIP2, OP1dB and noise figure are in the Nonlinear Parameters block.</li>
+<li>Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell.</li>
+<li>Change <code>gm</code> in the LNA circuit and return to <i>Front-end</i>: it is simulated again with the new gain.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">The LNA is matched when R<sub>f</sub> = g<sub>m</sub> Z<sub>0</sub>&sup2;. Halve both g<sub>m</sub> and R<sub>f</sub>: what gain do you expect, and does the match survive? (S21 = 1 &minus; R<sub>f</sub>/Z<sub>0</sub> = &minus;2.5, 8 dB; it does.)</td></tr></table>
+<h2>Read more</h2>
+<p><b>Building blocks and circuits.</b> Example 08 tries splitters, couplers, a mixer and a diplexer one at a time; example 10 goes one level down and builds a filter and an LNA from components.</p>
+<p>Manual (opens in the web browser): <a href="manual:01-getting-started.html">1. Getting started</a> &nbsp;&middot;&nbsp; <a href="manual:05-amplifiers-nonlinearity.html">5. Amplifiers and nonlinearity</a> &nbsp;&middot;&nbsp; <a href="manual:07-filters-and-passives.html">7. Filters and passives</a> &nbsp;&middot;&nbsp; <a href="manual:10-s-parameters.html">10. S-parameters and the VNA</a></p>
+</body></html>

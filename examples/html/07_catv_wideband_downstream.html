@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>07 CATV wideband downstream (real passband)</title><style>
+body { color:#1f2933; } a { color:#1f6feb; text-decoration:none; }
+h1 { font-size:x-large; margin-top:6px; margin-bottom:4px; } h2 { font-size:large; margin-top:24px; margin-bottom:6px; }
+h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px; margin-bottom:8px; } li { margin-bottom:6px; }
+.muted { color:#52606d; } .button { color:#ffffff; font-weight:bold; }
+</style></head>
+<body>
+<p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; RF amplifier chains (no mixer)</p>
+<h1>07 &nbsp;CATV wideband downstream (real passband)</h1>
+<p><b>Why a system with many octaves needs second-order linearity, which narrow-band radios can ignore.</b></p>
+<p>159 carriers (54&ndash;1002 MHz, 6 MHz grid) with the 528 MHz channel left empty, 20 dB (at 1 GHz) of coax, equalizer, line amplifier and a 2-way splitter. Cell 2 compares the coax model with a Touchstone file.</p>
+<table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:07_catv_wideband_downstream">Open this project</a></td></tr></table>
+<h2>How it works</h2>
+<p>A cable network carries 159 carriers from 54 to 1002 MHz at the same time. The loss of a coaxial cable grows with the square root of the frequency, so the highest carriers arrive much weaker than the lowest. The equalizer has the opposite slope, and after it all carriers are equal again. The line amplifier then replaces the lost power.</p>
+<p>In a narrow-band radio the products f<sub>1</sub> + f<sub>2</sub> and f<sub>1</sub> &minus; f<sub>2</sub> fall far away and a filter removes them. Here the band is more than four octaves wide, and they fall <i>on other carriers</i>. With so many carriers, thousands of small products add up in each channel. They are called composite second order (CSO) and composite triple beat (CTB).</p>
+<p>To make them visible, the channel at 528 MHz is left empty: everything measured there is distortion and noise. The simulation uses the real waveform (real passband) instead of a complex envelope, because only this representation contains the products at the sum and difference frequencies.</p>
+<h2>The cells of the project</h2>
+<p class="muted">Click a schematic to open the project at that cell.</p>
+<h3>Downstream</h3>
+<p>Press F5. 159 carriers (54 - 1002 MHz, 6 MHz grid) with the channel at 528 MHz left empty travel through 20 dB (at 1 GHz) of coax, an equalizer, a line amplifier and a 2-way splitter. The simulation uses the real passband representation, so second-order (CSO) and third-order (CTB) products are exact. Look at the power in the empty channel (Channel / ACLR tab: its power relative to the neighbouring carriers is the beat level). Try: change the amplifier OIP2 / OIP3.</p>
+<p><a href="open:07_catv_wideband_downstream#0"><img src="schematic:07_catv_wideband_downstream/0"></a></p>
+<h3>Cable S-parameters</h3>
+<p>Press F6. Two analyzers measure a cable: VNA 1 uses the built-in coax model, VNA 2 uses the file coax_25m.s2p. Any block can take a Touchstone file instead of its model (Properties: S-parameters).</p>
+<p><a href="open:07_catv_wideband_downstream#1"><img src="schematic:07_catv_wideband_downstream/1"></a></p>
+<h2>What to look at</h2>
+<ol>
+<li>Composite beat in the empty channel: &minus;47 dBc. OIP2 60&rarr;90 dBm: &minus;58 dBc. OIP3 41&rarr;51 dBm alone: &minus;49 dBc. Both: &minus;71 dBc. Second-order distortion dominates.</li>
+<li>The equalizer cancels the coax tilt: compare the scopes before the cable and after the amplifier.</li>
+<li>Home 1 and home 2 each lose 3.3 dB at the splitter.</li>
+</ol>
+<h2>Question</h2>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">A push-pull amplifier cancels even-order products. Which parameter of this example would it improve?</td></tr></table>
+<h2>Read more</h2>
+<p><b>RF amplifier chains (no mixer).</b> There is no image and there are no mixer products, so what remains is gain, noise and <b>distortion</b>. Example 01 is the output stage of a transmitter with one narrow signal: third-order products next to the channel matter. Example 07 is a cable network that carries many octaves: second-order products fall inside the band as well.</p>
+<p>Manual (opens in the web browser): <a href="manual:05-amplifiers-nonlinearity.html">5. Amplifiers and nonlinearity</a> &nbsp;&middot;&nbsp; <a href="manual:07-filters-and-passives.html">7. Filters and passives</a></p>
+</body></html>

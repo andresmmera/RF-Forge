@@ -40,6 +40,9 @@ struct StageSpec {
     double oip3Dbm = std::numeric_limits<double>::infinity();
     /// Output-referred 1 dB compression point; infinity for a linear block.
     double op1dBDbm = std::numeric_limits<double>::infinity();
+    /// Gain of the noise density beyond gainDb: +3 dB where both sides of the LO fold onto one real
+    /// output (signal and noise share half the bandwidth), -3 dB where I and Q become complex again.
+    double noiseFoldingDb = 0.0;
 };
 
 class CellLibrary;
@@ -56,7 +59,8 @@ public:
     /// \brief Selects the symbol and colour drawn in the schematic and ribbon.
     enum class Kind {
         Source, Amplifier, Attenuator, Filter, Scope, Line, Tilt, Analyzer,
-        Splitter, Combiner, Coupler, Diplexer, Isolator, Mixer, Antenna, PathLoss, Adc, Cell,
+        Splitter, Combiner, Coupler, Diplexer, Isolator, Mixer, QuadratureMixer, IqCombiner,
+        Antenna, PathLoss, Adc, Cell,
         // Circuit-level cells:
         Resistor, Inductor, Capacitor, TransmissionLine, Stub, CoupledLines, Transformer, Vccs,
         SParameterFile, Ground, Port, Nonlinear

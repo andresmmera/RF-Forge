@@ -10,6 +10,7 @@
 
 #include "blocks/FilterBlock.h"
 #include "blocks/PathLossBlock.h"
+#include "blocks/QuadratureMixerBlock.h"
 #include "core/BlockFactory.h"
 #include "core/CascadeAnalysis.h"
 #include "dsp/FilterPrototype.h"
@@ -560,6 +561,113 @@ static void testMixer() {
                "Analyzer follows the frequency through a mixer");
 }
 
+/// Quadrature mixer without impairments; the tests switch on one at a time.
+static std::unique_ptr<Block> idealQuadratureMixer(double loMHz, double gainDb) {
+    auto m = BlockFactory::create("Quadrature Mixer", 1);
+    const std::vector<std::pair<const char*, double>> values = {{"loMHz", loMHz}, {"conversionGainDb", gainDb}, {"noiseFigureDb", 0.0},
+        {"ip1dBDbm", 40.0}, {"iip3Dbm", 50.0}, {"iip2Dbm", 200.0}, {"gainImbalanceDb", 0.0}, {"phaseImbalanceDeg", 0.0}, {"loLeakageDbm", -200.0}};
+    for (const auto& [key, value] : values) m->setParameter(key, value);
+    return m;
+}
+
+static void testQuadratureMixer() {
+    QStringList log;
+    auto combiner = BlockFactory::create("I/Q Combiner", 2);
+    auto receive = [&](Block& mixer, const Signal& rf) {
+        const std::vector<Signal> iq = mixer.run({&rf}, log);
+        return combiner->run({&iq[0], &iq[1]}, log).front();
+    };
+    const double fs = 32e6, bin = fs / 16384;
+    const Signal above = tone(2140e6, 512 * bin, fs, 65536, -40.0);  // 1 MHz above the LO
+    {
+        auto m = idealQuadratureMixer(2140.0, 5.0);
+        const auto iq = m->run({&above}, log);
+        CHECK_NEAR(static_cast<double>(iq.size()), 2, 0, "Quadrature mixer: two outputs");
+        CHECK_NEAR(iq[0].isReal && iq[1].isReal ? 1 : 0, 1, 0, "Quadrature mixer: I and Q are real signals");
+        CHECK_NEAR(iq[0].averagePowerDbm(), -35.0, 0.01, "Quadrature mixer: conversion gain to I");
+        CHECK_NEAR(iq[1].averagePowerDbm(), -35.0, 0.01, "Quadrature mixer: conversion gain to Q");
+        const Signal z = receive(*m, above);
+        const Spectrum sp = computeSpectrum(z, 16384);
+        CHECK_NEAR(tonePowerDbm(sp, 512 * bin), -35.0, 0.01, "I + jQ: a tone above the LO is at positive frequency");
+        CHECK_NEAR(tonePowerDbm(sp, -512 * bin) < -150.0 ? 1 : 0, 1, 0, "I + jQ: no image with perfect balance");
+        CHECK_NEAR(m->translatedFrequency(2138e6), 2e6, 1.0, "Quadrature mixer: analyzer frequency");
+
+        // The window need not be centred on the LO.
+        const Spectrum moved = computeSpectrum(receive(*m, tone(2150e6, -12e6, fs, 65536, -40.0)), 16384);
+        CHECK_NEAR(moved.freqHz[peakBin(moved)], -2e6, 5e3, "Window away from the LO: 2138 MHz lands at -2 MHz");
+        CHECK_NEAR(bandPowerDbm(moved, -2.1e6, -1.9e6), -35.0, 0.1, "... with its power");
+        CHECK_NEAR(bandPowerDbm(moved, 1e6, 3e6) < -100.0 ? 1 : 0, 1, 0, "... and without an image");
+    }
+    {   // Imbalance: the measured image agrees with the formula.
+        auto m = idealQuadratureMixer(2140.0, 0.0);
+        m->setParameter("gainImbalanceDb", 0.3);
+        m->setParameter("phaseImbalanceDeg", 2.0);
+        const Spectrum sp = computeSpectrum(receive(*m, above), 16384);
+        const double measured = tonePowerDbm(sp, 512 * bin) - tonePowerDbm(sp, -512 * bin);
+        CHECK_NEAR(measured, static_cast<QuadratureMixerBlock&>(*m).imageRejectionDb(), 0.01, "Image rejection: simulation = formula");
+        CHECK_NEAR(measured, 32.2, 0.1, "Image rejection for 0.3 dB and 2 degrees");
+    }
+    {   // LO leakage: DC at both outputs, removed by the combiner on request.
+        auto m = idealQuadratureMixer(2140.0, 5.0);
+        m->setParameter("loLeakageDbm", -30.0);
+        const Signal silence = tone(2140e6, 0.0, fs, 65536, -190.0);
+        const auto iq = m->run({&silence}, log);
+        CHECK_NEAR(iq[0].averagePowerDbm(), -25.0, 0.01, "LO leakage: DC offset at I");
+        CHECK_NEAR(iq[1].averagePowerDbm(), -25.0, 0.01, "LO leakage: DC offset at Q");
+        combiner->setParameter("removeDc", "On");
+        CHECK_NEAR(receive(*m, silence).averagePowerDbm() < -150.0 ? 1 : 0, 1, 0, "The combiner removes the DC offset");
+        combiner->setParameter("removeDc", "Off");
+    }
+    {   // IIP2: two tones 2 MHz apart, far from the LO; the product is at 2 P - IIP2 + gain.
+        auto m = idealQuadratureMixer(2140.0, 5.0);
+        m->setParameter("iip2Dbm", 50.0);
+        Signal two = tone(2140e6, 4096 * bin, fs, 65536, -20.0);
+        const Signal second = tone(2140e6, 5120 * bin, fs, 65536, -20.0);
+        for (std::size_t n = 0; n < two.samples.size(); ++n) two.samples[n] += second.samples[n];
+        const Spectrum sp = computeSpectrum(m->run({&two}, log)[0], 16384);
+        CHECK_NEAR(tonePowerDbm(sp, 1024 * bin), 2 * -20.0 - 50.0 + 5.0, 0.05, "IIP2: second-order product at I");
+    }
+    {   // Real passband: the same tone, with the sum product at twice the LO.
+        Signal real;
+        real.isReal = true;
+        real.sampleRateHz = 1000e6;
+        const double df = 1000e6 / 16384;
+        for (int n = 0; n < 65536; ++n) real.samples.push_back(std::sqrt(2.0 * dbmToWatts(-40.0)) * std::cos(2 * kPi * 1700.0 * n / 16384.0));
+        auto m = idealQuadratureMixer(1638 * df / 1e6, 5.0);
+        const Spectrum sp = computeSpectrum(receive(*m, real), 16384);
+        CHECK_NEAR(tonePowerDbm(sp, 62 * df), -35.0, 0.05, "Real passband: difference product at positive frequency");
+        CHECK_NEAR(tonePowerDbm(sp, -62 * df) < -100.0 ? 1 : 0, 1, 0, "Real passband: no image");
+        CHECK_NEAR(tonePowerDbm(sp, -(1700 + 1638) * df), -35.0, 0.05, "Real passband: sum product");
+    }
+    {   // Noise: the measured noise figure of mixer + baseband amplifiers agrees with the cascade table.
+        Circuit c;
+        Block* s = c.addBlock("Source", {});
+        s->setParameter("mode", "Two-tone");
+        s->setParameter("centerMHz", 2140.0);
+        s->setParameter("tonePowerDbm", -150.0);
+        s->setParameter("thermalNoise", "On");
+        Block* m = c.addBlock("Quadrature Mixer", {});
+        m->setParameter("conversionGainDb", 5.0);
+        m->setParameter("noiseFigureDb", 10.0);
+        m->setParameter("loLeakageDbm", -200.0);
+        Block* iq = c.addBlock("I/Q Combiner", {});
+        c.connect(s->id(), m->id());
+        for (int port = 0; port < 2; ++port) {
+            Block* a = c.addBlock("Amplifier", {});
+            a->setParameter("noiseFigureDb", 18.0);
+            c.connect(m->id(), port, a->id(), 0);
+            c.connect(a->id(), 0, iq->id(), port);
+        }
+        Block* scope = c.addBlock("Scope", {});
+        const Connection* w = c.connect(iq->id(), scope->id());
+        const Signal out = runSimulation(c).connectionSignals.at(w->id);
+        const double measured = out.averagePowerDbm() - 25.0 - wattsToDbm(kT0 * out.sampleRateHz);  // gain 5 + 20 dB
+        const CascadeResult table = analyzeCascades(c).front();
+        CHECK_NEAR(measured, table.stages.back().cumNoiseFigureDb, 0.05, "Zero-IF noise figure: simulation = cascade table");
+        CHECK_NEAR(table.stages.back().cumGainDb, 25.0, 0.01, "Zero-IF cascade gain");
+    }
+}
+
 static void testPropagation() {
     auto make = [](const char* model, double d) {
         auto b = BlockFactory::create("Path Loss", 1);
@@ -688,11 +796,11 @@ static void testSheetAndProjectPorts() {
 
 /// Every shipped example must load and simulate without a block error.
 static void testExamples() {
-    QStringList files;  // relative to EXAMPLES_DIR: the menu examples and the extras (not in the menu)
+    QStringList files;  // relative to EXAMPLES_DIR: the embedded examples and the extras (not embedded)
     const QDir dir(EXAMPLES_DIR);
     for (const QString& n : dir.entryList({"*.rfproj"}, QDir::Files, QDir::Name)) files << n;
     for (const QString& n : QDir(dir.filePath("extra")).entryList({"*.rfproj"}, QDir::Files, QDir::Name)) files << "extra/" + n;
-    CHECK_NEAR(files.size() >= 9 ? 1 : 0, 1, 0, "At least 8 menu examples and the repeater are shipped");
+    CHECK_NEAR(files.size() >= 9 ? 1 : 0, 1, 0, "At least 8 embedded examples and the repeater are shipped");
     for (const QString& name : files) {
         QFile f(dir.filePath(name));
         CHECK_NEAR(f.open(QIODevice::ReadOnly) ? 1 : 0, 1, 0, "File opens");
@@ -926,6 +1034,7 @@ int main() {
     testAntennaNoise();
     testSplitCombine();
     testMixer();
+    testQuadratureMixer();
     testPropagation();
     testAdc();
     testCascade();

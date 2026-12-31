@@ -33,7 +33,7 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <ol>
 <li>Open <i>LC band-pass</i> and press F6: at 2140 MHz the insertion loss is 1.8 dB and S11 is &minus;26 dB; at 1800 MHz the loss is 24 dB. Set the Q of the inductors to 0 (lossless) and see how much of the insertion loss they cause.</li>
 <li>Open <i>Feedback LNA</i> and press F6: the gain is 15.6 dB with S11 near &minus;26 dB, both set by the feedback resistor. Its OIP3, OIP2, OP1dB and noise figure are in the Nonlinear Parameters block.</li>
-<li>Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell.</li>
+<li>Open <i>Front-end</i> and press F5: the filter attenuates the interferer at 1800 MHz, and the Cascade tab uses the noise figure and the intercept point of the LNA cell. The total noise figure is 6.9 dB: 3.3 dB of the combiner that joins the two signals in place of the antenna, 1.8 dB of the filter and 1.8 dB of the LNA.</li>
 <li>Change <code>gm</code> in the LNA circuit and return to <i>Front-end</i>: it is simulated again with the new gain.</li>
 </ol>
 <h2>Question</h2>

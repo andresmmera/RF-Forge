@@ -1,5 +1,6 @@
 #include "core/CascadeAnalysis.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "dsp/Noise.h"
@@ -14,6 +15,13 @@ const Connection* firstIncoming(const Circuit& c, int blockId) {
     return nullptr;
 }
 
+/// A block of the chain and the ports through which the signal passes.
+struct Link {
+    const Block* block;
+    int inPort;
+    int outPort;
+};
+
 double mwFromDbm(double dbm) { return std::pow(10.0, dbm / 10.0); }
 double dbmFromMw(double mw) { return 10.0 * std::log10(mw); }
 
@@ -25,7 +33,7 @@ std::vector<CascadeResult> analyzeCascades(const Circuit& circuit) {
         if (scope->kind() != Block::Kind::Scope) continue;
 
         // Walk backwards (every input has one wire) until a source is reached.
-        std::vector<const Block*> chain;  // scope's predecessors, nearest first
+        std::vector<Link> chain;  // scope's predecessors, nearest first
         const Block* current = scope.get();
         const Block* source = nullptr;
         for (std::size_t guard = 0; guard <= circuit.blocks().size(); ++guard) {
@@ -33,7 +41,8 @@ std::vector<CascadeResult> analyzeCascades(const Circuit& circuit) {
             if (!wire) break;
             current = circuit.block(wire->fromBlock);
             if (current->kind() == Block::Kind::Source) { source = current; break; }
-            chain.push_back(current);
+            const Connection* input = firstIncoming(circuit, current->id());
+            chain.push_back({current, input ? input->toPort : 0, wire->fromPort});
         }
         if (!source) continue;
 
@@ -45,13 +54,16 @@ std::vector<CascadeResult> analyzeCascades(const Circuit& circuit) {
         double gainLin = 1.0, noiseGain = 1.0, factor = 1.0;
         double oip3Inv = 0.0, p1Inv = 0.0;  // 1/P in 1/mW, output referred
         for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
-            const Block* b = *it;
+            const Block* b = it->block;
             CascadeStage s;
             s.name = b->name();
             s.type = b->typeName();
             s.frequencyHz = f;
             try {
                 s.spec = b->stageSpec(f);
+                // Gain and noise figure of the path that the signal takes, as the instruments measure them.
+                s.spec.gainDb = 20.0 * std::log10(std::max(std::abs(b->twoPortBetween(f, it->inPort, it->outPort).s21), 1e-12));
+                s.spec.noiseFigureDb = b->measuredNoiseFigureDb(f, it->inPort, it->outPort);
             } catch (const std::exception&) {
                 f = b->translatedFrequency(f);
                 continue;  // no model: skip the stage

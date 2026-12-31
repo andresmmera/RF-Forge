@@ -813,6 +813,50 @@ static void testCascade() {
     CHECK_NEAR(results.front().inputNoiseDbmPerHz, -174.0 + 5.09, 0.06, "Cascade: input noise floor");
 }
 
+/// Blocks with several ports count with the gain and the noise of the path that the signal takes.
+static void testCascadeThroughMultiports() {
+    struct Result { CascadeStage first, last; double simulated; };
+    // Source(s) -> block (from input `in` to output `out`) -> amplifier -> scope.
+    auto run = [](const char* type, int in, int out, bool secondSource) {
+        Circuit c;
+        auto source = [&] {
+            Block* s = c.addBlock("Source", {});
+            s->setParameter("mode", "Two-tone");
+            s->setParameter("centerMHz", 990.0);
+            s->setParameter("tonePowerDbm", -150.0);
+            return s;
+        };
+        Block* s = source();
+        Block* b = c.addBlock(type, {});
+        Block* amp = c.addBlock("Amplifier", {});
+        Block* scope = c.addBlock("Scope", {});
+        amp->setParameter("noiseFigureDb", 2.0);
+        c.connect(s->id(), 0, b->id(), in);
+        if (secondSource) c.connect(source()->id(), 0, b->id(), 1 - in);
+        c.connect(b->id(), out, amp->id(), 0);
+        const int wire = c.connect(amp->id(), scope->id())->id;
+        const CascadeResult r = analyzeCascades(c).front();
+        const Signal x = runSimulation(c).connectionSignals.at(wire);
+        return Result{r.stages.front(), r.stages.back(), x.averagePowerDbm() - r.stages.back().cumGainDb - wattsToDbm(kT0 * x.sampleRateHz)};
+    };
+    for (const int port : {0, 1}) {
+        const Result splitter = run("Splitter", 0, port, false);
+        CHECK_NEAR(splitter.first.spec.noiseFigureDb, 3.31, 0.01, "Cascade: noise figure of a splitter = its loss");
+        CHECK_NEAR(splitter.last.cumNoiseFigureDb, 3.31 + 2.0, 0.01, "... in front of an amplifier");
+        CHECK_NEAR(splitter.simulated, splitter.last.cumNoiseFigureDb, 0.05, "... as in the simulation");
+    }
+    const Result through = run("Coupler", 0, 0, false), coupled = run("Coupler", 0, 1, false);
+    CHECK_NEAR(through.last.cumNoiseFigureDb, 0.24 + 2.0, 0.01, "Cascade: through path of a coupler");
+    CHECK_NEAR(coupled.first.cumGainDb, -20.0, 0.01, "Cascade: gain of the coupled path");
+    CHECK_NEAR(coupled.last.cumNoiseFigureDb, 22.0, 0.01, "... and its noise figure");
+    CHECK_NEAR(coupled.simulated, 22.0, 0.05, "... as in the simulation");
+    const Result low = run("Diplexer", 0, 0, false), high = run("Diplexer", 0, 1, false);
+    CHECK_NEAR(low.first.spec.noiseFigureDb, -low.first.spec.gainDb, 1e-9, "Cascade: noise figure of a diplexer = its loss");
+    CHECK_NEAR(high.first.spec.noiseFigureDb > low.first.spec.noiseFigureDb ? 1 : 0, 1, 0, "... to the output that the signal uses");
+    const Result combiner = run("Combiner", 1, 0, true);
+    CHECK_NEAR(combiner.last.cumNoiseFigureDb, 3.31 + 2.0, 0.01, "Cascade: noise figure of a combiner = its loss");
+}
+
 static void testNoiseFigureAnalyzer() {
     // Pad, LNA, mixer and IF amplifier between two ports; returns the last block.
     auto receiver = [](Circuit& c, const Pin& from) {
@@ -1163,6 +1207,7 @@ int main() {
     testPropagation();
     testAdc();
     testCascade();
+    testCascadeThroughMultiports();
     testNoiseFigureAnalyzer();
     testNetworkWithSplitterAndFile();
     testSheetAndProjectPorts();

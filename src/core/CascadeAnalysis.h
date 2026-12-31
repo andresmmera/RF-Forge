@@ -10,6 +10,8 @@
 ///        1/P = 1/P_k + 1/(P_prev * G_k)
 /// Between a Quadrature Mixer and the I/Q Combiner the gains in the Friis formula count 3 dB more: both
 /// sides of the LO share one real signal of half the bandwidth (StageSpec::noiseFoldingDb).
+/// Every stage counts with the gain and noise figure between the ports that the signal uses; a passive one
+/// has a noise figure equal to its loss (Block::measuredNoiseFigureDb).
 /// The frequency is tracked through mixers, so every stage is evaluated at its own
 /// input frequency.
 

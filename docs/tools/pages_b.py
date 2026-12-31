@@ -40,7 +40,7 @@ def noise():
 <p>An ideal device has NF = 0 dB. A <b>passive</b> element with loss <i>L</i> at 290 K has NF = L: a 3 dB pad degrades the SNR by 3 dB. This is why the first element of a receiver is so important: a lossy filter in front of the LNA adds its loss straight to the system noise figure.</p>
 <h2>Friis: noise figure of a cascade</h2>
 ''' + eq('F<sub>total</sub> = F<sub>1</sub> + (F<sub>2</sub>&minus;1)/G<sub>1</sub> + (F<sub>3</sub>&minus;1)/(G<sub>1</sub>G<sub>2</sub>) + &hellip;   (linear ratios)') + '''
-<p>The noise of each stage is divided by the gain in front of it, so later stages matter less. A good LNA early in the chain (high gain, low NF) hides the noise of everything behind it. The program computes this cascade in the <b>Cascade</b> tab for the path from each Source to each Scope.</p>
+<p>The noise of each stage is divided by the gain in front of it, so later stages matter less. A good LNA early in the chain (high gain, low NF) hides the noise of everything behind it. The program computes this cascade in the <b>Cascade</b> tab for the path from each Source to each Scope. A passive block counts with a noise figure equal to its loss between the two ports that the signal uses: 3.3 dB for a two-way splitter or combiner, 20 dB for the coupled output of a 20 dB coupler.</p>
 ''' + figure(''.join(bars), 'Cumulative noise figure along the 5G receiver of example 02. The filter in front adds its 1.2 dB, the LNA brings the total to 2.6 dB, and the lossy mixer hardly matters because the LNA gain divides its noise.') + '''
 <div class="calc" id="c6"><b>Cascade calculator</b> (edit gains and noise figures in dB)<table id="t6"><tr><th>Stage</th><th>Gain (dB)</th><th>NF (dB)</th><th>&Sigma; Gain</th><th>&Sigma; NF</th></tr></table></div>
 <script>(function(){var st=[["Filter",-1.2,1.2],["LNA",18,1.4],["Mixer",-7,8],["IF amp",25,4]],t=document.getElementById('t6');
@@ -61,7 +61,7 @@ window.c6=calc;calc();})();</script>
 <li>Set the start and stop frequencies and press <kbd>F6</kbd>. The <i>Noise 1</i> window shows the <b>noise figure</b> and the <b>gain</b>, or the <b>noise temperature</b> at the input, T<sub>e</sub> = 290 K &middot; (F &minus; 1), with the same markers as the other displays. The Log lists the device and the values in the middle of the sweep.</li></ol>
 <ul><li>The x axis is the frequency at the input of the device, and mixers translate it along the path. With a quadrature mixer the noise figure is the double-sideband one.</li>
 <li>Outside the passband of a filter the noise figure rises as fast as the gain falls, because a passive block has a noise figure equal to its loss at each frequency. The other outputs of a splitter or coupler, and the other inputs of a combiner, end in matched loads at 290 K.</li>
-<li>As in the Cascade table, the stages are matched and a mixer adds no noise from its image band. The <b>Cascade</b> table gives the same value at the centre frequency of the source, except that it counts splitters, combiners, couplers and diplexers as noiseless.</li>
+<li>As in the Cascade table, the stages are matched and a mixer adds no noise from its image band. The <b>Cascade</b> table gives the same value at the centre frequency of the source.</li>
 <li>The quantization noise of an ADC and the noise received by an antenna are not included; the Log says so when the path contains one of them.</li></ul>
 ''' + figure(img('ui_noise_figure.png', 'Noise figure display'), 'Example 02, cell 3: noise figure and gain of the receiver versus the RF frequency.') + '''
 <h2>Noise in the program</h2>

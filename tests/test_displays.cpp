@@ -13,6 +13,7 @@
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QImage>
+#include <QInputDialog>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QListWidget>
@@ -407,6 +408,30 @@ static void testGraphs() {
     check(graphs().at(1).rect.topLeft() == moved.topLeft() && graphs().at(1).rect.width() > moved.width() + 40, "... and resized by its corner");
     emit scene()->graphActivated("Spectrum 1");
     check(find("Spectrum 1")->isVisible(), "Double-clicking it opens the display");
+
+    auto rename = [&](const QString& name) {  // double click on the name above the plot, then the dialog
+        QString shown;
+        QTimer::singleShot(0, [&] {
+            auto* dialog = qobject_cast<QInputDialog*>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            shown = dialog->textValue();
+            dialog->setTextValue(name);
+            dialog->accept();
+        });
+        const QPointF p = view->mapFromScene(graphs().at(1).rect.topLeft() + QPointF(60, 10));
+        QMouseEvent e(QEvent::MouseButtonDblClick, p, view->viewport()->mapToGlobal(p), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(view->viewport(), &e);
+        return shown;
+    };
+    const QImage unnamed = picture(scene(), graphs().at(1).rect);
+    check(rename("PA output") == "Spectrum 1" && graphs().at(1).title() == "PA output", "Double-clicking its name renames a graph");
+    check(picture(scene(), graphs().at(1).rect) != unnamed && graphs().at(1).display == "Spectrum 1", "The new name is drawn; the display is the same");
+    Project saved;
+    saved.addCell("Copy").graphs = graphs();
+    Project loaded;
+    QString error;
+    check(loaded.fromJson(saved.toJson(), &error) && loaded.cell(0).graphs.begin()->second.name == "PA output", "The name is saved with the project");
+    check(rename(" ") == "PA output" && picture(scene(), graphs().at(1).rect) == unnamed, "An empty name restores that of the display");
 
     emit find("Spectrum 1")->placeRequested();
     check(graphs().size() == 2, "A graph is placed from the display window");

@@ -135,6 +135,7 @@ QJsonObject Project::toJson() const {
         QJsonArray graphs;
         for (const auto& [id, g] : c->graphs) {
             QJsonObject graph{{"display", g.display}};
+            if (!g.name.isEmpty()) graph["name"] = g.name;
             writeRect(graph, g.rect);
             graphs.append(graph);
         }
@@ -170,7 +171,7 @@ bool Project::fromJson(const QJsonObject& root, QString* error) {
             if (o.contains("sheet")) c.sheet = SheetInfo::fromJson(o["sheet"].toObject());
             c.displays = o["displays"].toObject();
             for (const QJsonValue& g : o["graphs"].toArray()) {
-                c.addGraph({g["display"].toString(), readRect(g.toObject(), {520, 320})});
+                c.addGraph({g["display"].toString(), readRect(g.toObject(), {520, 320}), g["name"].toString()});
             }
             for (const QJsonValue& n : o["notes"].toArray()) {
                 c.addNote({n["text"].toString(), QByteArray::fromBase64(n["image"].toString().toLatin1()), readRect(n.toObject(), {360, 100})});

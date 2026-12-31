@@ -350,6 +350,7 @@ void MainWindow::addCellView(Project::Cell& cell, bool select) {
     });
     connect(scene, &SchematicScene::graphActivated, this, &MainWindow::showDisplay);
     connect(scene, &SchematicScene::graphMenuRequested, this, &MainWindow::showGraphMenu);
+    connect(scene, &SchematicScene::graphRenameRequested, this, &MainWindow::renameGraph);
     connect(scene, &SchematicScene::textActivated, this, &MainWindow::editText);
     connect(scene, &SchematicScene::noteMenuRequested, this, &MainWindow::showNoteMenu);
     connect(scene, &SchematicScene::sheetMenuRequested, this, &MainWindow::showSheetMenu);
@@ -645,12 +646,20 @@ void MainWindow::placeGraph(const QString& name) {
     if (SchematicScene* scene = currentScene()) scene->addGraph(name, viewCentre());
 }
 
+void MainWindow::renameGraph(int graphId) {
+    const Project::Graph& graph = shownCell_->graphs.at(graphId);
+    bool ok = false;
+    const QString name = QInputDialog::getText(this, tr("Rename graph"), tr("Name (empty: %1):").arg(graph.display), QLineEdit::Normal, graph.title(), &ok).trimmed();
+    if (ok) currentScene()->setGraphName(graphId, name == graph.display ? QString() : name);
+}
+
 void MainWindow::showGraphMenu(int graphId, const QPoint& screenPos) {
     SchematicScene* scene = currentScene();
     if (!scene || !shownCell_ || !shownCell_->graphs.count(graphId)) return;
     const QString current = shownCell_->graphs.at(graphId).display;
     QMenu menu;
     menu.addAction(tr("Open %1 (traces, scale, markers)").arg(current), this, [this, current] { showDisplay(current); });
+    menu.addAction(tr("Rename graph…"), this, [this, graphId] { renameGraph(graphId); });
     QMenu* show = menu.addMenu(tr("Show"));
     for (const auto& [name, window] : displays_) {
         QAction* a = show->addAction(name, this, [scene, graphId, name = name] { scene->setGraphDisplay(graphId, name); });

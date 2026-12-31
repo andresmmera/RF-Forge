@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QImage>
 #include <QInputDialog>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QListWidget>
@@ -298,7 +299,42 @@ static void testNoiseFigure() {
           "Its graph is drawn on the sheet");
     QTemporaryDir folder;
     QString error;
-    check(window.exportReportTo(folder.filePath("report.pdf"), &error), "The report is written");
+    check(window.exportPdfTo(folder.filePath("sheets.pdf"), &error), "The sheets are printed");
+}
+
+/// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
+static void testPdf() {
+    QTemporaryDir folder;
+    const QString project = folder.filePath("sheets.rfproj"), pdf = folder.filePath("sheets.pdf");
+    QFile example(":/examples/01_lte_transmitter_linearity.rfproj");
+    check(example.open(QIODevice::ReadOnly), "The example opens");
+    QJsonObject root = QJsonDocument::fromJson(example.readAll()).object();
+    QJsonObject cell = root["cells"].toArray().first().toObject();
+    QJsonArray cells;
+    for (const char* size : {"A4", "A3", "A1"}) {
+        QJsonObject sheet = cell["sheet"].toObject();
+        sheet["size"] = size;
+        cell["sheet"] = sheet;
+        cell["name"] = QString("Cell ") + size;
+        cells.append(cell);
+    }
+    root["cells"] = cells;
+    QFile file(project);
+    check(file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(root).toJson()) > 0, "A project with three cells is written");
+    file.close();
+
+    MainWindow window;
+    QString error;
+    check(window.openProjectFile(project) && window.exportPdfTo(pdf, &error), "Its sheets are printed");
+    QFile result(pdf);
+    check(result.open(QIODevice::ReadOnly), "The PDF opens");
+    const QByteArray bytes = result.readAll();
+    QList<int> widths;  // of the pages, in points
+    for (qsizetype at = bytes.indexOf("/MediaBox ["); at >= 0; at = bytes.indexOf("/MediaBox [", at + 1)) {
+        widths.append(qRound(bytes.mid(at + 11, 40).simplified().split(' ').value(2).toDouble()));
+    }
+    check(widths == QList<int>({842, 1191, 2384}), "One page per cell, as large as its sheet");
+    check(!window.exportPdfTo(folder.filePath("missing/sheets.pdf"), &error) && !error.isEmpty(), "A file that cannot be written is reported");
 }
 
 /// Each port of the network analyzer is wired by dragging to an input or to an output.
@@ -440,7 +476,7 @@ static void testGraphs() {
     scene()->deleteSelection();
     check(graphs().size() == 1 && !find("Spectrum 3"), "Deleting the graph removes it");
 
-    // Graphs of a cell that is not open are drawn with its own results (as in the PDF report).
+    // Graphs of a cell that is not open are drawn with its own results (as in the PDF).
     check(window.openProjectFile(QString(EXAMPLES_DIR) + "/10_circuit_level_cells.rfproj"), "Example with graphs loads");
     emit tree(window)->cellRequested(2);
     SchematicScene* filter = scene();
@@ -673,6 +709,7 @@ int main(int argc, char* argv[]) {
     testSpectrum();
     testNetwork();
     testNoiseFigure();
+    testPdf();
     testCells();
     testUpdate();
     testWires();

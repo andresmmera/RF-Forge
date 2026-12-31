@@ -96,7 +96,7 @@ def blockref():
 def internals():
     lead = 'How the simulator is built, what it assumes, where it stops being valid, and how to add your own block.'
     arch = svg_boxes(760, 250, [
-        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart),\nReportExporter', fill='#d6eaf8'),
+        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart)', fill='#d6eaf8'),
         dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nNoiseAnalysis, CascadeAnalysis', fill='#fcf3cf'),
         dict(x=530, y=30, w=210, h=190, text='DSP\n\nFft, Spectrum (Welch)\nAmplifierModel, Noise\nOfdmGenerator, Touchstone\nFrequencyResponse, TwoPort,\nChannelMeasurement', fill='#d5f5e3')],
         arrows=[(230, 125, 275, 125, 'uses'), (485, 125, 530, 125, 'uses')])
@@ -139,7 +139,7 @@ protected:
  ['<code>src/dsp</code>', 'FFT, Welch spectrum, amplifier model, noise, OFDM generator, Touchstone reader, frequency-response helper, two-port cascade, channel measurement'],
  ['<code>src/core</code>', 'Block base class, Circuit (blocks + wires with ports), Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver (circuit-level cells), CascadeAnalysis, BlockFactory (catalog)'],
  ['<code>src/blocks</code>', 'One class per block type'],
- ['<code>src/gui</code>', 'Main window, ribbon, schematic scene and items (sheet, grid, title block), plots, panels, report exporter'],
+ ['<code>src/gui</code>', 'Main window, ribbon, schematic scene and items (sheet, grid, title block), plots, panels'],
  ['<code>tests</code>', 'Unit tests of the engine, including every shipped example'],
  ['<code>tools</code>', '<code>make_examples</code> (builds the examples), <code>dump_blocks</code> (feeds the block reference)'],
  ['<code>docs</code>', 'This HTML documentation (<code>docs/tools/build_docs.py</code> regenerates it) and the Doxygen configuration']])
@@ -174,7 +174,7 @@ protected:
 <li>Register it in <code>core/BlockFactory.cpp</code> with its ribbon tab, group and tooltip; add its <code>.cpp</code> to <code>CMakeLists.txt</code>.</li>
 <li>If it needs a new symbol, add a <code>Kind</code> in <code>Block.h</code> and draw it in <code>gui/BlockSymbols.cpp</code>.</li>
 <li>Run <code>dump_blocks &gt; docs/blocks.json</code> and <code>python3 docs/tools/build_docs.py</code> to refresh this reference.</li></ol>
-<p>The property editor, the project file, the S-parameter file option, the PDF report and the simulator pick up the block automatically.</p>
+<p>The property editor, the project file, the S-parameter file option and the simulator pick up the block automatically.</p>
 <pre>''' + esc(skeleton) + '''</pre>
 <p>Multi-port blocks override <code>inputCount()</code> / <code>outputCount()</code> and <code>processPorts()</code> (see the splitter and combiner).</p>
 <h2>The project file</h2>

@@ -4,7 +4,7 @@
 /// \ingroup gui
 ///
 /// One place defines how a block looks, so the schematic, the ribbon and the
-/// PDF report always agree.
+/// PDF always agree.
 
 #include <QColor>
 #include <QIcon>

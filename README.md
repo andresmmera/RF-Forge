@@ -3,7 +3,7 @@
 Block-diagram simulator for RF and communication systems. Draw a schematic of sources, amplifiers,
 filters, mixers, cables, antennas and radio channels; connect **scopes** anywhere to see spectra,
 channel power and ACLR; sweep **S-parameters** with a network analyzer; read the **cascade budget**
-(gain, noise figure, intercept points); export everything as a **PDF report**.
+(gain, noise figure, intercept points); print the schematics to a **PDF**.
 
 It is also a teaching tool: the HTML manual in `docs/html/` explains the communication-systems theory
 behind every block, with twelve guided examples (5G NR front-end, 5G link budget, Wi-Fi 6, satellite, HF transceiver, image frequency,
@@ -21,7 +21,7 @@ Requirements: Qt 6 (Widgets), CMake >= 3.16, a C++17 compiler. Nothing else.
 Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
 * **Press F5** to simulate (spectra), **F6** for the network and noise figure analyzers, **F1** for the manual,
-  **Ctrl+P** for the PDF report.
+  **Ctrl+P** to print the sheets to a PDF.
 * **Examples** on the toolbar (**Ctrl+E**) opens a window with twelve ready-made projects, each explained on
   its own page and grouped by RF architecture (superheterodyne receivers, double conversion, zero-IF, heterodyne transmitters,
   amplifier chains, radio links, building blocks).
@@ -38,7 +38,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 | S-parameters | Every block with an input can use a **Touchstone** (.sNp) file; VNA with magnitude, phase, Smith chart, markers |
 | Noise figure | **Noise figure analyzer**: noise figure, gain and noise temperature versus frequency of any chain of blocks, also through mixers |
 | Measurements | Separate **display windows** for spectra, S-parameters and noise figure, each with its own traces, scale and markers (saved with the project); **graphs on the schematic** that follow a display; channel power, ACLR, cascade (Friis) table; the last analysis **re-runs automatically** after every change |
-| Reports | Multi-page PDF: schematics with title blocks, block tables, cascade budgets, scope plots with channel/ACLR tables, S-parameter and noise figure plots |
+| PDF | Prints the schematic sheets of the project, one page per cell, with their graphs, text blocks and images |
 | Docs | 14-chapter HTML manual (`docs/html`), Doxygen API docs (`docs/api/html`) |
 
 ## Repository layout
@@ -46,7 +46,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/dsp      FFT, spectrum, amplifier model, noise, OFDM, Touchstone, channel measurement, two-port math
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
-    src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels, PDF exporter
+    src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels
     examples/    twelve example projects + sample Touchstone files (embedded in the program);
                  index.json groups them by architecture;
                  html/ has the pages of the Examples window (written by docs/tools/examples.py);
@@ -64,13 +64,13 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     ./build/dump_blocks > docs/blocks.json && python3 docs/tools/build_docs.py   # rebuild the manual and examples/html
     cmake --build build --target doc                     # Doxygen API documentation
 
-    # headless PDF report (CI, batch documentation)
-    QT_QPA_PLATFORM=offscreen ./build/RF-Forge --export-pdf report.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
+    # print the sheets to a PDF without opening a window
+    QT_QPA_PLATFORM=offscreen ./build/RF-Forge --export-pdf schematics.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
 
 ## Adding a block
 
 Derive from `rf::Block`, declare parameters, implement `process()`; register it in
-`core/BlockFactory.cpp`. The ribbon, property editor, project file, S-parameter option, PDF report
+`core/BlockFactory.cpp`. The ribbon, property editor, project file, S-parameter option
 and simulator pick it up automatically. A complete example is in the manual (chapter 13) and in the
 Doxygen main page.
 

@@ -87,7 +87,6 @@ add_library(rfgui OBJECT
     src/gui/InstrumentDisplay.cpp
     src/gui/ScaleBar.cpp
     src/gui/SpectrumDisplay.cpp
-    src/gui/ReportExporter.cpp
 )
 target_link_libraries(rfgui PUBLIC rfcore Qt6::Widgets)
 target_compile_definitions(rfgui PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

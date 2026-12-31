@@ -7,7 +7,7 @@
 /// Usage:
 ///   RF-Forge                                   start the GUI (opens the first example)
 ///   RF-Forge project.rfproj                    start the GUI with a project
-///   RF-Forge --export-pdf out.pdf [project]    headless: write the PDF report and exit
+///   RF-Forge --export-pdf out.pdf [project]    headless: print the sheets to a PDF and exit
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     QApplication::setApplicationName("RF-Forge");
@@ -18,7 +18,7 @@ int main(int argc, char* argv[]) {
     if (pdf > 0 && pdf + 1 < args.size()) {
         if (pdf + 2 < args.size() && !window.openProjectFile(args[pdf + 2])) return 2;
         QString error;
-        if (!window.exportReportTo(args[pdf + 1], &error)) {
+        if (!window.exportPdfTo(args[pdf + 1], &error)) {
             std::fprintf(stderr, "%s\n", qPrintable(error));
             return 1;
         }

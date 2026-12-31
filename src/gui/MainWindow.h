@@ -62,9 +62,9 @@ public:
 
     /// \brief Loads a project file (or ":/examples/..." resource). Returns false on failure.
     bool openProjectFile(const QString& path);
-    /// \brief Simulates what is needed and writes the PDF report (no dialogs). Used by
-    /// the "Export report" command and by the command-line mode.
-    bool exportReportTo(const QString& path, QString* error = nullptr);
+    /// \brief Prints the sheets of all cells to a PDF, one page each (no dialogs). Simulates the
+    /// cells whose graphs have no results yet. Used by "Export PDF" and by the command-line mode.
+    bool exportPdfTo(const QString& path, QString* error = nullptr);
 
 private slots:
     // Project
@@ -131,10 +131,11 @@ private:
     std::unique_ptr<InstrumentDisplay> createDisplay(const QString& name, const Project::Cell& cell) const;
     /// Gives a display all the traces of a cell that fit its type.
     static void feedDisplay(InstrumentDisplay& window, const QString& name, const CellView& view);
-    /// Draws the plot of a display for a graph on the sheet of any cell (the PDF report prints them all).
+    /// Draws the plot of a display for a graph on the sheet of any cell (the PDF prints them all).
     void paintGraph(const SchematicScene* scene, const QString& name, QPainter& painter, const QSize& size);
     void placeGraph(const QString& name);
     void showGraphMenu(int graphId, const QPoint& screenPos);
+    void renameGraph(int graphId);
     void editText(int noteId);                 ///< Opens the markdown editor for a text block.
     void addText(const QPointF& position);     ///< The same for a new one.
     void pasteImage(const QPointF& position);  ///< Puts the image of the clipboard on the sheet.

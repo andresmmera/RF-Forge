@@ -27,6 +27,10 @@ public:
     int id() const { return id_; }
     const QString& display() const { return graph_.display; }
     void setDisplay(const QString& display);
+    /// An empty name restores that of the display.
+    void setName(const QString& name);
+    /// Whether a point of the scene is on the name above the plot.
+    bool isOnTitle(const QPointF& scenePos) const;
 
     void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
 

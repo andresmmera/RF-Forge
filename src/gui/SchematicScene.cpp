@@ -132,6 +132,8 @@ void SchematicScene::setGraphDisplay(int id, const QString& display) {
     emit graphsEdited();
 }
 
+void SchematicScene::setGraphName(int id, const QString& name) { graphItems_.at(id)->setName(name); }
+
 void SchematicScene::removeGraph(int id) {
     delete graphItems_.at(id);
     graphItems_.erase(id);
@@ -370,7 +372,8 @@ void SchematicScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) {
         }
         if (auto* g = qgraphicsitem_cast<GraphItem*>(item)) {
             event->accept();
-            emit graphActivated(g->display());
+            if (g->isOnTitle(event->scenePos())) emit graphRenameRequested(g->id());
+            else emit graphActivated(g->display());
             return;
         }
         if (auto* n = qgraphicsitem_cast<NoteItem*>(item); n && !n->isImage()) {

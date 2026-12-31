@@ -5,7 +5,7 @@ def index():
     lead = 'Build a radio system as a block diagram, press <b>Run</b>, and see what happens to the spectrum: noise, distortion, filtering, frequency conversion, propagation. These pages teach the communication-systems ideas behind every block.'
     body = '''
 <h2>What the program does</h2>
-<p>You draw a <b>schematic</b>: a signal source (an LTE, 5G NR or Wi-Fi OFDM waveform, a CATV carrier comb, a pair of test tones, or a captured IQ file) followed by amplifiers, filters, mixers, cables, antennas and radio channels. Instruments are connected anywhere: a <b>Scope</b> shows the spectrum with markers, channel power and ACLR; a <b>Network Analyzer</b> sweeps S-parameters; a <b>cascade table</b> gives gain, noise figure and intercept points stage by stage. A PDF report collects everything.</p>
+<p>You draw a <b>schematic</b>: a signal source (an LTE, 5G NR or Wi-Fi OFDM waveform, a CATV carrier comb, a pair of test tones, or a captured IQ file) followed by amplifiers, filters, mixers, cables, antennas and radio channels. Instruments are connected anywhere: a <b>Scope</b> shows the spectrum with markers, channel power and ACLR; a <b>Network Analyzer</b> sweeps S-parameters; a <b>cascade table</b> gives gain, noise figure and intercept points stage by stage.</p>
 <figure>''' + img('ui_transmitter_aclr.png', 'Main window') + '''<figcaption>The main window: ribbon with block symbols, schematic sheet with title block, spectrum analyzer with channel power and ACLR table.</figcaption></figure>
 <h2>Five-minute tour</h2>
 <ol>
@@ -13,12 +13,12 @@ def index():
 <li>Open the <b>Channel / ACLR</b> tab: the power in the wanted channel and in the two neighbours, and the ACLR in dB.</li>
 <li>Click the amplifier, and in <b>Properties</b> lower <i>OIP3</i> by 6 dB. Press <kbd>F5</kbd> again: the spectral skirts grow and ACLR drops. You have just seen nonlinearity.</li>
 <li>Click <b>Examples</b> on the toolbar and open another project (for instance the 5G n78 receiver) and look at the <b>Cascade</b> tab.</li>
-<li>Press <kbd>Ctrl</kbd>+<kbd>P</kbd> to export a PDF report of the whole project.</li>
+<li>Press <kbd>Ctrl</kbd>+<kbd>P</kbd> to print the schematics to a PDF.</li>
 </ol>
 <h2>Learning path</h2>
 <p>The chapters build on each other. Each ends with <i>Try it</i> boxes that use the examples shipped with the program.</p>
 ''' + table(['Chapter', 'You will learn', 'Example'], [
- ['<a href="01-getting-started.html">1. Getting started</a>', 'The interface, wiring, saving, reports', '01'],
+ ['<a href="01-getting-started.html">1. Getting started</a>', 'The interface, wiring, saving, printing', '01'],
  ['<a href="02-units-and-conventions.html">2. Units</a>', 'dB, dBm, dBc, noise density, how power is handled', '-'],
  ['<a href="03-signals-and-spectrum.html">3. Signals and spectrum</a>', 'Sampling, I/Q, complex baseband, FFT, resolution bandwidth', '01'],
  ['<a href="04-modulation-ofdm.html">4. Modulation and OFDM</a>', 'OFDM, QAM, PAPR, channel power, ACLR', '01, 04, 05'],
@@ -36,7 +36,7 @@ def index():
     return lead, body
 
 def getting_started():
-    lead = 'A guided tour of the window, and how to build, run, save and report your first system.'
+    lead = 'A guided tour of the window, and how to build, run, save and print your first system.'
     body = '''
 <h2>The window</h2>
 <figure>''' + img('ui_5g_receiver_cascade.png', 'Receiver example') + '''<figcaption>The 5G receiver example after pressing Run, with the Cascade tab open.</figcaption></figure>
@@ -81,28 +81,28 @@ def getting_started():
 <li><b>Several displays.</b> The <i>Display</i> property of a scope, network analyzer or noise figure analyzer selects the window where its trace appears by default, which separates signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz). <i>Displays &#9656; New spectrum display</i> and <i>New network display</i> add empty windows.</li>
 <li><b>Traces.</b> Every display lists all the scopes (or S-parameters) of the cell in its <i>Traces</i> tab. Tick the ones to draw; the same trace can be in several displays, for example once at full span and once zoomed in.</li>
 <li><b>Scale.</b> The row above each plot sets the scale of that display only. <i>Auto Y</i> follows the data; type a <i>Top</i> level to fix the axis, and a <i>Range</i> for the vertical span. <i>Start</i> and <i>Stop</i> set the frequency range, <i>Full span</i> shows everything. Magnitude and phase of a network display keep separate vertical scales.</li>
-<li><b>Graphs on the sheet.</b> <i>Spectrum Graph</i> and <i>Network Graph</i> in the ribbon (page <i>Instruments</i>, or <i>Analysis</i> in a circuit-level cell), or <i>Place in schematic</i> in a display window, put a graph on the schematic. Drag it to move it, drag its bottom right corner to resize it, and press <kbd>Delete</kbd> to remove it. It is a live picture of a display, with its traces, scale and marker values: double-click it to open the display and change them, or right-click it to show another display. Run does not open the window of a display that is on the sheet. Graphs are printed with the schematic in the PDF report.</li>
+<li><b>Graphs on the sheet.</b> <i>Spectrum Graph</i>, <i>Network Graph</i> and <i>Noise Graph</i> in the ribbon (page <i>Instruments</i>, or <i>Analysis</i> in a circuit-level cell), or <i>Place in schematic</i> in a display window, put a graph on the schematic. Drag it to move it, drag its bottom right corner to resize it, and press <kbd>Delete</kbd> to remove it. It is a live picture of a display, with its traces, scale and marker values: double-click it to open the display and change them, or right-click it to show another display. To change its name, double-click the name above the plot, or right-click the graph and choose <i>Rename graph</i>; an empty name restores that of the display. Run does not open the window of a display that is on the sheet. Graphs are printed with the schematic in the PDF.</li>
 <li><b>Text blocks.</b> <i>Text Block</i> in the ribbon (group <i>Notes</i>, next to the graphs), or a right-click on the empty sheet, opens a small markdown editor with a live preview. It understands headings (<code># Title</code>), <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code>, lists, check boxes (<code>- [ ]</code>), tables and quotes; the buttons above the text write the marks for you. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> accepts the text. Double-click a block to edit it. Drag its bottom right corner to change the width; the height follows from the text. HTML and pictures inside the text are not supported.</li>
 <li><b>Images.</b> Copy an image, for example a screenshot, a figure from a data sheet or an image file in the file manager, click the schematic and press <kbd>Ctrl</kbd>+<kbd>V</kbd>: it appears at the mouse pointer. <i>Paste Image</i> in the ribbon does the same in the middle of the view. The corner resizes it and keeps its proportions. Images lie behind the blocks and wires. They are stored in the project file at full resolution, so large ones make the file larger.</li>
-<li>Text blocks and images are saved with the cell, copied when you duplicate it, and printed with the schematic in the PDF report. <kbd>Delete</kbd> removes the selected ones.</li>
+<li>Text blocks and images are saved with the cell, copied when you duplicate it, and printed with the schematic in the PDF. <kbd>Delete</kbd> removes the selected ones.</li>
 <li>Traces, scale and markers of each display belong to the cell and are saved with the project.</li>
 <li><b>FFT size</b> (toolbar) sets the resolution bandwidth of all scopes: RBW = sample rate / FFT size.</li>
 <li><b>Markers</b>: click the plot to place one, drag to move, type a frequency in the table, or use <i>Peak</i>, <i>Min</i>, <i>&#9664; Peak</i>, <i>Peak &#9654;</i>. The table also shows the band power between marker 1 and 2.</li>
 <li><b>Zoom</b> a plot with the mouse wheel, double-click to reset. In the schematic use <kbd>Ctrl</kbd>+wheel, or <b>View</b> menu (<kbd>Ctrl</kbd>+<kbd>9</kbd> zoom to content, <kbd>Ctrl</kbd>+<kbd>0</kbd> whole sheet).</li>
 </ul>
 <figure>''' + img('ui_repeater_displays.png', 'Display windows') + '''<figcaption>The multiband repeater example: five sources combined, with one of its three spectrum displays in front of the schematic.</figcaption></figure>
-<h2>Projects, examples, reports</h2>
+<h2>Projects, examples, printing</h2>
 <ul>
 <li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks, text blocks, images), the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
 <li><b>Examples</b> on the toolbar (<kbd>Ctrl</kbd>+<kbd>E</kbd>, also in the Help menu) opens a window with the twelve shipped examples, grouped by architecture. Every example has a page that explains it, with its schematics; click <i>Open project</i>, or a schematic, to load it in the main window. The window stays open, so you can read the explanation while you work. <a href="11-examples.html">Chapter 11</a> has the same text.</li>
-<li><b>File &#9656; Export report (PDF)</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) writes a multi-page A4 report: cover, each schematic sheet with its title block, a table of blocks and parameters, the cascade budget, one page per scope (plot and channel/ACLR table), an overview page for every display that shows several scopes, and the S-parameter plots. Cells that were not simulated yet are simulated automatically.</li>
+<li><b>File &#9656; Export PDF</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) prints the schematic sheets: one page per cell, in the paper size of its sheet, with its title block, graphs, text blocks and images. If a graph has no results yet, its cell is simulated first.</li>
 </ul>
-<figure>''' + img('report_schematic-02.png', 'PDF schematic page') + '''<figcaption>A schematic page of the PDF report: the sheet with grid, zone references and title block.</figcaption></figure>
-''' + callout('key', 'Command line', 'The program can also write a report without opening a window: <pre>RF-Forge --export-pdf report.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for automated documentation of design variants.') + '''
+<figure>''' + img('pdf_sheet.png', 'A printed schematic sheet') + '''<figcaption>A page of the PDF: the sheet with grid, zone references and title block.</figcaption></figure>
+''' + callout('key', 'Command line', 'The program can also print the sheets without opening a window: <pre>RF-Forge --export-pdf schematics.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for documenting design variants automatically.') + '''
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
  ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure)'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
- ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Export PDF report'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['Ctrl+V', 'Paste an image into the schematic'], ['R', 'Rotate the selected components (circuit-level cells)']])
+ ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Print the sheets to a PDF'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['Ctrl+V', 'Paste an image into the schematic'], ['R', 'Rotate the selected components (circuit-level cells)']])
     return lead, body
 
 def units():

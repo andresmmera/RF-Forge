@@ -22,6 +22,16 @@ void GraphItem::setDisplay(const QString& display) {
     update();
 }
 
+void GraphItem::setName(const QString& name) {
+    graph_.name = name;
+    update();
+}
+
+bool GraphItem::isOnTitle(const QPointF& scenePos) const {
+    const QPointF p = mapFromScene(scenePos);
+    return frame().contains(p) && p.y() < kTitleHeight;
+}
+
 QSizeF GraphItem::sizeFor(const QSizeF& wanted) const {
     return {std::max(kMinWidth, snap(wanted.width())), std::max(kMinHeight, snap(wanted.height()))};
 }
@@ -31,8 +41,10 @@ void GraphItem::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) {
     p->setRenderHint(QPainter::Antialiasing);
     p->fillRect(f, Qt::white);
     p->setPen(Qt::black);
-    p->setFont(pixelFont(12, true));
-    p->drawText(QRectF(0, 0, f.width(), kTitleHeight), Qt::AlignCenter, graph_.display);
+    const QFont font = pixelFont(12, true);
+    p->setFont(font);
+    p->drawText(QRectF(0, 0, f.width(), kTitleHeight), Qt::AlignCenter,
+                QFontMetricsF(font).elidedText(graph_.title(), Qt::ElideRight, f.width() - 12));
     if (painter_) {
         p->save();
         p->translate(0, kTitleHeight);

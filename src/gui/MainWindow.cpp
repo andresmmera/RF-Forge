@@ -25,6 +25,9 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPageSize>
+#include <QPainter>
+#include <QPdfWriter>
 #include <QPlainTextEdit>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -46,7 +49,6 @@
 #include "gui/MarkdownDialog.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
-#include "gui/ReportExporter.h"
 #include "gui/Ribbon.h"
 #include "gui/NoiseView.h"
 #include "gui/SParamView.h"
@@ -215,7 +217,7 @@ void MainWindow::createActions() {
     addAction(file, tr("&Save project"), QKeySequence::Save, &MainWindow::saveProject, true);
     file->addAction(tr("Save project &as…"), this, &MainWindow::saveProjectAs);
     file->addSeparator();
-    addAction(file, tr("Export &report (PDF)…"), QKeySequence(Qt::CTRL | Qt::Key_P), &MainWindow::exportPdf, true);
+    addAction(file, tr("Export &PDF…"), QKeySequence(Qt::CTRL | Qt::Key_P), &MainWindow::exportPdf, true);
     file->addSeparator();
     file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
 
@@ -350,6 +352,7 @@ void MainWindow::addCellView(Project::Cell& cell, bool select) {
     });
     connect(scene, &SchematicScene::graphActivated, this, &MainWindow::showDisplay);
     connect(scene, &SchematicScene::graphMenuRequested, this, &MainWindow::showGraphMenu);
+    connect(scene, &SchematicScene::graphRenameRequested, this, &MainWindow::renameGraph);
     connect(scene, &SchematicScene::textActivated, this, &MainWindow::editText);
     connect(scene, &SchematicScene::noteMenuRequested, this, &MainWindow::showNoteMenu);
     connect(scene, &SchematicScene::sheetMenuRequested, this, &MainWindow::showSheetMenu);
@@ -645,12 +648,20 @@ void MainWindow::placeGraph(const QString& name) {
     if (SchematicScene* scene = currentScene()) scene->addGraph(name, viewCentre());
 }
 
+void MainWindow::renameGraph(int graphId) {
+    const Project::Graph& graph = shownCell_->graphs.at(graphId);
+    bool ok = false;
+    const QString name = QInputDialog::getText(this, tr("Rename graph"), tr("Name (empty: %1):").arg(graph.display), QLineEdit::Normal, graph.title(), &ok).trimmed();
+    if (ok) currentScene()->setGraphName(graphId, name == graph.display ? QString() : name);
+}
+
 void MainWindow::showGraphMenu(int graphId, const QPoint& screenPos) {
     SchematicScene* scene = currentScene();
     if (!scene || !shownCell_ || !shownCell_->graphs.count(graphId)) return;
     const QString current = shownCell_->graphs.at(graphId).display;
     QMenu menu;
     menu.addAction(tr("Open %1 (traces, scale, markers)").arg(current), this, [this, current] { showDisplay(current); });
+    menu.addAction(tr("Rename graph…"), this, [this, graphId] { renameGraph(graphId); });
     QMenu* show = menu.addMenu(tr("Show"));
     for (const auto& [name, window] : displays_) {
         QAction* a = show->addAction(name, this, [scene, graphId, name = name] { scene->setGraphDisplay(graphId, name); });
@@ -722,7 +733,7 @@ void MainWindow::paintGraph(const SchematicScene* scene, const QString& name, QP
         if (it != displays_.end()) it->second->visiblePlot()->paintOnSheet(painter, size);
         return;
     }
-    // Another cell, in the PDF report: the displays hold the open cell, so make one for this drawing.
+    // Another cell, in the PDF: the displays hold the open cell, so make one for this drawing.
     for (std::size_t i = 0; i < views_.size(); ++i) {
         if (views_[i].scene != scene) continue;
         const auto window = createDisplay(name, project_.cell(static_cast<int>(i)));
@@ -1043,52 +1054,63 @@ bool MainWindow::saveTo(const QString& path) {
     return true;
 }
 
-// ---- PDF report -------------------------------------------------------------------
+// ---- PDF --------------------------------------------------------------------------
 
 bool MainWindow::openProjectFile(const QString& path) { return loadProjectFile(path, path.startsWith(":/")); }
 
 void MainWindow::exportPdf() {
-    QString path = QFileDialog::getSaveFileName(this, tr("Export report"), project_.name() + ".pdf", "PDF (*.pdf)");
+    QString path = QFileDialog::getSaveFileName(this, tr("Export PDF"), project_.name() + ".pdf", "PDF (*.pdf)");
     if (path.isEmpty()) return;
     if (!path.endsWith(".pdf", Qt::CaseInsensitive)) path += ".pdf";
     QString error;
-    if (exportReportTo(path, &error)) statusBar()->showMessage(tr("Report written to %1").arg(path), 6000);
-    else QMessageBox::warning(this, tr("Export report"), error);
+    if (exportPdfTo(path, &error)) statusBar()->showMessage(tr("Sheets printed to %1").arg(path), 6000);
+    else QMessageBox::warning(this, tr("Export PDF"), error);
 }
 
-/// Simulates every cell that has scopes (or analyzers) but no results yet, then writes the PDF.
-bool MainWindow::exportReportTo(const QString& path, QString* error) {
+bool MainWindow::exportPdfTo(const QString& path, QString* error) {
+    // QPdfWriter does not tell that it cannot open the file, so check it first.
+    if (!QFile(path).open(QIODevice::WriteOnly)) {
+        if (error) *error = tr("Cannot write %1").arg(path);
+        return false;
+    }
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    std::vector<ReportCellData> data;
+    // The graphs on the sheets need results: get those that are missing or out of date.
     for (int i = 0; i < project_.cellCount(); ++i) {
         CellView& v = views_[static_cast<std::size_t>(i)];
         v.scene->refreshBlocks();
-        Circuit& circuit = project_.cell(i).circuit;
-        bool hasScope = false, hasAnalyzer = false, hasNoiseAnalyzer = false;
-        for (const auto& b : circuit.blocks()) {
-            hasScope = hasScope || b->kind() == Block::Kind::Scope;
-            hasAnalyzer = hasAnalyzer || b->kind() == Block::Kind::Analyzer;
-            hasNoiseAnalyzer = hasNoiseAnalyzer || b->kind() == Block::Kind::NoiseAnalyzer;
-        }
+        if (project_.cell(i).graphs.empty()) continue;
+        const Circuit& circuit = project_.cell(i).circuit;
+        auto has = [&](Block::Kind kind) {
+            return std::any_of(circuit.blocks().begin(), circuit.blocks().end(), [&](const auto& b) { return b->kind() == kind; });
+        };
         const bool outdated = isOutdated(v);
-        if (hasScope && (v.spectra.empty() || outdated)) simulateCell(v);
-        if (hasAnalyzer && (v.network.sweeps.empty() || outdated)) v.network = rf::runNetworkAnalysis(circuit);
-        if (hasNoiseAnalyzer && (v.noise.sweeps.empty() || outdated)) v.noise = rf::runNoiseAnalysis(circuit);
-
-        ReportCellData d;
-        d.cell = &project_.cell(i);
-        d.scene = v.scene;
-        d.spectra = v.spectra;
-        d.network = &v.network;
-        d.noise = &v.noise;
-        d.cascades = analyzeCascades(circuit);
-        data.push_back(std::move(d));
+        if (has(Block::Kind::Scope) && (v.spectra.empty() || outdated)) simulateCell(v);
+        if (has(Block::Kind::Analyzer) && (v.network.sweeps.empty() || outdated)) v.network = rf::runNetworkAnalysis(circuit);
+        if (has(Block::Kind::NoiseAnalyzer) && (v.noise.sweeps.empty() || outdated)) v.noise = rf::runNoiseAnalysis(circuit);
     }
     storeDisplays();  // graphs on the sheets of all cells are drawn with these settings
     updateDisplays();
-    const bool ok = exportPdfReport(path, project_.name(), data, error);
+
+    // One page per cell, as large as its sheet.
+    QPdfWriter writer(path);
+    writer.setResolution(150);
+    writer.setTitle(project_.name());
+    writer.setCreator("RF-Forge");
+    QPainter painter;
+    for (int i = 0; i < project_.cellCount(); ++i) {
+        SchematicScene* scene = views_[static_cast<std::size_t>(i)].scene;
+        const QString& size = project_.cell(i).sheet.size;
+        const auto paper = size == "A4" ? QPageSize::A4 : size == "A2" ? QPageSize::A2 : size == "A1" ? QPageSize::A1 : QPageSize::A3;
+        writer.setPageLayout(QPageLayout(QPageSize(paper), QPageLayout::Landscape, QMarginsF()));
+        if (i == 0) painter.begin(&writer);
+        else writer.newPage();
+        scene->clearSelection();
+        // Fill the page to its very edges (one dot more, as its size is rounded), or the shadow around the sheet shows.
+        scene->render(&painter, QRectF(0, 0, writer.width() + 1, writer.height() + 1), scene->sheetRect(), Qt::IgnoreAspectRatio);
+    }
+    painter.end();
     QApplication::restoreOverrideCursor();
-    return ok;
+    return true;
 }
 
 // ---- Help ----------------------------------------------------------------------------

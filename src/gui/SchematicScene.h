@@ -79,6 +79,8 @@ public:
     /// \brief Adds a graph of a display, below the schematic if there is room, else around `fallback`.
     void addGraph(const QString& display, const QPointF& fallback);
     void setGraphDisplay(int graphId, const QString& display);
+    /// \brief Changes the name above a graph; an empty one restores that of its display.
+    void setGraphName(int graphId, const QString& name);
     void removeGraph(int graphId);
     /// \brief Redraws the graphs of a display.
     void updateGraphs(const QString& display);
@@ -103,8 +105,10 @@ signals:
     void blockSelected(rf::Block* block);
     /// Graphs were added, removed or show another display. The circuit is the same.
     void graphsEdited();
-    /// The user double-clicked a graph.
+    /// The user double-clicked the plot of a graph.
     void graphActivated(const QString& display);
+    /// The user double-clicked the name of a graph.
+    void graphRenameRequested(int graphId);
     /// The user asked for the context menu of a graph.
     void graphMenuRequested(int graphId, const QPoint& screenPos);
     /// The user double-clicked a text block.

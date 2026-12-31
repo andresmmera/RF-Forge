@@ -36,6 +36,8 @@ public:
     struct Graph {
         QString display;  ///< "Spectrum 1", "Network 2", ...
         QRectF rect;      ///< Place on the sheet, in scene pixels.
+        QString name;     ///< Name written above the plot; empty: that of the display.
+        const QString& title() const { return name.isEmpty() ? display : name; }
     };
 
     /// \brief A text block or an image placed on the sheet.

@@ -36,7 +36,7 @@ def examples():
 <ul>
 <li>Each band has its own chain: a combiner that merges the carriers (they come from different sources with different centre frequencies; the combiner resamples them onto a common window), a band filter (Chebyshev I for band 20, elliptic for band 8), an LNA, a gain-control pad and an amplifier. A band combiner, the output PA and an output filter lead to the service antenna.</li>
 <li>Three displays: <b>Spectrum 1</b> shows the PA output and the service antenna with custom channel/ACLR measurements on both band blocks (out-of-block emission); <b>Spectrum 2</b> the donor inputs; <b>Spectrum 3</b> the branch outputs. Cell 2 sweeps the S-parameters of both branches in <b>Network 1</b> and <b>Network 2</b>.</li>
-<li>Typical results: about +25.6 dBm (band 20 block) and +27.6 dBm (band 8 block) at the PA output, with the carriers 7 dB below the PA compression point; the emission between the bands is about 34&ndash;37 dB below the carriers. Increase the gain of the band amplifiers (or the output PA gain) and watch the intermodulation grow, then bring it back with the gain-control pad.</li>
+<li>Typical results: about +25.6 dBm (band 20 block) and +27.6 dBm (band 8 block) at the PA output, with the carriers 7 dB below the PA compression point; the emission between the bands is about 34&ndash;37 dB below the carriers. Increase the gain of the band amplifiers (or the output PA gain) and watch the intermodulation grow, then bring it back with the gain-control pad. The Cascade tab gives a noise figure of 8.9 dB for the band 20 branch and 7.0 dB for band 8; 4.8 and 3.0 dB of them are the losses of the combiners that merge the carriers.</li>
 </ul>
 <div class="callout try"><span class="t">Question</span>Change the B20 filter from Chebyshev I to Butterworth (Properties &#9656; Approximation) and run again: with auto re-run on, the displays update by themselves. How does the out-of-block emission next to the band change, and what do you see in the Network 1 display?</div>'''
     return lead, body
@@ -96,7 +96,7 @@ def blockref():
 def internals():
     lead = 'How the simulator is built, what it assumes, where it stops being valid, and how to add your own block.'
     arch = svg_boxes(760, 250, [
-        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart),\nReportExporter', fill='#d6eaf8'),
+        dict(x=20, y=30, w=210, h=190, text='GUI (Qt Widgets)\n\nMainWindow, Ribbon,\nSchematicScene / BlockItem,\nInstrumentDisplay (plots,\nmarkers, Smith chart)', fill='#d6eaf8'),
         dict(x=275, y=30, w=210, h=190, text='Core (no GUI)\n\nProject > Cell > Circuit > Block\nBlockFactory (catalog)\nSimulator, NetworkAnalysis,\nNoiseAnalysis, CascadeAnalysis', fill='#fcf3cf'),
         dict(x=530, y=30, w=210, h=190, text='DSP\n\nFft, Spectrum (Welch)\nAmplifierModel, Noise\nOfdmGenerator, Touchstone\nFrequencyResponse, TwoPort,\nChannelMeasurement', fill='#d5f5e3')],
         arrows=[(230, 125, 275, 125, 'uses'), (485, 125, 530, 125, 'uses')])
@@ -139,7 +139,7 @@ protected:
  ['<code>src/dsp</code>', 'FFT, Welch spectrum, amplifier model, noise, OFDM generator, Touchstone reader, frequency-response helper, two-port cascade, channel measurement'],
  ['<code>src/core</code>', 'Block base class, Circuit (blocks + wires with ports), Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver (circuit-level cells), CascadeAnalysis, BlockFactory (catalog)'],
  ['<code>src/blocks</code>', 'One class per block type'],
- ['<code>src/gui</code>', 'Main window, ribbon, schematic scene and items (sheet, grid, title block), plots, panels, report exporter'],
+ ['<code>src/gui</code>', 'Main window, ribbon, schematic scene and items (sheet, grid, title block), plots, panels'],
  ['<code>tests</code>', 'Unit tests of the engine, including every shipped example'],
  ['<code>tools</code>', '<code>make_examples</code> (builds the examples), <code>dump_blocks</code> (feeds the block reference)'],
  ['<code>docs</code>', 'This HTML documentation (<code>docs/tools/build_docs.py</code> regenerates it) and the Doxygen configuration']])
@@ -174,7 +174,7 @@ protected:
 <li>Register it in <code>core/BlockFactory.cpp</code> with its ribbon tab, group and tooltip; add its <code>.cpp</code> to <code>CMakeLists.txt</code>.</li>
 <li>If it needs a new symbol, add a <code>Kind</code> in <code>Block.h</code> and draw it in <code>gui/BlockSymbols.cpp</code>.</li>
 <li>Run <code>dump_blocks &gt; docs/blocks.json</code> and <code>python3 docs/tools/build_docs.py</code> to refresh this reference.</li></ol>
-<p>The property editor, the project file, the S-parameter file option, the PDF report and the simulator pick up the block automatically.</p>
+<p>The property editor, the project file, the S-parameter file option and the simulator pick up the block automatically.</p>
 <pre>''' + esc(skeleton) + '''</pre>
 <p>Multi-port blocks override <code>inputCount()</code> / <code>outputCount()</code> and <code>processPorts()</code> (see the splitter and combiner).</p>
 <h2>The project file</h2>

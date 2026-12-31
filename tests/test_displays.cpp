@@ -13,6 +13,8 @@
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QImage>
+#include <QInputDialog>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QListWidget>
@@ -297,7 +299,42 @@ static void testNoiseFigure() {
           "Its graph is drawn on the sheet");
     QTemporaryDir folder;
     QString error;
-    check(window.exportReportTo(folder.filePath("report.pdf"), &error), "The report is written");
+    check(window.exportPdfTo(folder.filePath("sheets.pdf"), &error), "The sheets are printed");
+}
+
+/// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
+static void testPdf() {
+    QTemporaryDir folder;
+    const QString project = folder.filePath("sheets.rfproj"), pdf = folder.filePath("sheets.pdf");
+    QFile example(":/examples/01_lte_transmitter_linearity.rfproj");
+    check(example.open(QIODevice::ReadOnly), "The example opens");
+    QJsonObject root = QJsonDocument::fromJson(example.readAll()).object();
+    QJsonObject cell = root["cells"].toArray().first().toObject();
+    QJsonArray cells;
+    for (const char* size : {"A4", "A3", "A1"}) {
+        QJsonObject sheet = cell["sheet"].toObject();
+        sheet["size"] = size;
+        cell["sheet"] = sheet;
+        cell["name"] = QString("Cell ") + size;
+        cells.append(cell);
+    }
+    root["cells"] = cells;
+    QFile file(project);
+    check(file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(root).toJson()) > 0, "A project with three cells is written");
+    file.close();
+
+    MainWindow window;
+    QString error;
+    check(window.openProjectFile(project) && window.exportPdfTo(pdf, &error), "Its sheets are printed");
+    QFile result(pdf);
+    check(result.open(QIODevice::ReadOnly), "The PDF opens");
+    const QByteArray bytes = result.readAll();
+    QList<int> widths;  // of the pages, in points
+    for (qsizetype at = bytes.indexOf("/MediaBox ["); at >= 0; at = bytes.indexOf("/MediaBox [", at + 1)) {
+        widths.append(qRound(bytes.mid(at + 11, 40).simplified().split(' ').value(2).toDouble()));
+    }
+    check(widths == QList<int>({842, 1191, 2384}), "One page per cell, as large as its sheet");
+    check(!window.exportPdfTo(folder.filePath("missing/sheets.pdf"), &error) && !error.isEmpty(), "A file that cannot be written is reported");
 }
 
 /// Each port of the network analyzer is wired by dragging to an input or to an output.
@@ -408,6 +445,30 @@ static void testGraphs() {
     emit scene()->graphActivated("Spectrum 1");
     check(find("Spectrum 1")->isVisible(), "Double-clicking it opens the display");
 
+    auto rename = [&](const QString& name) {  // double click on the name above the plot, then the dialog
+        QString shown;
+        QTimer::singleShot(0, [&] {
+            auto* dialog = qobject_cast<QInputDialog*>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            shown = dialog->textValue();
+            dialog->setTextValue(name);
+            dialog->accept();
+        });
+        const QPointF p = view->mapFromScene(graphs().at(1).rect.topLeft() + QPointF(60, 10));
+        QMouseEvent e(QEvent::MouseButtonDblClick, p, view->viewport()->mapToGlobal(p), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(view->viewport(), &e);
+        return shown;
+    };
+    const QImage unnamed = picture(scene(), graphs().at(1).rect);
+    check(rename("PA output") == "Spectrum 1" && graphs().at(1).title() == "PA output", "Double-clicking its name renames a graph");
+    check(picture(scene(), graphs().at(1).rect) != unnamed && graphs().at(1).display == "Spectrum 1", "The new name is drawn; the display is the same");
+    Project saved;
+    saved.addCell("Copy").graphs = graphs();
+    Project loaded;
+    QString error;
+    check(loaded.fromJson(saved.toJson(), &error) && loaded.cell(0).graphs.begin()->second.name == "PA output", "The name is saved with the project");
+    check(rename(" ") == "PA output" && picture(scene(), graphs().at(1).rect) == unnamed, "An empty name restores that of the display");
+
     emit find("Spectrum 1")->placeRequested();
     check(graphs().size() == 2, "A graph is placed from the display window");
     scene()->setGraphDisplay(2, "Spectrum 3");
@@ -415,7 +476,7 @@ static void testGraphs() {
     scene()->deleteSelection();
     check(graphs().size() == 1 && !find("Spectrum 3"), "Deleting the graph removes it");
 
-    // Graphs of a cell that is not open are drawn with its own results (as in the PDF report).
+    // Graphs of a cell that is not open are drawn with its own results (as in the PDF).
     check(window.openProjectFile(QString(EXAMPLES_DIR) + "/10_circuit_level_cells.rfproj"), "Example with graphs loads");
     emit tree(window)->cellRequested(2);
     SchematicScene* filter = scene();
@@ -648,6 +709,7 @@ int main(int argc, char* argv[]) {
     testSpectrum();
     testNetwork();
     testNoiseFigure();
+    testPdf();
     testCells();
     testUpdate();
     testWires();

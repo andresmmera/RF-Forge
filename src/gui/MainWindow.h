@@ -26,6 +26,7 @@
 #include <set>
 #include <vector>
 
+#include <QJsonArray>
 #include <QMainWindow>
 #include <QString>
 
@@ -67,6 +68,12 @@ public:
     /// \brief Prints the sheets of all cells to a PDF, one page each (no dialogs). Simulates the
     /// cells whose graphs have no results yet. Used by "Export PDF" and by the command-line mode.
     bool exportPdfTo(const QString& path, QString* error = nullptr);
+    /// \brief Whether the schematics differ from the saved project (settings of the displays do not count).
+    bool hasUnsavedChanges();
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+    bool eventFilter(QObject* object, QEvent* event) override;
 
 private slots:
     // Project
@@ -75,6 +82,12 @@ private slots:
     bool saveProject();
     bool saveProjectAs();
     void exportPdf();
+    // Edit
+    void undo();
+    void redo();
+    void copy();
+    void cut();
+    void paste();  ///< Copied blocks, or else the image of the clipboard.
     // Cells
     void newCell(rf::CellLevel level);
     void duplicateCell(int index);
@@ -168,6 +181,16 @@ private:
     /// Writes the values of the intercept point meters on their blocks; meters without a result are cleared.
     void showReadings(CellView& view, const std::vector<InterceptResult>& results);
 
+    /// The contents that undo restores: the cells without their display settings.
+    QJsonArray snapshot() const;
+    /// Records the state after an edit as one undo step. Does nothing if nothing changed.
+    void checkpoint();
+    void resetHistory();  ///< After loading or creating a project: nothing to undo, nothing to save.
+    void stepHistory(std::vector<QJsonArray>& from, std::vector<QJsonArray>& to);
+    void restore(const QJsonArray& cells);
+    /// Asks what to do with unsaved changes. False if the user cancels.
+    bool mayDiscardChanges();
+
     bool loadProjectFile(const QString& path, bool isExample);
     bool saveTo(const QString& path);
     void updateTitle();
@@ -177,6 +200,10 @@ private:
     int currentCell_ = -1;     ///< Index of the open cell.
     int circuitRevision_ = 1;  ///< Counts the edits of circuit-level cells.
     QString currentFile_;
+
+    QJsonArray current_, saved_;            ///< Contents after the last edit, and as in the file.
+    std::vector<QJsonArray> undo_, redo_;   ///< Earlier and later contents, the next one at the back.
+    QTimer* checkpointTimer_ = nullptr;     ///< Joins quick edits, such as typing, into one step.
 
     Ribbon* ribbon_ = nullptr;
     ProjectTree* tree_ = nullptr;

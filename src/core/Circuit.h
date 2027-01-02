@@ -16,6 +16,7 @@
 /// different blocks can be connected, with any number of wires per pin (canJoin).
 
 #include <memory>
+#include <set>
 #include <vector>
 
 #include <QJsonObject>
@@ -101,8 +102,16 @@ public:
     QJsonObject toJson() const;
     /// \brief Replaces the content. On failure the circuit is left empty.
     bool fromJson(const QJsonObject& root, QString* error);
+    /// \brief The given blocks and the wires between them, in the format of toJson().
+    QJsonObject toJson(const std::set<int>& blockIds) const;
+    /// \brief Adds copies of the blocks and wires of toJson(), moved by `offset`. The copies get new ids,
+    /// and a number after their name if it is taken. Blocks of the other level are left out.
+    /// \return The ids of the new blocks.
+    std::vector<int> insertCopies(const QJsonObject& json, const QPointF& offset);
 
 private:
+    /// Name, rotation and parameters of a block.
+    static void readBlock(Block& block, const QJsonObject& json);
     Block* insertBlock(const QString& typeName, int id, const QPointF& position);
     int firstFreeInput(int blockId) const;
     bool pinExists(const Pin& pin) const;

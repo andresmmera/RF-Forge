@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QBuffer>
 #include <QClipboard>
+#include <QCloseEvent>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QCursor>
@@ -74,6 +75,7 @@ const char* const kSpectrum = "Spectrum";  ///< First word of every display name
 const char* const kNetwork = "Network";
 const char* const kNoise = "Noise";
 
+const char* const kBlocksMimeType = "application/x-rf-forge-blocks";
 const char* const kOpenFilter = "RF project (*.rfproj *.rfsim)";
 const char* const kSaveFilter = "RF project (*.rfproj)";
 const char* const kStartupExample = ":/examples/01_lte_transmitter_linearity.rfproj";
@@ -94,6 +96,7 @@ MainWindow::MainWindow() {
     connect(properties_, &PropertyEditor::parameterChanged, this, &MainWindow::onParameterChanged);
     if (!loadProjectFile(kStartupExample, true)) newProject();
     updateTitle();
+    qApp->installEventFilter(this);
 }
 
 MainWindow::~MainWindow() {
@@ -200,6 +203,7 @@ void MainWindow::createLayout() {
 
 void MainWindow::createActions() {
     auto* file = menuBar()->addMenu(tr("&File"));
+    auto* edit = menuBar()->addMenu(tr("&Edit"));
     viewMenu_ = menuBar()->addMenu(tr("&View"));
     auto* sim = menuBar()->addMenu(tr("&Simulation"));
     displaysMenu_ = menuBar()->addMenu(tr("&Displays"));
@@ -279,25 +283,39 @@ void MainWindow::createActions() {
     toolbar->insertSeparator(runSpectrumAction_);
     help->addAction(tr("&About"), this, &MainWindow::about);
 
-    // Delete only acts while the schematic has focus, so it never steals the
-    // Delete key from a text field in the property editor.
-    auto* del = new QAction(tr("Delete"), this);
-    del->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
-    del->setShortcutContext(Qt::WidgetShortcut);
-    connect(del, &QAction::triggered, this, [this] {
+    checkpointTimer_ = new QTimer(this);
+    checkpointTimer_->setSingleShot(true);
+    checkpointTimer_->setInterval(400);
+    connect(checkpointTimer_, &QTimer::timeout, this, [this] {
+        if (QGuiApplication::mouseButtons() == Qt::NoButton) checkpoint();  // else the release starts the timer again
+    });
+
+    // These act only while the schematic has focus, so they never steal the keys of
+    // a text field in the property editor.
+    auto editAction = [&](const QString& text, const QList<QKeySequence>& keys, auto slot) {
+        auto* a = new QAction(text, this);
+        a->setShortcuts(keys);
+        a->setShortcutContext(Qt::WidgetShortcut);
+        connect(a, &QAction::triggered, this, slot);
+        view_->addAction(a);
+        edit->addAction(a);
+        return a;
+    };
+    QAction* undoAction = editAction(tr("&Undo"), QKeySequence::keyBindings(QKeySequence::Undo), &MainWindow::undo);
+    editAction(tr("&Redo"), QKeySequence::keyBindings(QKeySequence::Redo) << QKeySequence(Qt::CTRL | Qt::Key_Y), &MainWindow::redo);
+    edit->addSeparator();
+    editAction(tr("Cu&t"), QKeySequence::keyBindings(QKeySequence::Cut), &MainWindow::cut);
+    editAction(tr("&Copy"), QKeySequence::keyBindings(QKeySequence::Copy), &MainWindow::copy);
+    editAction(tr("&Paste"), QKeySequence::keyBindings(QKeySequence::Paste), &MainWindow::paste);
+    QAction* del = editAction(tr("Delete"), {QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)}, [this] {
         if (SchematicScene* scene = currentScene()) scene->deleteSelection();
     });
-    view_->addAction(del);
-    toolbar->addAction(del);
-
-    auto* paste = new QAction(tr("Paste image"), this);
-    paste->setShortcut(QKeySequence::Paste);
-    paste->setShortcutContext(Qt::WidgetShortcut);
-    connect(paste, &QAction::triggered, this, [this] {
-        const QPoint mouse = view_->viewport()->mapFromGlobal(QCursor::pos());
-        pasteImage(view_->viewport()->rect().contains(mouse) ? view_->mapToScene(mouse) : viewCentre());
+    edit->addSeparator();
+    editAction(tr("Select &all"), QKeySequence::keyBindings(QKeySequence::SelectAll), [this] {
+        if (SchematicScene* scene = currentScene()) scene->selectAll();
     });
-    view_->addAction(paste);
+    toolbar->addAction(undoAction);
+    toolbar->addAction(del);
 
     rotateAction_ = new QAction(tr("Rotate"), this);
     rotateAction_->setShortcut(Qt::Key_R);
@@ -748,7 +766,7 @@ void MainWindow::pasteImage(const QPointF& position) {
         else pasted = add(reader.read()) || pasted;
     }
     if (!pasted && clipboard->hasImage()) pasted = add(qvariant_cast<QImage>(clipboard->imageData()));
-    if (!pasted) statusBar()->showMessage(tr("The clipboard has no image"), 4000);
+    if (!pasted) statusBar()->showMessage(tr("The clipboard has nothing that can be pasted here"), 4000);
 }
 
 void MainWindow::showNoteMenu(int noteId, const QPoint& screenPos) {
@@ -1008,17 +1026,19 @@ void MainWindow::onParameterChanged(const QString& key) {
 // ---- Project files --------------------------------------------------------------
 
 void MainWindow::updateTitle() {
-    setWindowTitle(QString("RF-Forge - %1%2")
-                       .arg(project_.name(), currentFile_.isEmpty() ? QString() : " [" + currentFile_ + "]"));
+    setWindowTitle(QString("RF-Forge - %1%2[*]")
+                       .arg(project_.name(), currentFile_.isEmpty() ? QString() : " (" + currentFile_ + ")"));
+    setWindowModified(current_ != saved_);
 }
 
 void MainWindow::newProject() {
+    if (!mayDiscardChanges()) return;
     destroyCellViews();
     project_ = Project();
     project_.addCell("Cell 1");
     currentFile_.clear();
     rebuildCellViews(0);
-    updateTitle();
+    resetHistory();
 }
 
 /// Loads a project from a file or from the embedded resources.
@@ -1054,11 +1074,12 @@ bool MainWindow::loadProjectFile(const QString& path, bool isExample) {
     }
     currentFile_ = (!isExample && path.endsWith(".rfproj")) ? path : QString();  // examples and legacy files are saved as new projects
     rebuildCellViews(0);
-    updateTitle();
+    resetHistory();
     return true;
 }
 
 void MainWindow::openProject() {
+    if (!mayDiscardChanges()) return;
     const QString path = QFileDialog::getOpenFileName(this, tr("Open project"), {}, kOpenFilter);
     if (!path.isEmpty()) loadProjectFile(path, false);
 }
@@ -1079,6 +1100,7 @@ bool MainWindow::saveTo(const QString& path) {
         QMessageBox::warning(this, tr("Save"), tr("Cannot write %1").arg(path));
         return false;
     }
+    checkpoint();
     storeDisplays();
     for (const auto& [name, window] : displays_) displayGeometry_[name] = window->saveGeometry();
     QJsonObject windows;
@@ -1087,11 +1109,156 @@ bool MainWindow::saveTo(const QString& path) {
     project_.settings["displayWindows"] = windows;
     file.write(QJsonDocument(project_.toJson()).toJson());
     currentFile_ = path;
+    saved_ = current_;
     Block::setDataDirectory(QFileInfo(path).absolutePath());
     refreshTree();  // the project may have a new name
     updateTitle();
     statusBar()->showMessage(tr("Saved %1").arg(path), 3000);
     return true;
+}
+
+// ---- Undo and unsaved changes ------------------------------------------------------
+
+QJsonArray MainWindow::snapshot() const {
+    QJsonArray cells;
+    for (int i = 0; i < project_.cellCount(); ++i) {
+        QJsonObject cell = project_.cell(i).toJson();
+        cell.remove("displays");
+        cells.append(cell);
+    }
+    return cells;
+}
+
+void MainWindow::checkpoint() {
+    checkpointTimer_->stop();
+    const QJsonArray now = snapshot();
+    if (now == current_) return;
+    undo_.push_back(current_);
+    if (undo_.size() > 100) undo_.erase(undo_.begin());
+    redo_.clear();
+    current_ = now;
+    updateTitle();
+}
+
+void MainWindow::resetHistory() {
+    if (checkpointTimer_) checkpointTimer_->stop();
+    undo_.clear();
+    redo_.clear();
+    current_ = saved_ = snapshot();
+    updateTitle();
+}
+
+bool MainWindow::hasUnsavedChanges() {
+    checkpoint();
+    return current_ != saved_;
+}
+
+/// Every edit ends with the release of a button or a key, whatever widget or dialog it was made in.
+bool MainWindow::eventFilter(QObject* object, QEvent* event) {
+    if (event->type() == QEvent::MouseButtonRelease || event->type() == QEvent::KeyRelease || event->type() == QEvent::Wheel) checkpointTimer_->start();
+    return QMainWindow::eventFilter(object, event);
+}
+
+void MainWindow::undo() {
+    checkpoint();
+    stepHistory(undo_, redo_);
+}
+
+void MainWindow::redo() {
+    checkpoint();
+    stepHistory(redo_, undo_);
+}
+
+void MainWindow::stepHistory(std::vector<QJsonArray>& from, std::vector<QJsonArray>& to) {
+    if (from.empty()) return;
+    const QJsonArray target = from.back();
+    from.pop_back();
+    to.push_back(current_);
+    restore(target);
+    current_ = snapshot();
+    updateTitle();
+}
+
+void MainWindow::restore(const QJsonArray& cells) {
+    storeDisplays();
+    auto level = [](const QJsonValue& cell) { return cell["circuit"]["level"].toString() == "circuit" ? CellLevel::Circuit : CellLevel::System; };
+    std::vector<int> changed;
+    bool sameCells = cells.size() == project_.cellCount();
+    for (int i = 0; sameCells && i < cells.size(); ++i) {
+        sameCells = level(cells[i]) == project_.cell(i).circuit.level();
+        if (cells[i] != current_[i]) changed.push_back(i);
+    }
+    ++circuitRevision_;
+    if (!sameCells) {  // a cell was added or deleted
+        std::map<QString, QJsonObject> displays;
+        for (int i = 0; i < project_.cellCount(); ++i) displays[project_.cell(i).name] = project_.cell(i).displays;
+        QJsonObject root = project_.toJson();
+        root["cells"] = cells;
+        Project restored;
+        if (!restored.fromJson(root, nullptr)) return;
+        for (int i = 0; i < restored.cellCount(); ++i) restored.cell(i).displays = displays[restored.cell(i).name];
+        const int open = std::clamp(currentCell_, 0, restored.cellCount() - 1);
+        destroyCellViews();
+        project_ = std::move(restored);
+        rebuildCellViews(open);
+        return;
+    }
+    if (changed.empty()) return;
+
+    for (int i : changed) project_.cell(i).name = cells[i]["name"].toString();
+    for (const CellLevel turn : {CellLevel::Circuit, CellLevel::System}) {  // circuit-level cells define the ports of the blocks that use them
+        for (int i : changed) {
+            if (level(cells[i]) != turn) continue;
+            CellView& v = views_[static_cast<std::size_t>(i)];
+            v.scene->restore(cells[i].toObject());
+            v.result = {};  // its signals belong to wires that were made anew
+        }
+    }
+    refreshTree();
+    if (std::find(changed.begin(), changed.end(), currentCell_) == changed.end()) return selectCell(changed.front());  // show what changed
+    const QSignalBlocker blocker(bandwidthBox_);
+    bandwidthBox_->setValue(currentScene()->circuit().simulatedBandwidthHz() / 1e6);
+    updateDisplays();
+    updateDisplayTitles();
+    scheduleRerun();
+}
+
+bool MainWindow::mayDiscardChanges() {
+    if (!hasUnsavedChanges()) return true;
+    const auto answer = QMessageBox::question(this, tr("Unsaved changes"), tr("Save the changes to \"%1\"?").arg(project_.name()),
+                                              QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
+    return answer == QMessageBox::Discard || (answer == QMessageBox::Save && saveProject());
+}
+
+void MainWindow::closeEvent(QCloseEvent* event) {
+    event->setAccepted(mayDiscardChanges());
+}
+
+// ---- Copy and paste ------------------------------------------------------------------
+
+void MainWindow::copy() {
+    const QByteArray copied = currentScene() ? currentScene()->copySelection() : QByteArray();
+    if (copied.isEmpty()) return;
+    auto* data = new QMimeData;
+    data->setData(kBlocksMimeType, copied);
+    QGuiApplication::clipboard()->setMimeData(data);
+}
+
+void MainWindow::cut() {
+    copy();
+    if (SchematicScene* scene = currentScene()) scene->deleteSelection();
+}
+
+void MainWindow::paste() {
+    SchematicScene* scene = currentScene();
+    if (!scene) return;
+    const QPoint mouse = view_->viewport()->mapFromGlobal(QCursor::pos());
+    const QPointF position = view_->viewport()->rect().contains(mouse) ? view_->mapToScene(mouse) : viewCentre();
+    const QMimeData* clipboard = QGuiApplication::clipboard()->mimeData();
+    if (!clipboard || !clipboard->hasFormat(kBlocksMimeType)) return pasteImage(position);
+    if (!scene->paste(clipboard->data(kBlocksMimeType), position)) {
+        statusBar()->showMessage(tr("These blocks belong to the other type of cell (system or circuit level)"), 4000);
+    }
 }
 
 // ---- PDF --------------------------------------------------------------------------
@@ -1159,7 +1326,7 @@ void MainWindow::showExamples() {
     if (!examples_) {
         examples_ = new ExampleBrowser;
         connect(examples_, &ExampleBrowser::openRequested, this, [this](const QString& example, int cell) {
-            if (!loadProjectFile(":/examples/" + example + ".rfproj", true)) return;
+            if (!mayDiscardChanges() || !loadProjectFile(":/examples/" + example + ".rfproj", true)) return;
             if (cell < project_.cellCount()) selectCell(cell);
             raise();
             activateWindow();

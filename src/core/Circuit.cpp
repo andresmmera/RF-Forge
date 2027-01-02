@@ -1,9 +1,11 @@
 #include "core/Circuit.h"
 
 #include <algorithm>
+#include <map>
 #include <utility>
 
 #include <QJsonArray>
+#include <QRegularExpression>
 
 #include "core/BlockFactory.h"
 
@@ -134,8 +136,15 @@ void Circuit::clear() {
 }
 
 QJsonObject Circuit::toJson() const {
+    std::set<int> all;
+    for (const auto& b : blocks_) all.insert(b->id());
+    return toJson(all);
+}
+
+QJsonObject Circuit::toJson(const std::set<int>& ids) const {
     QJsonArray blockArray;
     for (const auto& b : blocks_) {
+        if (!ids.count(b->id())) continue;
         QJsonObject params;
         for (const Parameter& p : b->parameters()) params[p.key] = QJsonValue::fromVariant(p.value);
         QJsonObject o{{"id", b->id()},
@@ -149,6 +158,7 @@ QJsonObject Circuit::toJson() const {
     }
     QJsonArray connArray;
     for (const Connection& c : connections_) {
+        if (!ids.count(c.fromBlock) || !ids.count(c.toBlock)) continue;
         QJsonObject o{{"from", c.fromBlock}, {"fromPort", c.fromPort}, {"to", c.toBlock}, {"toPort", c.toPort}};
         if (c.fromIsInput) o["fromIsInput"] = true;
         if (c.toIsOutput) o["toIsOutput"] = true;
@@ -158,6 +168,41 @@ QJsonObject Circuit::toJson() const {
     if (level_ == CellLevel::Circuit) root["level"] = "circuit";
     if (simulatedBandwidthHz_ > 0.0) root["simulatedBandwidthMHz"] = simulatedBandwidthHz_ / 1e6;
     return root;
+}
+
+void Circuit::readBlock(Block& b, const QJsonObject& o) {
+    b.setName(o["name"].toString(b.name()));
+    b.setRotation(o["rotation"].toInt(0));
+    const QJsonObject params = o["parameters"].toObject();
+    for (auto it = params.begin(); it != params.end(); ++it) b.setParameter(it.key(), it.value().toVariant());  // unknown keys are ignored
+}
+
+std::vector<int> Circuit::insertCopies(const QJsonObject& root, const QPointF& offset) {
+    std::map<int, int> newIds;
+    std::vector<int> result;
+    for (const QJsonValue& v : root["blocks"].toArray()) {
+        const QJsonObject o = v.toObject();
+        Block* b = addBlock(o["type"].toString(), QPointF(o["x"].toDouble(), o["y"].toDouble()) + offset);
+        if (!b) continue;
+        readBlock(*b, o);
+        auto taken = [&](const QString& name) {
+            return std::any_of(blocks_.begin(), blocks_.end(), [&](const auto& other) { return other.get() != b && other->name() == name; });
+        };
+        static const QRegularExpression number("\\s+\\d+$");
+        const QString name = b->name(), stem = QString(name).remove(number);
+        if (b->kind() != Block::Kind::Ground) {
+            for (int n = 2; taken(b->name()); ++n) b->setName(QString("%1 %2").arg(stem).arg(n));
+        }
+        newIds[o["id"].toInt()] = b->id();
+        result.push_back(b->id());
+    }
+    for (const QJsonValue& v : root["connections"].toArray()) {
+        const QJsonObject o = v.toObject();
+        const auto from = newIds.find(o["from"].toInt()), to = newIds.find(o["to"].toInt());
+        if (from == newIds.end() || to == newIds.end()) continue;
+        join({from->second, !o["fromIsInput"].toBool(), o["fromPort"].toInt(0)}, {to->second, o["toIsOutput"].toBool(), o["toPort"].toInt(0)});
+    }
+    return result;
 }
 
 bool Circuit::fromJson(const QJsonObject& root, QString* error) {
@@ -173,12 +218,7 @@ bool Circuit::fromJson(const QJsonObject& root, QString* error) {
             clear();
             return false;
         }
-        b->setName(o["name"].toString(b->name()));
-        b->setRotation(o["rotation"].toInt(0));
-        const QJsonObject params = o["parameters"].toObject();
-        for (auto it = params.begin(); it != params.end(); ++it) {
-            b->setParameter(it.key(), it.value().toVariant());  // unknown keys are ignored
-        }
+        readBlock(*b, o);
     }
     for (const QJsonValue& v : root["connections"].toArray()) {
         const QJsonObject o = v.toObject();

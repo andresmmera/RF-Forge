@@ -2,6 +2,7 @@
 // "offscreen" platform and operates the displays through their widgets, as a user would.
 
 #include <cstdio>
+#include <set>
 
 #include <QAction>
 #include <QApplication>
@@ -19,6 +20,7 @@
 #include <QJsonObject>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
@@ -335,6 +337,79 @@ static void testInterceptMeter() {
     check(meter->summary().contains("Press F6"), "Without automatic runs a change clears the values");
 }
 
+/// Undo, redo, copy and paste, and the question about unsaved changes.
+static void testHistory() {
+    MainWindow window;
+    window.show();
+    auto scene = [&] { return qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene()); };
+    auto blocks = [&] { return scene()->circuit().blocks().size(); };
+    auto wires = [&] { return scene()->circuit().connections().size(); };
+    const std::size_t blocks0 = blocks(), wires0 = wires();
+    check(!window.hasUnsavedChanges() && !window.isWindowModified(), "An opened project has no changes");
+
+    trigger(window, "Select all");
+    trigger(window, "Delete");
+    check(blocks() == 0 && window.hasUnsavedChanges() && window.isWindowModified(), "Deleting is a change");
+    trigger(window, "Undo");
+    check(blocks() == blocks0 && wires() == wires0 && !window.hasUnsavedChanges(), "Undo brings everything back, and there is nothing to save");
+    trigger(window, "Redo");
+    check(blocks() == 0, "Redo");
+    trigger(window, "Undo");
+    trigger(window, "Undo");
+    check(blocks() == blocks0, "Undo stops at the opened project");
+
+    // A parameter, with a result on display.
+    trigger(window, "Run spectrum");
+    const Block* amplifier = nullptr;
+    auto findAmplifier = [&] {
+        for (const auto& b : scene()->circuit().blocks()) if (b->kind() == Block::Kind::Amplifier) amplifier = b.get();
+    };
+    findAmplifier();
+    scene()->selectBlock(amplifier->id());
+    auto* editor = window.findChild<PropertyEditor*>();
+    editor->findChild<QDoubleSpinBox*>()->setValue(7.0);  // the gain is the first number
+    check(amplifier->number("gainDb") == 7.0, "The gain is edited");
+    const int id = amplifier->id();
+    trigger(window, "Undo");
+    findAmplifier();
+    check(amplifier->id() == id && amplifier->number("gainDb") == 20.0 && editor->block() == amplifier, "Undo restores a parameter and keeps the selection");
+    check(!find("Spectrum 1")->plot()->traces().isEmpty(), "The display keeps its traces");
+
+    // Copy and paste.
+    trigger(window, "Select all");
+    trigger(window, "Copy");
+    trigger(window, "Paste");
+    check(blocks() == 2 * blocks0 && wires() == 2 * wires0, "Blocks are pasted with the wires between them");
+    std::set<QString> names;
+    std::set<std::pair<double, double>> places;
+    for (const auto& b : scene()->circuit().blocks()) {
+        names.insert(b->name());
+        places.insert({b->position().x(), b->position().y()});
+    }
+    check(names.size() == blocks() && places.size() == blocks(), "Copies have names and places of their own");
+    trigger(window, "Undo");
+    check(blocks() == blocks0, "Pasting is undone in one step");
+    emit tree(window)->newCellRequested(CellLevel::Circuit);
+    const std::size_t components = blocks();
+    trigger(window, "Paste");
+    check(blocks() == components, "System blocks are not pasted in a circuit cell");
+    trigger(window, "Undo");
+    check(scene()->circuit().level() == CellLevel::System, "Undo removes a new cell");
+
+    // The question when closing.
+    auto answer = [](QMessageBox::StandardButton button) {
+        QTimer::singleShot(0, [button] {
+            if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->button(button)->click();
+        });
+    };
+    check(!window.hasUnsavedChanges(), "Everything is undone");
+    scene()->addBlock("Amplifier", {300, 300});
+    answer(QMessageBox::Cancel);
+    check(!window.close() && window.isVisible(), "Cancel keeps the window open");
+    answer(QMessageBox::Discard);
+    check(window.close(), "Discard closes it");
+}
+
 /// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
 static void testPdf() {
     QTemporaryDir folder;
@@ -613,7 +688,7 @@ static void testNotes() {
         check(notes().at(1).rect.width() < wide.width() - 100 && notes().at(1).rect.height() > wide.height(), "A narrower block is higher");
 
         QApplication::clipboard()->setText("no image");
-        trigger(window, "Paste image");
+        trigger(window, "Paste");
         check(notes().size() == 1, "Pasting text adds no image");
         QApplication::clipboard()->setImage(photo);
         emit window.findChild<Ribbon*>()->imageRequested();
@@ -624,7 +699,7 @@ static void testNotes() {
         drag(window, imageRect.bottomRight() - QPointF(5, 5), imageRect.bottomRight() - QPointF(205, 5));
         const QRectF smaller = notes().at(2).rect;
         check(smaller.width() < imageRect.width() - 100 && std::abs(smaller.width() - 2 * smaller.height()) < 1, "Resizing keeps the proportions");
-        trigger(window, "Paste image");
+        trigger(window, "Paste");
         check(notes().size() == 3 && notes().at(3).rect.topLeft() != notes().at(2).rect.topLeft(), "A second image does not hide the first");
         scene()->deleteSelection();
         check(notes().size() == 2, "Delete removes the selected image");
@@ -633,7 +708,7 @@ static void testNotes() {
         auto* files = new QMimeData;
         files->setUrls({QUrl::fromLocalFile(dir.filePath("photo.jpg"))});
         QApplication::clipboard()->setMimeData(files);
-        trigger(window, "Paste image");
+        trigger(window, "Paste");
         QFile jpeg(dir.filePath("photo.jpg"));
         check(jpeg.open(QIODevice::ReadOnly) && notes().size() == 3 && notes().rbegin()->second.image == jpeg.readAll(), "A copied image file is pasted unchanged");
         scene()->deleteSelection();
@@ -743,6 +818,7 @@ int main(int argc, char* argv[]) {
     testNetwork();
     testNoiseFigure();
     testInterceptMeter();
+    testHistory();
     testPdf();
     testBandwidth();
     testCells();

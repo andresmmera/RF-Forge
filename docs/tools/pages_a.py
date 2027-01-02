@@ -63,7 +63,9 @@ def getting_started():
 <ul><li>An <b>output</b> may drive several inputs (a lossless junction). An <b>input</b> accepts exactly one wire. Outputs are green and inputs are blue.</li>
 <li>The two ports of a <b>Network Analyzer</b>, a <b>Noise Figure Analyzer</b> or an <b>Intercept Point Meter</b> are purple and numbered: each of them can be wired to an input or to an output, with one wire. See <a href="10-s-parameters.html">S-parameters and the VNA</a> and <a href="06-noise.html">Noise and sensitivity</a>.</li>
 <li>Blocks with several ports (splitter, combiner, coupler, diplexer) show port numbers. Changing the number of splitter outputs adds or removes ports; wires on removed ports disappear.</li>
-<li>Delete: select blocks or wires and press <kbd>Delete</kbd> while the schematic has the focus.</li></ul>
+<li>Delete: select blocks or wires and press <kbd>Delete</kbd> while the schematic has the focus.</li>
+<li>Undo and redo: <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>, or the <b>Edit</b> menu. They cover everything in the schematics: blocks, wires, parameters, positions, graphs, text blocks, images, title blocks, and cells that are added or deleted. Traces, scales and markers of the displays are not part of it. To undo a parameter, click the schematic first: in a text field the keys belong to the field.</li>
+<li>Copy, cut and paste: <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>X</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd> act on the selected blocks with the wires between them, and on graphs, text blocks and images. Paste in the same cell or in another one of the same type, also in a second RF-Forge window. Drag with the mouse on the empty sheet to select several blocks; <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all.</li></ul>
 <h2>Circuit-level cells</h2>
 <p>Use a circuit-level cell for a filter, a matching network or an amplifier stage that you want to describe with components. A new one contains two <b>Ports</b>, an <b>S-Parameter Sweep</b> and the <b>Nonlinear Parameters</b> of the cell.</p>
 <ol>
@@ -94,7 +96,7 @@ def getting_started():
 <figure>''' + img('ui_repeater_displays.png', 'Display windows') + '''<figcaption>The multiband repeater example: five sources combined, with one of its three spectrum displays in front of the schematic.</figcaption></figure>
 <h2>Projects, examples, printing</h2>
 <ul>
-<li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks, text blocks, images), the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open.</li>
+<li><b>File &#9656; Save project</b> stores all cells (blocks, positions, parameters, wires, title blocks, text blocks, images), the display settings and the FFT size in one <code>.rfproj</code> JSON file. Old single-schematic <code>.rfsim</code> files still open. If there are unsaved changes, the program asks before it closes or opens another project.</li>
 <li><b>Examples</b> on the toolbar (<kbd>Ctrl</kbd>+<kbd>E</kbd>, also in the Help menu) opens a window with the twelve shipped examples, grouped by architecture. Every example has a page that explains it, with its schematics; click <i>Open project</i>, or a schematic, to load it in the main window. The window stays open, so you can read the explanation while you work. <a href="11-examples.html">Chapter 11</a> has the same text.</li>
 <li><b>File &#9656; Export PDF</b> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) prints the schematic sheets: one page per cell, in the paper size of its sheet, with its title block, graphs, text blocks and images. If a graph has no results yet, its cell is simulated first.</li>
 </ul>
@@ -103,7 +105,7 @@ def getting_started():
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
  ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure, intercept points)'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
- ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Print the sheets to a PDF'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['Ctrl+V', 'Paste an image into the schematic'], ['R', 'Rotate the selected components (circuit-level cells)']])
+ ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Print the sheets to a PDF'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Ctrl+X / C / V', 'Cut / copy / paste blocks; paste an image'], ['Ctrl+A', 'Select all'], ['R', 'Rotate the selected components (circuit-level cells)']])
     return lead, body
 
 def units():

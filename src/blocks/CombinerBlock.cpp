@@ -4,6 +4,8 @@
 #include <limits>
 #include <stdexcept>
 
+#include "dsp/FrequencyResponse.h"
+#include "dsp/Noise.h"
 #include "dsp/Resample.h"
 
 namespace rf {
@@ -78,7 +80,36 @@ std::vector<Signal> CombinerBlock::processPorts(const std::vector<const Signal*>
                    .arg(outRate / 1e6, 0, 'f', 2).arg(outCenter / 1e6, 0, 'f', 2);
     }
     for (const Signal* s : active) out.noiseEnabled = out.noiseEnabled || s->noiseEnabled;
+    if (out.noiseEnabled) addMissingNoise(out, active);
     return {out};
+}
+
+/// At 290 K the output of a passive combiner has a noise density of at least kT0. Each noisy input brings its
+/// share, T kT0, in its own window only. This adds the rest: the noise of the loss, of the inputs that are not
+/// connected or carry no noise, and of the frequencies outside the window of an input.
+void CombinerBlock::addMissingNoise(Signal& out, const std::vector<const Signal*>& inputs) const {
+    const double t = transmission();
+    auto missing = [&](double f) {
+        double share = 1.0;
+        for (const Signal* s : inputs) {
+            const double half = s->sampleRateHz / 2.0;
+            if (s->noiseEnabled && std::abs(f - s->centerFreqHz) <= half) share -= t;
+        }
+        return std::max(share, 0.0);
+    };
+    Signal noise = out;
+    std::fill(noise.samples.begin(), noise.samples.end(), Sample{});
+    addThermalNoise(noise, kT0, 7919u * static_cast<unsigned>(id()) + 43u);
+    const bool sameWindow = std::all_of(inputs.begin(), inputs.end(), [&](const Signal* s) {
+        return s->sampleRateHz == out.sampleRateHz && s->centerFreqHz == out.centerFreqHz;
+    });
+    if (sameWindow) {
+        const double amplitude = std::sqrt(missing(out.centerFreqHz));
+        for (Sample& x : noise.samples) x *= amplitude;
+    } else {
+        noise = applyAmplitudeResponse(noise, [&](double f) { return std::sqrt(missing(f)); });
+    }
+    for (std::size_t n = 0; n < out.samples.size(); ++n) out.samples[n] += noise.samples[n];
 }
 
 TwoPort CombinerBlock::modelTwoPort(double) const {

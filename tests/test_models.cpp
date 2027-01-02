@@ -846,6 +846,22 @@ static void testAdcSampling() {
     }
 }
 
+/// Simulated noise behind a combiner with one input connected = its loss in the cascade table.
+static void testCombinerNoise() {
+    Circuit c;
+    Block* s = c.addBlock("Source", {});
+    s->setParameter("powerDbm", -150.0);
+    Block* sum = c.addBlock("Combiner", {});
+    Block* amplifier = c.addBlock("Amplifier", {});
+    c.connect(s->id(), sum->id());
+    c.connect(sum->id(), amplifier->id());
+    const int wire = c.connect(amplifier->id(), c.addBlock("Scope", {})->id())->id;
+    const Signal out = runSimulation(c).connectionSignals.at(wire);
+    const CascadeStage table = analyzeCascades(c).front().stages.back();
+    CHECK_NEAR(out.averagePowerDbm() - table.cumGainDb - wattsToDbm(kT0 * out.sampleRateHz), table.cumNoiseFigureDb, 0.05,
+               "Combiner: simulated noise = noise figure of the cascade table");
+}
+
 static void testSimulatedBandwidth() {
     // Mean noise density of a spectrum between two frequencies, in dBm/Hz.
     auto density = [](const Signal& signal, double from, double to) {
@@ -877,7 +893,11 @@ static void testSimulatedBandwidth() {
         const int wire = c.connect(sum->id(), c.addBlock("Scope", {})->id())->id;
         const Signal narrow = runSimulation(c).connectionSignals.at(wire);
         CHECK_NEAR(narrow.sampleRateHz / 1e6, 130.72, 0.01, "Automatic: the windows of the sources");
-        CHECK_NEAR(density(narrow, 2140e6, 2160e6) < floor - 20 ? 1 : 0, 1, 0, "... without noise between them");
+        CHECK_NEAR(density(narrow, 2140e6, 2160e6), floor, 0.3, "The combiner adds the noise between them");
+        CHECK_NEAR(density(narrow, 2102e6, 2112e6), floor, 0.3, "... and where only one source has noise");
+        b->setParameter("thermalNoise", "Off");
+        CHECK_NEAR(density(runSimulation(c).connectionSignals.at(wire), 2190e6, 2198e6), floor, 0.3, "... and that of an input without noise");
+        b->setParameter("thermalNoise", "On");
         c.setSimulatedBandwidthHz(500e6);
         const Signal wide = runSimulation(c).connectionSignals.at(wire);
         CHECK_NEAR(wide.sampleRateHz / 1e6, 500, 1e-6, "Simulated bandwidth of 500 MHz");
@@ -1458,6 +1478,7 @@ int main() {
     testPropagation();
     testAdc();
     testAdcSampling();
+    testCombinerNoise();
     testSimulatedBandwidth();
     testCascade();
     testCascadeThroughMultiports();

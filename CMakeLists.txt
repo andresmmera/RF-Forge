@@ -69,6 +69,7 @@ target_link_libraries(rfcore PUBLIC Qt6::Core)
 # ---------------------------------------------------------------------------
 add_library(rfgui OBJECT
     src/gui/MainWindow.cpp
+    src/gui/Platform.cpp
     src/gui/SchematicScene.cpp
     src/gui/BlockItem.cpp
     src/gui/WireItem.cpp
@@ -100,7 +101,11 @@ add_library(rfgui OBJECT
 target_link_libraries(rfgui PUBLIC rfcore Qt6::Widgets)
 target_compile_definitions(rfgui PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 # resources.qrc goes in each program, not in rfgui: Visual Studio cannot find the compiled resources of an object library.
-add_executable(RF-Forge src/main.cpp resources.qrc)
+if(EMSCRIPTEN)  # web version: Qt adds what the browser needs (see README.md)
+    qt_add_executable(RF-Forge src/main.cpp resources.qrc)
+else()
+    add_executable(RF-Forge src/main.cpp resources.qrc)
+endif()
 target_link_libraries(RF-Forge PRIVATE rfgui)
 
 # ---------------------------------------------------------------------------

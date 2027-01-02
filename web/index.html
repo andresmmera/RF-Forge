@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RF-Forge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2334495e'/><path d='M5 23h5l3-14h6l3 14h5' fill='none' stroke='%23f6c945' stroke-width='3' stroke-linejoin='round'/></svg>">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+    #program { width: 100%; height: 100%; }
+    #start {
+      position: fixed; inset: 0; padding: 1rem; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      font-family: system-ui, sans-serif; line-height: 1.5; color: #1f2933;
+    }
+    #start p { max-width: 34rem; margin: 0.4rem 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="start">
+    <h1>RF-Forge</h1>
+    <p>Block-diagram simulator for RF and communication systems.</p>
+    <p id="message">Loading about 6 MB…</p>
+    <p><a href="manual/index.html">Manual</a> · <a href="https://github.com/andresmmera/RF-Forge">Source code and desktop version</a></p>
+    <noscript><p>The program needs JavaScript.</p></noscript>
+  </div>
+  <div id="program" hidden></div>
+
+  <script src="RF-Forge.js"></script>
+  <script src="qtloader.js"></script>
+  <script>
+    const start = document.getElementById("start");
+    const program = document.getElementById("program");
+
+    function stop(text) {
+      window.rfForgeUnsaved = false;
+      program.hidden = true;
+      start.hidden = false;
+      document.getElementById("message").textContent = text;
+    }
+
+    // The program keeps this flag up to date.
+    window.addEventListener("beforeunload", (event) => {
+      if (window.rfForgeUnsaved) event.preventDefault();
+    });
+
+    (async () => {
+      if (!("Suspending" in WebAssembly)) {  // needed to wait for the answer of a dialog
+        stop("This browser cannot run the program, because it has no JavaScript Promise Integration for WebAssembly. " +
+             "Try a recent version of Chrome, Edge or Firefox.");
+        return;
+      }
+      try {
+        await qtLoad({
+          qt: {
+            entryFunction: window.RF_Forge_entry,
+            containerElements: [program],
+            onLoaded: () => { start.hidden = true; program.hidden = false; },
+            onExit: (data) => stop("The program has stopped" + (data.text ? ` (${data.text})` : "") + ". Reload the page to start it again."),
+          },
+        });
+      } catch (error) {
+        console.error(error);
+        stop("The program could not be loaded: " + error);
+      }
+    })();
+  </script>
+</body>
+</html>

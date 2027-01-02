@@ -26,6 +26,7 @@
 #include <set>
 #include <vector>
 
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QMainWindow>
 #include <QString>
@@ -207,6 +208,8 @@ private:
     int currentCell_ = -1;     ///< Index of the open cell.
     int circuitRevision_ = 1;  ///< Counts the edits of circuit-level cells.
     QString currentFile_;
+    QByteArray copied_;        ///< On the web only: blocks copied in this window.
+    QElapsedTimer lastPaste_;  ///< On the web only.
 
     QJsonArray current_, saved_;            ///< Contents after the last edit, and as in the file.
     std::vector<QJsonArray> undo_, redo_;   ///< Earlier and later contents, the next one at the back.

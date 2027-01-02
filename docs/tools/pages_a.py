@@ -104,6 +104,13 @@ def getting_started():
 </ul>
 <figure>''' + img('pdf_sheet.png', 'A printed schematic sheet') + '''<figcaption>A page of the PDF: the sheet with grid, zone references and title block.</figcaption></figure>
 ''' + callout('key', 'Command line', 'The program can also print the sheets without opening a window: <pre>RF-Forge --export-pdf schematics.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for documenting design variants automatically.') + '''
+<h2>In the web browser</h2>
+<p>RF-Forge also runs at <a href="https://andresmmera.github.io/RF-Forge/">andresmmera.github.io/RF-Forge</a>, in a recent Chrome, Edge or Firefox. It is the same program and it runs on your computer: no project or file is sent anywhere. The differences:</p>
+<ul>
+<li><b>Save</b> and <b>Export PDF</b> download a file, and <b>Open</b> asks for one. Nothing stays in the browser, so save before you close the page; it warns you about unsaved changes.</li>
+<li>S-parameter and IQ files are copies that last until you close the page. Choose them again when you open a project that uses them.</li>
+<li>Simulations are slower, the page does not respond while they run, and they can use at most 4 GB of memory.</li>
+</ul>
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
  ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure, intercept points)'], ['F7', 'Parameter sweep'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],

@@ -11,6 +11,9 @@ CATV, ...).
 
 ![main window](docs/html/img/ui_transmitter_aclr.png)
 
+**Try it in the browser:** <https://andresmmera.github.io/RF-Forge/> (a recent Chrome, Edge or Firefox). Nothing to install, and your
+files stay on your computer. For long or very wide simulations the desktop version is faster.
+
 ## Quick start
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -47,7 +50,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/dsp      FFT, spectrum, amplifier model, noise, OFDM, Touchstone, channel measurement, two-port math
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
-    src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels
+    src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels; Platform: what differs on the web
     examples/    twelve example projects + sample Touchstone files (embedded in the program);
                  index.json groups them by architecture;
                  html/ has the pages of the Examples window (written by docs/tools/examples.py);
@@ -67,6 +70,19 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
     # print the sheets to a PDF without opening a window
     QT_QPA_PLATFORM=offscreen ./build/RF-Forge --export-pdf schematics.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
+
+## Web version
+
+The same code runs in a web page, compiled to WebAssembly. `.github/workflows/web.yml` builds it and publishes it in GitHub Pages
+together with the manual. To build it yourself you need Emscripten 4.0.7 and a Qt 6.10.2 built from source with
+`-feature-wasm-exceptions -feature-wasm-jspi` (the workflow has the commands):
+
+    <qt-wasm>/bin/qt-cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=<desktop Qt>
+    cmake --build build-web --target RF-Forge
+    mkdir site && cp web/index.html build-web/{RF-Forge.js,RF-Forge.wasm,qtloader.js} site/ && cp -r docs/html site/manual
+    python3 -m http.server -d site          # then open http://localhost:8000
+
+`src/gui/Platform.*` has everything that differs from the desktop program: files, windows and the manual.
 
 ## Adding a block
 

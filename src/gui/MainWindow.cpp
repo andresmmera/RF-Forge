@@ -10,18 +10,16 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QCursor>
-#include <QDesktopServices>
-#include <QDir>
 #include <QDockWidget>
 #include <QDoubleSpinBox>
 #include <QFile>
-#include <QFileDialog>
 #include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
 #include <QInputDialog>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -52,6 +50,7 @@
 #include "gui/InterceptView.h"
 #include "gui/MarkdownDialog.h"
 #include "gui/ProjectTree.h"
+#include "gui/Platform.h"
 #include "gui/PropertyEditor.h"
 #include "gui/Ribbon.h"
 #include "gui/NoiseView.h"
@@ -228,8 +227,8 @@ void MainWindow::createActions() {
     file->addAction(tr("Save project &as…"), this, &MainWindow::saveProjectAs);
     file->addSeparator();
     addAction(file, tr("Export &PDF…"), QKeySequence(Qt::CTRL | Qt::Key_P), &MainWindow::exportPdf, true);
-    file->addSeparator();
-    file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
+    if (!platform::kIsWeb) file->addSeparator();
+    if (!platform::kIsWeb) file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
 
     // Shortcuts of the project tree's commands for the open cell.
     auto cellShortcut = [this](const QString& text, const QKeySequence& key, void (MainWindow::*slot)(int)) {
@@ -259,7 +258,9 @@ void MainWindow::createActions() {
     QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure, intercept points)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
     runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure and the intercept points for its Noise Figure Analyzers and Intercept Point Meters"));
     for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
-    addAction(sim, tr("&Parameter sweep…"), Qt::Key_F7, &MainWindow::showSweep, false)->setToolTip(tr("Plot a result against one parameter of a block (F7)"));
+    QAction* sweep = addAction(sim, tr("&Parameter sweep…"), Qt::Key_F7, &MainWindow::showSweep, false);
+    sweep->setToolTip(tr("Plot a result against one parameter of a block (F7)"));
+    sweep->setShortcutContext(Qt::ApplicationShortcut);
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
     runSpectrumAction_->setIconText(tr("Run spectrum"));  // short texts: the toolbar must fit in the window
     runNetwork->setIconText(tr("Run network analysis"));
@@ -837,6 +838,7 @@ InstrumentDisplay* MainWindow::display(const QString& name) {
     const auto it = displays_.find(name);
     if (it != displays_.end()) return it->second;
     InstrumentDisplay* window = (shownCell_ ? createDisplay(name, *shownCell_) : createDisplay(name, {})).release();
+    platform::setUpWindow(window, this);
     if (displayGeometry_.count(name)) window->restoreGeometry(displayGeometry_[name]);
     // Graphs on the sheet follow the display.
     auto redraw = [this, name] {
@@ -1077,8 +1079,9 @@ void MainWindow::onParameterChanged(const QString& key) {
 
 void MainWindow::updateTitle() {
     setWindowTitle(QString("RF-Forge - %1%2[*]")
-                       .arg(project_.name(), currentFile_.isEmpty() ? QString() : " (" + currentFile_ + ")"));
+                       .arg(project_.name(), platform::kIsWeb || currentFile_.isEmpty() ? QString() : " (" + currentFile_ + ")"));
     setWindowModified(current_ != saved_);
+    platform::setUnsavedChanges(current_ != saved_);
 }
 
 void MainWindow::newProject() {
@@ -1130,14 +1133,13 @@ bool MainWindow::loadProjectFile(const QString& path, bool isExample) {
 
 void MainWindow::openProject() {
     if (!mayDiscardChanges()) return;
-    const QString path = QFileDialog::getOpenFileName(this, tr("Open project"), {}, kOpenFilter);
-    if (!path.isEmpty()) loadProjectFile(path, false);
+    platform::openFile(this, tr("Open project"), kOpenFilter, [this](const QString& path) { loadProjectFile(path, false); });
 }
 
 bool MainWindow::saveProject() { return currentFile_.isEmpty() ? saveProjectAs() : saveTo(currentFile_); }
 
 bool MainWindow::saveProjectAs() {
-    QString path = QFileDialog::getSaveFileName(this, tr("Save project"), project_.name() + ".rfproj", kSaveFilter);
+    QString path = platform::pathToSave(this, tr("Save project"), project_.name() + ".rfproj", kSaveFilter);
     if (path.isEmpty()) return false;
     if (!path.endsWith(".rfproj")) path += ".rfproj";
     project_.setName(QFileInfo(path).baseName());
@@ -1158,12 +1160,14 @@ bool MainWindow::saveTo(const QString& path) {
     project_.settings["fftSize"] = fftSizeCombo_->currentData().toInt();  // "rangeDb" (default range) is kept as loaded
     project_.settings["displayWindows"] = windows;
     file.write(QJsonDocument(project_.toJson()).toJson());
+    file.close();
+    platform::finishSaving(path);
     currentFile_ = path;
     saved_ = current_;
     Block::setDataDirectory(QFileInfo(path).absolutePath());
     refreshTree();  // the project may have a new name
     updateTitle();
-    statusBar()->showMessage(tr("Saved %1").arg(path), 3000);
+    statusBar()->showMessage(tr("Saved %1").arg(platform::kIsWeb ? QFileInfo(path).fileName() : path), 3000);
     return true;
 }
 
@@ -1206,6 +1210,11 @@ bool MainWindow::hasUnsavedChanges() {
 /// Every edit ends with the release of a button or a key, whatever widget or dialog it was made in.
 bool MainWindow::eventFilter(QObject* object, QEvent* event) {
     if (event->type() == QEvent::MouseButtonRelease || event->type() == QEvent::KeyRelease || event->type() == QEvent::Wheel) checkpointTimer_->start();
+    // Some browsers hand over the contents of the clipboard after Ctrl+V without the key press that runs the shortcut.
+    if (platform::kIsWeb && object == view_ && event->type() == QEvent::KeyRelease) {
+        const auto* key = static_cast<QKeyEvent*>(event);
+        if (key->key() == Qt::Key_V && key->modifiers() == Qt::ControlModifier && (!lastPaste_.isValid() || lastPaste_.elapsed() > 1000)) paste();
+    }
     return QMainWindow::eventFilter(object, event);
 }
 
@@ -1291,6 +1300,10 @@ void MainWindow::copy() {
     if (copied.isEmpty()) return;
     auto* data = new QMimeData;
     data->setData(kBlocksMimeType, copied);
+    if (platform::kIsWeb) {  // browsers pass on only text and images, and report no paste if there is neither
+        copied_ = copied;
+        data->setText(tr("RF-Forge blocks"));
+    }
     QGuiApplication::clipboard()->setMimeData(data);
 }
 
@@ -1302,11 +1315,14 @@ void MainWindow::cut() {
 void MainWindow::paste() {
     SchematicScene* scene = currentScene();
     if (!scene) return;
+    lastPaste_.start();
     const QPoint mouse = view_->viewport()->mapFromGlobal(QCursor::pos());
     const QPointF position = view_->viewport()->rect().contains(mouse) ? view_->mapToScene(mouse) : viewCentre();
     const QMimeData* clipboard = QGuiApplication::clipboard()->mimeData();
-    if (!clipboard || !clipboard->hasFormat(kBlocksMimeType)) return pasteImage(position);
-    if (!scene->paste(clipboard->data(kBlocksMimeType), position)) {
+    QByteArray copied = clipboard ? clipboard->data(kBlocksMimeType) : QByteArray();
+    if (copied.isEmpty() && !(clipboard && clipboard->hasImage())) copied = copied_;
+    if (copied.isEmpty()) return pasteImage(position);
+    if (!scene->paste(copied, position)) {
         statusBar()->showMessage(tr("These blocks belong to the other type of cell (system or circuit level)"), 4000);
     }
 }
@@ -1316,12 +1332,14 @@ void MainWindow::paste() {
 bool MainWindow::openProjectFile(const QString& path) { return loadProjectFile(path, path.startsWith(":/")); }
 
 void MainWindow::exportPdf() {
-    QString path = QFileDialog::getSaveFileName(this, tr("Export PDF"), project_.name() + ".pdf", "PDF (*.pdf)");
+    QString path = platform::pathToSave(this, tr("Export PDF"), project_.name() + ".pdf", "PDF (*.pdf)");
     if (path.isEmpty()) return;
     if (!path.endsWith(".pdf", Qt::CaseInsensitive)) path += ".pdf";
     QString error;
-    if (exportPdfTo(path, &error)) statusBar()->showMessage(tr("Sheets printed to %1").arg(path), 6000);
-    else QMessageBox::warning(this, tr("Export PDF"), error);
+    if (exportPdfTo(path, &error)) {
+        platform::finishSaving(path);
+        statusBar()->showMessage(tr("Sheets printed to %1").arg(platform::kIsWeb ? QFileInfo(path).fileName() : path), 6000);
+    } else QMessageBox::warning(this, tr("Export PDF"), error);
 }
 
 bool MainWindow::exportPdfTo(const QString& path, QString* error) {
@@ -1377,7 +1395,10 @@ bool MainWindow::exportPdfTo(const QString& path, QString* error) {
 // ---- Parameter sweep ------------------------------------------------------------------
 
 void MainWindow::showSweep() {
-    if (!sweep_) sweep_ = new SweepWindow;
+    if (!sweep_) {
+        sweep_ = new SweepWindow;
+        platform::setUpWindow(sweep_, this);
+    }
     sweep_->setFftSize(static_cast<std::size_t>(fftSizeCombo_->currentData().toInt()));
     sweep_->setCell(shownCell_);
     sweep_->show();
@@ -1390,6 +1411,7 @@ void MainWindow::showSweep() {
 void MainWindow::showExamples() {
     if (!examples_) {
         examples_ = new ExampleBrowser;
+        platform::setUpWindow(examples_, this, /*large=*/true);
         connect(examples_, &ExampleBrowser::openRequested, this, [this](const QString& example, int cell) {
             if (!mayDiscardChanges() || !loadProjectFile(":/examples/" + example + ".rfproj", true)) return;
             if (cell < project_.cellCount()) selectCell(cell);
@@ -1404,20 +1426,7 @@ void MainWindow::showExamples() {
 }
 
 void MainWindow::openDocumentation(const QString& page) {
-    const QString file = "/docs/html/" + page;
-    const QString appDir = QCoreApplication::applicationDirPath();
-    const QStringList candidates = {
-#ifdef RFSIM_SOURCE_DIR
-        QString(RFSIM_SOURCE_DIR) + file,
-#endif
-        appDir + "/.." + file, appDir + file, appDir + "/../.." + file,
-        QDir::currentPath() + file};
-    for (const QString& path : candidates) {
-        if (QFileInfo::exists(path)) {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath()));
-            return;
-        }
-    }
+    if (platform::openManual(page)) return;
     QMessageBox::information(this, tr("Documentation"), tr("The HTML documentation (docs/html/%1) was not found next to the program.").arg(page));
 }
 

@@ -90,5 +90,12 @@ figcaption { font-size:14px; color:var(--muted); margin-top:6px; }
 </ul>
 <figure><img src="img/pdf_sheet.png" alt="A printed schematic sheet"><figcaption>A page of the PDF: the sheet with grid, zone references and title block.</figcaption></figure>
 <div class="callout"><span class="t">Command line</span>The program can also print the sheets without opening a window: <pre>RF-Forge --export-pdf schematics.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for documenting design variants automatically.</div>
+<h2>In the web browser</h2>
+<p>RF-Forge also runs at <a href="https://andresmmera.github.io/RF-Forge/">andresmmera.github.io/RF-Forge</a>, in a recent Chrome, Edge or Firefox. It is the same program and it runs on your computer: no project or file is sent anywhere. The differences:</p>
+<ul>
+<li><b>Save</b> and <b>Export PDF</b> download a file, and <b>Open</b> asks for one. Nothing stays in the browser, so save before you close the page; it warns you about unsaved changes.</li>
+<li>S-parameter and IQ files are copies that last until you close the page. Choose them again when you open a project that uses them.</li>
+<li>Simulations are slower, the page does not respond while they run, and they can use at most 4 GB of memory.</li>
+</ul>
 <h2>Keyboard shortcuts</h2>
 <table><tr><th>Key</th><th>Action</th></tr><tr><td>F5</td><td>Run spectrum (time domain)</td></tr><tr><td>F6</td><td>Run network analysis (S-parameters, noise figure, intercept points)</td></tr><tr><td>F7</td><td>Parameter sweep</td></tr><tr><td>F1</td><td>Open this documentation</td></tr><tr><td>F2</td><td>Rename cell</td></tr><tr><td>F4</td><td>Sheet properties (title block)</td></tr><tr><td>Ctrl+N / O / S</td><td>New / open / save project</td></tr><tr><td>Ctrl+P</td><td>Print the sheets to a PDF</td></tr><tr><td>Ctrl+9 / Ctrl+0</td><td>Zoom to content / whole sheet</td></tr><tr><td>Delete</td><td>Delete the selection in the schematic</td></tr><tr><td>Ctrl+Z / Ctrl+Shift+Z</td><td>Undo / redo</td></tr><tr><td>Ctrl+X / C / V</td><td>Cut / copy / paste blocks; paste an image</td></tr><tr><td>Ctrl+A</td><td>Select all</td></tr><tr><td>R</td><td>Rotate the selected components (circuit-level cells)</td></tr></table><div class="pager"><span>&larr; <a href="index.html">Welcome</a></span><span><a href="02-units-and-conventions.html">2. Units and conventions</a> &rarr;</span></div></main></body></html>

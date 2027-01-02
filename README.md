@@ -101,4 +101,10 @@ its consequence. It is a behavioural system-level simulator, not a circuit simul
 
 ## Licence
 
-No licence has been chosen. Add one (for example MIT or GPL) before publishing the code.
+Copyright (C) 2026-2027 Andrés Martínez-Mera
+
+RF-Forge is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It comes without any warranty.
+The full text is in [LICENSE](LICENSE).
+
+It uses [Qt](https://www.qt.io), which is available under the GNU LGPL version 3.

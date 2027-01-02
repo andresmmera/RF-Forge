@@ -1434,7 +1434,9 @@ void MainWindow::about() {
     QMessageBox::about(this, tr("About RF-Forge"),
                        tr("<b>RF-Forge</b><br>Block-diagram simulation of RF and communication systems: "
                           "spectra, noise, nonlinearity, S-parameters, link budgets.<br><br>"
-                          "Press F1 for the documentation, or click Examples on the toolbar."));
+                          "Press F1 for the documentation, or click Examples on the toolbar.<br><br>"
+                          "Copyright © 2026-2027 Andrés Martínez-Mera. Free software without any warranty, under the GNU General Public License, "
+                          "version 3 or later. <a href=\"https://github.com/andresmmera/RF-Forge\">Source code and licence</a>."));
 }
 
 }  // namespace rf

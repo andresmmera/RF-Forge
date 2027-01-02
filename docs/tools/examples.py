@@ -27,14 +27,15 @@ ABOUT = {
 EXAMPLES = [
  dict(num='01', title='LTE transmitter linearity (ACLR)', chapters=(4, 5),
   aim='How a power amplifier spreads a signal into its neighbours, and what ACLR measures.',
-  text='A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.',
+  text='A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain, and cell 3 measures its intercept points.',
   how='''<p>An amplifier is linear only while its output is far below its limit. Two datasheet numbers describe that limit here: the 1 dB compression point (OP1dB, 20 dBm) and the third-order intercept point (OIP3, 31 dBm). The source delivers &minus;10 dBm and the gain is 20 dB, so the average output is about +10 dBm. This is 10 dB below OP1dB, which looks safe, but an OFDM signal has peaks about 10 dB above its average: the peaks do reach the compression point.</p>
 <p>When the peaks are bent, each pair of subcarriers creates third-order products at 2f<sub>1</sub> &minus; f<sub>2</sub>. Together they form a pedestal three times as wide as the signal. Its centre is hidden under the signal; its sides lie in the two neighbouring channels. The <b>adjacent channel leakage ratio</b> (ACLR) is the power in the wanted channel divided by the power that leaks into a neighbour.</p>
 <p>The filter after the PA cannot repair this: the pedestal starts exactly where the signal ends, and a filter sharp enough to separate them would also cut the signal. Leakage must be avoided in the amplifier, by driving it less (back-off) or by choosing one with a higher intercept point.</p>''',
   look=['The source scope shows ACLR 41.6 dB; at the PA output it falls to about 40.5 dB and the output channel power is +9.9 dBm (a 20 dB gain would give +10).',
    'Set OIP3 to 25 dBm: ACLR 37.2 dB. Set it to 41 dBm: 41.3 dB: you cannot be cleaner than the input.',
    'The band-pass filter removes the far-out skirt but not the shoulder inside its passband. Widen its bandwidth to 80 MHz and compare.',
-   'Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.'],
+   'Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.',
+   'Cell 3 (F6): the meter on the amplifier alone reads OIP3 = 31.0 and OIP2 = 55.0 dBm, its own parameters. Behind the filter and the pad OIP3 is 11 dB lower, 20.0 dBm, and the second-order product is gone. Raise the input power of the first meter to &minus;3 dBm: it reads 28.4 dBm, and the Log warns that the amplifier is close to compression.'],
   question='Why does ACLR at the PA output not simply equal the PA\'s IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)'),
  dict(num='02', title='5G NR n78 receiver front-end', chapters=(6, 8, 10),
   aim='A complete superheterodyne receiver, and how each stage adds to the noise figure.',

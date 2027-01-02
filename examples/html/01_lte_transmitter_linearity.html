@@ -9,7 +9,7 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; RF amplifier chains (no mixer)</p>
 <h1>01 &nbsp;LTE transmitter linearity (ACLR)</h1>
 <p><b>How a power amplifier spreads a signal into its neighbours, and what ACLR measures.</b></p>
-<p>A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain.</p>
+<p>A 20 MHz LTE signal at &minus;10 dBm goes through a PA driven into compression, a band-pass filter and a pad. Cell 2 sweeps the S-parameters of the same chain, and cell 3 measures its intercept points.</p>
 <table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:01_lte_transmitter_linearity">Open this project</a></td></tr></table>
 <h2>How it works</h2>
 <p>An amplifier is linear only while its output is far below its limit. Two datasheet numbers describe that limit here: the 1 dB compression point (OP1dB, 20 dBm) and the third-order intercept point (OIP3, 31 dBm). The source delivers &minus;10 dBm and the gain is 20 dB, so the average output is about +10 dBm. This is 10 dB below OP1dB, which looks safe, but an OFDM signal has peaks about 10 dB above its average: the peaks do reach the compression point.</p>
@@ -23,12 +23,16 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <h3>S-parameters</h3>
 <p>Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. Use the Smith chart display and the markers on S21 to read the passband gain and the 3 dB bandwidth.</p>
 <p><a href="open:01_lte_transmitter_linearity#1"><img src="schematic:01_lte_transmitter_linearity/1"></a></p>
+<h3>Intercept points</h3>
+<p>Press F6. Each meter sends two tones into its device and shows the output intercept points OIP2, OIP3, OIP5 and OIP7; the Log lists the input intercept points and the levels too. Above, the amplifier alone gives its own OIP3 and OIP2. Below, the filter removes the second-order product and the pad lowers OIP3 by its loss. Try: raise the input power to -3 dBm and watch OIP3 change, because the amplifier is close to compression.</p>
+<p><a href="open:01_lte_transmitter_linearity#2"><img src="schematic:01_lte_transmitter_linearity/2"></a></p>
 <h2>What to look at</h2>
 <ol>
 <li>The source scope shows ACLR 41.6 dB; at the PA output it falls to about 40.5 dB and the output channel power is +9.9 dBm (a 20 dB gain would give +10).</li>
 <li>Set OIP3 to 25 dBm: ACLR 37.2 dB. Set it to 41 dBm: 41.3 dB: you cannot be cleaner than the input.</li>
 <li>The band-pass filter removes the far-out skirt but not the shoulder inside its passband. Widen its bandwidth to 80 MHz and compare.</li>
 <li>Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.</li>
+<li>Cell 3 (F6): the meter on the amplifier alone reads OIP3 = 31.0 and OIP2 = 55.0 dBm, its own parameters. Behind the filter and the pad OIP3 is 11 dB lower, 20.0 dBm, and the second-order product is gone. Raise the input power of the first meter to &minus;3 dBm: it reads 28.4 dBm, and the Log warns that the amplifier is close to compression.</li>
 </ol>
 <h2>Question</h2>
 <table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Why does ACLR at the PA output not simply equal the PA's IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)</td></tr></table>

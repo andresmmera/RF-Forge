@@ -21,6 +21,7 @@
 #include "blocks/SourceBlock.h"
 #include "core/Circuit.h"
 #include "core/NetworkAnalysis.h"
+#include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "dsp/ChannelMeasurement.h"
@@ -1078,6 +1079,108 @@ static void testNoiseFigureAnalyzer() {
     CHECK_NEAR(none.sweeps.empty() && none.log.join(' ').contains("no path") ? 1 : 0, 1, 0, "An unconnected analyzer is reported");
 }
 
+static void testInterceptMeter() {
+    // A device made of the given blocks, measured at 2140 MHz.
+    struct Bench {
+        Circuit circuit;
+        Block* meter = circuit.addBlock("Intercept Point Meter", {});
+        Block* last = nullptr;
+        Block* add(const char* type, const std::vector<std::pair<const char*, QVariant>>& parameters, int inPort = 0) {
+            Block* b = circuit.addBlock(type, {});
+            for (const auto& [key, value] : parameters) b->setParameter(key, value);
+            circuit.connect(last ? last->id() : meter->id(), 0, b->id(), inPort);
+            return last = b;
+        }
+        InterceptAnalysisResult run() {
+            circuit.join({last->id(), true, 0}, {meter->id(), false, 0});
+            return runInterceptAnalysis(circuit);
+        }
+    };
+    auto oip = [](const InterceptAnalysisResult& r, int n) {
+        const InterceptResult::Order* o = r.results.empty() ? nullptr : r.results.front().order(n);
+        return o ? o->oipDbm : std::nan("");
+    };
+    const std::vector<std::pair<const char*, QVariant>> first = {{"gainDb", 18.0}, {"op1dBDbm", 12.0}, {"oip3Dbm", 24.0}, {"oip2Dbm", 40.0}};
+    const std::vector<std::pair<const char*, QVariant>> second = {{"gainDb", 20.0}, {"op1dBDbm", 20.0}, {"oip3Dbm", 31.0}, {"oip2Dbm", 55.0}};
+    {
+        Bench b;
+        b.add("Amplifier", second);
+        const InterceptAnalysisResult r = b.run();
+        CHECK_NEAR(r.results.at(0).gainDb, 20.0, 0.01, "Meter: gain of an amplifier");
+        CHECK_NEAR(oip(r, 3), 31.0, 0.05, "Meter: OIP3 = parameter of the amplifier");
+        CHECK_NEAR(r.results.at(0).order(3)->iipDbm, 11.0, 0.05, "Meter: IIP3 = OIP3 - gain");
+        CHECK_NEAR(r.results.at(0).order(3)->productDbm, -10.0 - 2.0 * 41.0, 0.1, "Meter: level of the third-order product");
+        CHECK_NEAR(oip(r, 2), 55.0, 0.05, "Meter: OIP2 = parameter of the amplifier");
+        // The model has c5 such that the gain drops 1 dB at P1dB; 3 f2 - 2 f1 then has the amplitude c5 e^5.
+        const double ip1 = dbmToWatts(1.0), c5 = (dbToAmplitudeRatio(-1.0) - 1.0 + ip1 / dbmToWatts(11.0)) / (ip1 * ip1);
+        CHECK_NEAR(oip(r, 5), 20.0 + wattsToDbm(1.0 / std::sqrt(std::abs(c5))), 0.05, "Meter: OIP5 from the fifth-order coefficient");
+        CHECK_NEAR(r.results.at(0).order(7) ? 1 : 0, 0, 0, "No seventh order in the model of one amplifier");
+        CHECK_NEAR(r.log.filter("warning").size(), 0, 0, "Far below compression there is no warning");
+        b.meter->setParameter("inputPowerDbm", -3.0);
+        CHECK_NEAR(runInterceptAnalysis(b.circuit).log.filter("close to compression").size(), 1, 0, "An input power that is too high is noticed");
+        b.meter->setParameter("inputPowerDbm", -60.0);
+        CHECK_NEAR(oip(runInterceptAnalysis(b.circuit), 3), 31.0, 0.05, "OIP3 does not depend on the input power");
+        b.meter->setParameter("toneSpacingMHz", 0.1);
+        const InterceptAnalysisResult narrow = runInterceptAnalysis(b.circuit);
+        CHECK_NEAR(narrow.log.filter("for OIP2 use a tone spacing").size() == 1 && std::isnan(oip(narrow, 2)) ? 1 : 0, 1, 0, "OIP2 needs a larger spacing");
+        CHECK_NEAR(oip(narrow, 3), 31.0, 0.05, "... and OIP3 does not");
+    }
+    {   // A chain with a mixer: same OIP3 as in the cascade table.
+        Bench b;
+        b.meter->setParameter("inputPowerDbm", -60.0);
+        b.add("Splitter", {});
+        b.add("Amplifier", first);
+        b.add("Filter", {{"response", "Band-pass"}, {"centerMHz", 2140.0}, {"bandwidthMHz", 200.0}, {"insertionLossDb", 1.5}});
+        b.add("Mixer", {{"loMHz", 1940.0}, {"conversionGainDb", -7.0}, {"iip3Dbm", 10.0}, {"ip1dBDbm", 0.0}});
+        b.add("Amplifier", second);
+        const InterceptAnalysisResult r = b.run();
+        Circuit c;
+        c.fromJson(b.circuit.toJson(), nullptr);
+        int start = 0;
+        for (const auto& block : c.blocks()) if (block->typeName() == "Splitter") start = block->id();
+        c.removeBlock(b.meter->id());
+        Block* source = c.addBlock("Source", {});
+        c.connect(source->id(), start);
+        c.connect(b.last->id(), c.addBlock("Scope", {})->id());
+        const CascadeStage table = analyzeCascades(c).front().stages.back();
+        CHECK_NEAR(r.results.at(0).gainDb, table.cumGainDb, 0.05, "Meter through a receiver: gain of the cascade table");
+        CHECK_NEAR(oip(r, 3), table.cumOip3Dbm, 0.1, "Meter through a receiver: OIP3 of the cascade table");
+        CHECK_NEAR(r.results.at(0).order(3)->freqHz / 1e6 > 198 && r.results.at(0).order(3)->freqHz / 1e6 < 202 ? 1 : 0, 1, 0, "The product is at the IF");
+        CHECK_NEAR(std::isnan(oip(r, 2)) ? 1 : 0, 1, 0, "No OIP2 through a mixer");
+    }
+    {   // Filters: the second-order product is far from the carrier and a band-pass filter removes it.
+        Bench b;
+        b.add("Amplifier", second);
+        b.add("Filter", {{"response", "Band-pass"}, {"centerMHz", 2140.0}, {"bandwidthMHz", 200.0}, {"insertionLossDb", 0.0}});
+        const InterceptAnalysisResult r = b.run();
+        CHECK_NEAR(oip(r, 3), 31.0, 0.1, "A filter after the amplifier leaves OIP3");
+        CHECK_NEAR(std::isnan(oip(r, 2)) || oip(r, 2) > 90.0 ? 1 : 0, 1, 0, "... and removes the second-order product");
+    }
+    {
+        Bench b;
+        b.add("Attenuator", {{"lossDb", 10.0}});
+        const InterceptAnalysisResult r = b.run();
+        CHECK_NEAR(r.results.at(0).gainDb, -10.0, 0.01, "Meter: loss of a pad");
+        CHECK_NEAR(r.results.at(0).orders.empty() && !r.log.filter("no distortion").isEmpty() ? 1 : 0, 1, 0, "A linear device has no intercept point");
+    }
+    {   // The LO between the tones: they fold on top of each other.
+        Bench b;
+        b.add("Mixer", {{"loMHz", 2140.0}});
+        CHECK_NEAR(b.run().log.filter("fold on top").size(), 1, 0, "Overlapping tones are refused");
+    }
+    {   // Through an ADC that samples below the carrier.
+        Bench b;
+        b.add("Amplifier", second);
+        b.add("ADC", {{"bits", 24}, {"fullScaleDbm", 10.0}, {"samplingRateMHz", 400.0}});
+        const InterceptAnalysisResult r = b.run();
+        CHECK_NEAR(oip(r, 3), 31.0, 0.3, "OIP3 through a sampling ADC");
+        CHECK_NEAR(r.results.at(0).order(3)->freqHz / 1e6, 140.0, 2.0, "... at the alias frequency");
+    }
+    Circuit open;
+    open.addBlock("Intercept Point Meter", {});
+    CHECK_NEAR(runInterceptAnalysis(open).log.join(' ').contains("no path") ? 1 : 0, 1, 0, "An unconnected meter is reported");
+}
+
 static void testNetworkWithSplitterAndFile() {
     Circuit c;
     Block* vna = c.addBlock("Network Analyzer", {});
@@ -1359,6 +1462,7 @@ int main() {
     testCascade();
     testCascadeThroughMultiports();
     testNoiseFigureAnalyzer();
+    testInterceptMeter();
     testNetworkWithSplitterAndFile();
     testSheetAndProjectPorts();
     testChannelPowerAndAclr();

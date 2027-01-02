@@ -189,7 +189,7 @@
                 "author": "RF-Forge",
                 "comment": "Press F5. An LTE 20 MHz signal (-10 dBm) is amplified by 20 dB into compression. Compare the three scopes: the Channel / ACLR tab shows how the amplifier degrades ACLR, and the band-pass filter removes the far-out regrowth. Try: lower the source power by 6 dB and watch ACLR improve; raise OIP3 and watch the intermodulation shrink.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-28",
+                "date": "2027-01-02",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "LTE 20 MHz transmitter chain"
@@ -319,10 +319,160 @@
                 "author": "RF-Forge",
                 "comment": "Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. Use the Smith chart display and the markers on S21 to read the passband gain and the 3 dB bandwidth.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-28",
+                "date": "2027-01-02",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "Network analyzer bench of the transmit chain"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "Meter: amplifier",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "inputPowerDbm": -30,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Intercept Point Meter",
+                        "x": 60,
+                        "y": 260
+                    },
+                    {
+                        "id": 2,
+                        "name": "Power amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 31,
+                            "op1dBDbm": 20,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 260,
+                        "y": 120
+                    },
+                    {
+                        "id": 3,
+                        "name": "Meter: chain",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "inputPowerDbm": -30,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Intercept Point Meter",
+                        "x": 60,
+                        "y": 580
+                    },
+                    {
+                        "id": 4,
+                        "name": "Power amplifier",
+                        "parameters": {
+                            "gainDb": 20,
+                            "inputReturnLossDb": 15,
+                            "noiseFigureDb": 5,
+                            "oip2Dbm": 55,
+                            "oip3Dbm": 31,
+                            "op1dBDbm": 20,
+                            "outputReturnLossDb": 15,
+                            "reverseIsolationDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Amplifier",
+                        "x": 260,
+                        "y": 440
+                    },
+                    {
+                        "id": 5,
+                        "name": "Band-pass filter",
+                        "parameters": {
+                            "approximation": "Butterworth",
+                            "bandwidthMHz": 40,
+                            "centerMHz": 2140,
+                            "insertionLossDb": 1,
+                            "order": 4,
+                            "passbandReturnLossDb": 20,
+                            "response": "Band-pass",
+                            "rippleDb": 0.5,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "stopbandDb": 40
+                        },
+                        "type": "Filter",
+                        "x": 460,
+                        "y": 440
+                    },
+                    {
+                        "id": 6,
+                        "name": "Pad",
+                        "parameters": {
+                            "lossDb": 10,
+                            "returnLossDb": 40,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Attenuator",
+                        "x": 660,
+                        "y": 440
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 1,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 5,
+                        "fromPort": 0,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "name": "Intercept points",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F6. Each meter sends two tones into its device and shows the output intercept points OIP2, OIP3, OIP5 and OIP7; the Log lists the input intercept points and the levels too. Above, the amplifier alone gives its own OIP3 and OIP2. Below, the filter removes the second-order product and the pad lowers OIP3 by its loss. Try: raise the input power to -3 dBm and watch OIP3 change, because the amplifier is close to compression.",
+                "company": "RF-Forge - examples",
+                "date": "2027-01-02",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "Two-tone test: OIP2, OIP3, OIP5"
             }
         }
     ],

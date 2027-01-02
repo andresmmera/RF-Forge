@@ -20,7 +20,7 @@ CATV, ...).
 Requirements: Qt 6 (Widgets), CMake >= 3.16, a C++17 compiler. Nothing else.
 Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
-* **Press F5** to simulate (spectra), **F6** for the network and noise figure analyzers, **F1** for the manual,
+* **Press F5** to simulate (spectra), **F6** for the network and noise figure analyzers and the intercept point meter, **F1** for the manual,
   **Ctrl+P** to print the sheets to a PDF.
 * **Examples** on the toolbar (**Ctrl+E**) opens a window with twelve ready-made projects, each explained on
   its own page and grouped by RF architecture (superheterodyne receivers, double conversion, zero-IF, heterodyne transmitters,
@@ -36,6 +36,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 | Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, quadrature (I/Q) mixer, antenna, radio channel**, ADC (**sampling rate and aliasing**), scope, network analyzer, **noise figure analyzer** |
 | Propagation | Free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa / UMi / InH |
 | S-parameters | Every block with an input can use a **Touchstone** (.sNp) file; VNA with magnitude, phase, Smith chart, markers |
+| Intercept points | **Intercept point meter**: OIP2, OIP3, OIP5 and OIP7 of any chain of blocks from a two-tone measurement with a chosen input power |
 | Noise figure | **Noise figure analyzer**: noise figure, gain and noise temperature versus frequency of any chain of blocks, also through mixers |
 | Measurements | Separate **display windows** for spectra, S-parameters and noise figure, each with its own traces, scale and markers (saved with the project); **graphs on the schematic** that follow a display; channel power, ACLR, cascade (Friis) table; the last analysis **re-runs automatically** after every change |
 | PDF | Prints the schematic sheets of the project, one page per cell, with their graphs, text blocks and images |

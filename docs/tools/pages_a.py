@@ -61,7 +61,7 @@ def getting_started():
 </ol>
 <h3>Wiring rules</h3>
 <ul><li>An <b>output</b> may drive several inputs (a lossless junction). An <b>input</b> accepts exactly one wire. Outputs are green and inputs are blue.</li>
-<li>The two ports of a <b>Network Analyzer</b> or a <b>Noise Figure Analyzer</b> are purple and numbered: each of them can be wired to an input or to an output, with one wire. See <a href="10-s-parameters.html">S-parameters and the VNA</a> and <a href="06-noise.html">Noise and sensitivity</a>.</li>
+<li>The two ports of a <b>Network Analyzer</b>, a <b>Noise Figure Analyzer</b> or an <b>Intercept Point Meter</b> are purple and numbered: each of them can be wired to an input or to an output, with one wire. See <a href="10-s-parameters.html">S-parameters and the VNA</a> and <a href="06-noise.html">Noise and sensitivity</a>.</li>
 <li>Blocks with several ports (splitter, combiner, coupler, diplexer) show port numbers. Changing the number of splitter outputs adds or removes ports; wires on removed ports disappear.</li>
 <li>Delete: select blocks or wires and press <kbd>Delete</kbd> while the schematic has the focus.</li></ul>
 <h2>Circuit-level cells</h2>
@@ -75,7 +75,7 @@ def getting_started():
 <p>S-parameters are linear, so OIP3, OIP2, OP1dB and the noise figure of the circuit cannot come from them. Enter them in the <b>Nonlinear Parameters</b> block: they are used when the cell is part of a system. Leave it <i>Linear</i> for passive circuits; their noise figure is then computed from their losses.</p>
 <h2>Instruments</h2>
 <ul>
-<li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer and the noise figure of every Noise Figure Analyzer.</li>
+<li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer and the noise figure of every Noise Figure Analyzer, and measures with every Intercept Point Meter.</li>
 <li><b>Channel / ACLR set-up.</b> A scope measures the channel at a position that is either an <i>offset from the window centre</i> or an <i>absolute frequency</i> (property <i>Channel position is</i>). Use the absolute frequency after a mixer or a combiner, where the window centre is not where you expect the signal.</li>
 <li><b>Auto re-run</b> (toolbar and <i>Simulation</i> menu, on by default): the <i>last analysis you ran</i> in the cell (spectrum or S-parameters) is repeated automatically about 0.3 s after any change: a parameter, a wire, a new or deleted block. Changes that only affect presentation (block names, display choice, show/hide, channel measurement set-up) just redraw. Switch it off for very heavy simulations and press F5/F6 yourself.</li>
 <li><b>Several displays.</b> The <i>Display</i> property of a scope, network analyzer or noise figure analyzer selects the window where its trace appears by default, which separates signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz). <i>Displays &#9656; New spectrum display</i> and <i>New network display</i> add empty windows.</li>
@@ -102,7 +102,7 @@ def getting_started():
 ''' + callout('key', 'Command line', 'The program can also print the sheets without opening a window: <pre>RF-Forge --export-pdf schematics.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for documenting design variants automatically.') + '''
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
- ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure)'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
+ ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure, intercept points)'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
  ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Print the sheets to a PDF'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['Ctrl+V', 'Paste an image into the schematic'], ['R', 'Rotate the selected components (circuit-level cells)']])
     return lead, body
 
@@ -225,6 +225,16 @@ def amplifiers():
 <p>Send <i>two</i> tones f<sub>1</sub>, f<sub>2</sub> into a nonlinear device. A cubic term creates new products at <b>2f<sub>1</sub>&minus;f<sub>2</sub></b> and <b>2f<sub>2</sub>&minus;f<sub>1</sub></b>, right next to the wanted tones where no filter can remove them. Their power grows <b>3 dB per 1 dB</b> of input, three times as fast (in dB) as the wanted tones (slope 1). Extrapolate both lines: they would cross at the <b>third-order intercept point (IP3)</b>.</p>
 ''' + figure(ip3, 'The classic IP3 picture: the lines cross at IIP3 (input referred) and OIP3 (output referred). The crossing is never reached: the amplifier compresses first.') + eq('P<sub>IM3</sub>(dBm) = 3&middot;P<sub>out,tone</sub> &minus; 2&middot;OIP3') + '''
 <p>From this you can predict distortion from two numbers. With P<sub>out,tone</sub> = &minus;20 dBm and OIP3 = +30 dBm, IM3 = &minus;60 &minus; 60 = &minus;120 dBm, 100 dB below the tones. (The unit test of the program verifies exactly this number.) A useful rule: <b>P1dB &asymp; IP3 &minus; 9.6 dB</b> for a purely cubic nonlinearity; real amplifiers have OIP3 &minus; OP1dB between 8 and 15 dB, and the program warns outside 6&ndash;16 dB.</p>
+<h2>Measuring the intercept points</h2>
+<p>The <b>Intercept Point Meter</b> (ribbon page <i>Instruments</i>) does the measurement of the laboratory: it sends two tones into a device and reads the tones and their products at the output. Wire one of its purple ports to the input of the device and the other to its output, in either order, set the <b>input power per tone</b>, the centre frequency and the tone spacing, and press <kbd>F6</kbd>. The output intercept points appear on the block. The Log adds the gain, the input intercept points and the level and frequency of each product.</p>
+<p>A product of order <i>n</i> grows <i>n</i> dB per dB of input. One measurement is therefore enough:</p>
+''' + eq('OIP<sub>n</sub> = P<sub>out,tone</sub> + (P<sub>out,tone</sub> &minus; P<sub>IMn</sub>) / (n &minus; 1),   IIP<sub>n</sub> = OIP<sub>n</sub> &minus; G') + '''
+<ul>
+<li><b>OIP3, OIP5, OIP7</b> come from the products next to the tones: 2f<sub>2</sub>&minus;f<sub>1</sub>, 3f<sub>2</sub>&minus;2f<sub>1</sub>, 4f<sub>2</sub>&minus;3f<sub>1</sub> and their mirror images. They also work through mixers. <b>OIP2</b> comes from f<sub>1</sub>+f<sub>2</sub> and is not measured through a mixer. A filter in the device changes it, because that product lies at twice the frequency.</li>
+<li>A dash means that there is no such product, or that it is more than 200 dB below the tones: one amplifier of this program makes no seventh order, for instance, but two in a row do, if the input power is high enough.</li>
+<li><b>Choose the input power well below compression.</b> Near compression the higher orders add to the third-order product and the result is no longer an intercept point. The Log warns when OIP3 depends on the input power.</li>
+<li>The third-order value of a chain agrees with &Sigma; OIP3 in the Cascade tab. The noise of the blocks is left out.</li>
+</ul>
 <h2>The model inside the program</h2>
 <p>For complex-baseband signals each amplifier applies a <b>memoryless polynomial</b> to the complex envelope <i>x</i> (with <i>P</i> = |x|&sup2;):</p>
 ''' + eq('y = G &middot; x &middot; (1 + c<sub>3</sub>P + c<sub>5</sub>P&sup2;),   c<sub>3</sub> = &minus;1/IIP3') + '''

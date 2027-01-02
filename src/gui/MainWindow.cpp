@@ -41,6 +41,7 @@
 #include <QVBoxLayout>
 
 #include "blocks/CellBlock.h"
+#include "blocks/InterceptMeterBlock.h"
 #include "blocks/ScopeBlock.h"
 #include "dsp/ChannelMeasurement.h"
 #include "gui/BlockItem.h"
@@ -247,8 +248,8 @@ void MainWindow::createActions() {
     toolbar->addSeparator();
     runSpectrumAction_ = addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true);
     runSpectrumAction_->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
-    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
-    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure for its Noise Figure Analyzers"));
+    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure, intercept points)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
+    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure and the intercept points for its Noise Figure Analyzers and Intercept Point Meters"));
     for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
     autoRunAction_->setCheckable(true);
@@ -599,14 +600,16 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     v->network = rf::runNetworkAnalysis(v->scene->circuit());
     v->noise = rf::runNoiseAnalysis(v->scene->circuit());
+    const InterceptAnalysisResult intercepts = rf::runInterceptAnalysis(v->scene->circuit());
+    showReadings(*v, intercepts.results);
     v->circuitRevision = circuitRevision_;
     QApplication::restoreOverrideCursor();
     v->lastRun = RunKind::Network;
 
-    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log).join('\n');
+    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log + intercepts.log).join('\n');
     logView_->setPlainText(v->log);
     updateDisplays();
-    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty();
+    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty() || !intercepts.results.empty();
     if (interactive) {
         if (!done) {  // the log says why
             logDock_->show();
@@ -617,6 +620,19 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
     }
     statusBar()->showMessage(!done ? tr("No result: see the Log window")
                                    : (interactive ? tr("Network analysis finished") : tr("Network analysis updated automatically")), 4000);
+}
+
+void MainWindow::showReadings(CellView& v, const std::vector<InterceptResult>& results) {
+    bool changed = false;
+    for (const auto& block : v.scene->circuit().blocks()) {
+        auto* meter = dynamic_cast<InterceptMeterBlock*>(block.get());
+        if (!meter) continue;
+        const auto it = std::find_if(results.begin(), results.end(), [&](const InterceptResult& r) { return r.meterId == meter->id(); });
+        const QString reading = it != results.end() ? it->reading() : QString();
+        changed = changed || reading != meter->reading();
+        meter->setReading(reading);
+    }
+    if (changed) v.scene->refreshBlocks();
 }
 
 void MainWindow::recomputeSpectra() {
@@ -638,7 +654,7 @@ std::set<QString> MainWindow::displayNames() {
     if (v->scene->circuit().level() == CellLevel::Circuit) names.erase(QString(kSpectrum) + " 1");
     for (const auto& block : v->scene->circuit().blocks()) {
         if (const auto* scope = dynamic_cast<const ScopeBlock*>(block.get())) names.insert(scope->displayName());
-        else if (block->isTwoPortInstrument()) names.insert(block->text("display"));
+        else if (block->isTwoPortInstrument() && block->hasParameter("display")) names.insert(block->text("display"));
     }
     for (auto it = shownCell_->displays.constBegin(); it != shownCell_->displays.constEnd(); ++it) {
         const QJsonObject state = it.value().toObject();
@@ -953,6 +969,7 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
 void MainWindow::scheduleRerun() {
     CellView* v = currentView();
     if (!v || v->lastRun == RunKind::None) return;
+    if (v->lastRun != RunKind::Network || !autoRunAction_->isChecked()) showReadings(*v, {});  // they are no longer valid
     if (!autoRunAction_->isChecked()) {
         statusBar()->showMessage(tr("Circuit changed - press F5 (spectrum) or F6 (network) to re-run"));
         return;

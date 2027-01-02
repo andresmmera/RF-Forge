@@ -1629,6 +1629,43 @@
         "type": "Noise Figure Analyzer"
     },
     {
+        "group": "Analyzers",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "default": -30,
+                "key": "inputPowerDbm",
+                "label": "Input power per tone",
+                "max": 60,
+                "min": -150,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 2140,
+                "key": "centerMHz",
+                "label": "Center frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 1,
+                "key": "toneSpacingMHz",
+                "label": "Tone spacing",
+                "max": 1000,
+                "min": 1e-04,
+                "type": "number",
+                "unit": "MHz"
+            }
+        ],
+        "tab": "Instruments",
+        "tooltip": "Intercept point meter: OIP2, OIP3, OIP5 and OIP7 of the device between its two ports, with two tones",
+        "type": "Intercept Point Meter"
+    },
+    {
         "group": "Hierarchy",
         "inputs": 1,
         "outputs": 1,

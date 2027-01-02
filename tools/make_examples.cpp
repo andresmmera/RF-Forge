@@ -14,6 +14,7 @@
 #include <QJsonDocument>
 
 #include "core/NetworkAnalysis.h"
+#include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "core/Simulator.h"
@@ -142,6 +143,20 @@ Project lteTransmitter() {
     Block* f = add(vna, "Filter", 660, 200, "Band-pass filter", bandpass(2140, 40, 4, 1));
     Block* t = add(vna, "Attenuator", 860, 200, "Pad", {{"lossDb", 10}});
     wire(vna, v, a); wire(vna, a, l); wire(vna, l, f); wire(vna, f, t); wire(vna, t, v);
+
+    auto& ip = newCell(p, "Intercept points", "Two-tone test: OIP2, OIP3, OIP5",
+        "Press F6. Each meter sends two tones into its device and shows the output intercept points OIP2, OIP3, OIP5 and OIP7; "
+        "the Log lists the input intercept points and the levels too. Above, the amplifier alone gives its own OIP3 and OIP2. "
+        "Below, the filter removes the second-order product and the pad lowers OIP3 by its loss. Try: raise the input power to -3 dBm "
+        "and watch OIP3 change, because the amplifier is close to compression.");
+    Block* m1 = add(ip, "Intercept Point Meter", 60, 260, "Meter: amplifier", {{"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
+    Block* a1 = add(ip, "Amplifier", 260, 120, "Power amplifier", amp(20, 5, 20, 31));
+    wire(ip, m1, a1); wire(ip, a1, m1);
+    Block* m2 = add(ip, "Intercept Point Meter", 60, 580, "Meter: chain", {{"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
+    Block* a2 = add(ip, "Amplifier", 260, 440, "Power amplifier", amp(20, 5, 20, 31));
+    Block* f2 = add(ip, "Filter", 460, 440, "Band-pass filter", bandpass(2140, 40, 4, 1));
+    Block* t2 = add(ip, "Attenuator", 660, 440, "Pad", {{"lossDb", 10}});
+    wire(ip, m2, a2); wire(ip, a2, f2); wire(ip, f2, t2); wire(ip, t2, m2);
     return p;
 }
 
@@ -955,7 +970,8 @@ int main(int argc, char** argv) {
             const SimulationResult sim = runSimulation(check.cell(i).circuit);
             const NetworkAnalysisResult net = runNetworkAnalysis(check.cell(i).circuit);
             const NoiseAnalysisResult noise = runNoiseAnalysis(check.cell(i).circuit);
-            for (const QString& line : sim.log + net.log + noise.log) {
+            const InterceptAnalysisResult intercepts = runInterceptAnalysis(check.cell(i).circuit);
+            for (const QString& line : sim.log + net.log + noise.log + intercepts.log) {
                 if (line.contains("ERROR")) { std::fprintf(stderr, "%s / %s: %s\n", qPrintable(name), qPrintable(check.cell(i).name), qPrintable(line)); ++errors; }
             }
         }

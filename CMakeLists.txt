@@ -30,6 +30,7 @@ add_library(rfcore STATIC
     src/core/Project.cpp
     src/core/NetworkAnalysis.cpp
     src/core/NoiseAnalysis.cpp
+    src/core/InterceptAnalysis.cpp
     src/core/CascadeAnalysis.cpp
     src/core/CircuitSolver.cpp
     src/blocks/SourceBlock.cpp
@@ -54,6 +55,7 @@ add_library(rfcore STATIC
     src/blocks/AdcBlock.cpp
     src/blocks/NetworkAnalyzerBlock.cpp
     src/blocks/NoiseFigureAnalyzerBlock.cpp
+    src/blocks/InterceptMeterBlock.cpp
 )
 target_include_directories(rfcore PUBLIC src)
 target_link_libraries(rfcore PUBLIC Qt6::Core)

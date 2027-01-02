@@ -197,7 +197,7 @@ static void testCells() {
     check(treeItem(window, "Power amplifier") != nullptr, "The tree lists the blocks of a cell");
 
     emit tree(window)->newCellRequested(CellLevel::Circuit);
-    const int circuitCell = 2;
+    const int circuitCell = 3;  // after the three cells of the first example
     check(scene()->circuit().level() == CellLevel::Circuit && scene()->circuit().blocks().size() == 4, "A new circuit cell opens with its ports and data");
     check(!scene()->addBlock("Amplifier", {}), "System blocks are refused in a circuit cell");
     view->fitArea(scene()->sheetRect());
@@ -313,6 +313,26 @@ static void testBandwidth() {
     check(cell().simulatedBandwidthHz() == 600e6, "The toolbar sets the bandwidth of the schematic");
     check(window.openProjectFile(":/examples/02_5g_nr_n78_receiver_frontend.rfproj") && box->value() == 0.0 && cell().simulatedBandwidthHz() == 0.0,
           "Another schematic has its own bandwidth");
+}
+
+/// The intercept point meter writes its values on the block, and removes them when they are no longer valid.
+static void testInterceptMeter() {
+    MainWindow window;
+    window.show();
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    for (QGraphicsItem* item : scene->items()) item->setSelected(true);
+    scene->deleteSelection();
+    Block* meter = scene->addBlock("Intercept Point Meter", {100, 100});
+    Block* amplifier = scene->addBlock("Amplifier", {400, 100});
+    const int from = meter->id(), to = amplifier->id();
+    scene->joinPins({from, true, 0}, {to, false, 0});
+    scene->joinPins({to, true, 0}, {from, false, 0});
+    check(scene->circuit().connections().size() == 2 && meter->summary().contains("Press F6"), "The meter is wired and has no values yet");
+    trigger(window, "Run network analysis");
+    check(meter->summary().contains("OIP3 31.0") && meter->summary().contains("OIP2 55.0"), "F6 writes OIP2 and OIP3 on the block");
+    trigger(window, "Auto re-run");  // off
+    scene->addBlock("Attenuator", {700, 100});
+    check(meter->summary().contains("Press F6"), "Without automatic runs a change clears the values");
 }
 
 /// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
@@ -722,6 +742,7 @@ int main(int argc, char* argv[]) {
     testSpectrum();
     testNetwork();
     testNoiseFigure();
+    testInterceptMeter();
     testPdf();
     testBandwidth();
     testCells();

@@ -21,6 +21,7 @@ QColor fillColor(Block::Kind kind) {
         case Block::Kind::Line: return QColor("#e5e8e8");
         case Block::Kind::Tilt: return QColor("#d1f2eb");
         case Block::Kind::Analyzer: return QColor("#fdebd0");
+        case Block::Kind::InterceptMeter:
         case Block::Kind::NoiseAnalyzer: return QColor("#fdebd0");
         case Block::Kind::Splitter: return QColor("#e8daef");
         case Block::Kind::Combiner: return QColor("#e8daef");
@@ -239,6 +240,14 @@ void drawSymbol(QPainter* p, Block::Kind kind, const QRectF& r) {
             }
             break;
         }
+        case Block::Kind::InterceptMeter:  // two tones and their products
+            path.moveTo(r.bottomLeft());
+            path.lineTo(r.bottomRight());
+            for (const auto& [x, height] : {std::pair{0.14, 0.35}, {0.38, 1.0}, {0.62, 1.0}, {0.86, 0.35}}) {
+                path.moveTo(r.left() + r.width() * x, r.bottom());
+                path.lineTo(r.left() + r.width() * x, r.bottom() - h * height);
+            }
+            break;
         case Block::Kind::Splitter:  // one line in, two out
             path.moveTo(r.left(), c.y());
             path.lineTo(c.x(), c.y());

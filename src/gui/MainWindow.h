@@ -31,6 +31,7 @@
 
 #include "core/CascadeAnalysis.h"
 #include "core/NetworkAnalysis.h"
+#include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "core/Simulator.h"
@@ -164,6 +165,8 @@ private:
     void doNetworkAnalysis(bool interactive);
     /// Repeats the last analysis of the current cell shortly after a change (debounced).
     void scheduleRerun();
+    /// Writes the values of the intercept point meters on their blocks; meters without a result are cleared.
+    void showReadings(CellView& view, const std::vector<InterceptResult>& results);
 
     bool loadProjectFile(const QString& path, bool isExample);
     bool saveTo(const QString& path);

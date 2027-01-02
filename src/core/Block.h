@@ -58,7 +58,7 @@ class Block {
 public:
     /// \brief Selects the symbol and colour drawn in the schematic and ribbon.
     enum class Kind {
-        Source, Amplifier, Attenuator, Filter, Scope, Line, Tilt, Analyzer, NoiseAnalyzer,
+        Source, Amplifier, Attenuator, Filter, Scope, Line, Tilt, Analyzer, NoiseAnalyzer, InterceptMeter,
         Splitter, Combiner, Coupler, Diplexer, Isolator, Mixer, QuadratureMixer, IqCombiner,
         Antenna, PathLoss, Adc, Cell,
         // Circuit-level cells:
@@ -95,10 +95,10 @@ public:
     /// Level of the cells in which the block can be placed.
     virtual CellLevel level() const { return CellLevel::System; }
     /// Whether BlockFactory offers a Touchstone file in place of the block's model. The
-    /// network and noise figure analyzers have none: they are the instruments.
+    /// network and noise figure analyzers and the intercept point meter have none: they are the instruments.
     virtual bool acceptsSParameterFile() const { return hasInput() && !isTwoPortInstrument(); }
     /// An instrument that measures the device between its two ports; they can be wired to inputs and to outputs.
-    bool isTwoPortInstrument() const { return kind() == Kind::Analyzer || kind() == Kind::NoiseAnalyzer; }
+    bool isTwoPortInstrument() const { return kind() == Kind::Analyzer || kind() == Kind::NoiseAnalyzer || kind() == Kind::InterceptMeter; }
     /// Gives the block access to the project's circuit-level cells (called when it joins a circuit).
     virtual void setCellLibrary(const CellLibrary* /*library*/) {}
     /// Updates choices that depend on the rest of the project (called before the block is edited).

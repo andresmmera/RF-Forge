@@ -80,7 +80,7 @@ void BlockItem::updatePinMarks() {
 
 void BlockItem::syncPorts() {
     const int nIn = block_->inputCount(), nOut = block_->outputCount();
-    const qreal newHeight = symbol_ ? 2.0 * BlockSymbols::elementHalfHeight(*block_) : std::max(kHeight, 22.0 * std::max(nIn, nOut) + 22.0);
+    const qreal newHeight = symbol_ ? 2.0 * BlockSymbols::elementHalfHeight(*block_) : std::max({kHeight, 22.0 * std::max(nIn, nOut) + 22.0, 36.0 + 13.0 * (block_->summary().count('\n') + 1)});
     if (newHeight != height_) {
         prepareGeometryChange();
         height_ = newHeight;

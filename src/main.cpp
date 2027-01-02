@@ -3,6 +3,7 @@
 #include <QApplication>
 
 #include "gui/MainWindow.h"
+#include "gui/Platform.h"
 
 /// Usage:
 ///   RF-Forge                                   start the GUI (opens the first example)
@@ -11,6 +12,11 @@
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     QApplication::setApplicationName("RF-Forge");
+    if (rf::platform::kIsWeb) {  // the font of the browser version of Qt is too large for the panels
+        QFont font = QApplication::font();
+        font.setPixelSize(13);
+        QApplication::setFont(font);
+    }
     const QStringList args = QCoreApplication::arguments();
 
     rf::MainWindow window;

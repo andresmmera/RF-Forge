@@ -26,11 +26,15 @@
 #include <set>
 #include <vector>
 
+#include <QElapsedTimer>
+#include <QJsonArray>
 #include <QMainWindow>
 #include <QString>
 
 #include "core/CascadeAnalysis.h"
 #include "core/NetworkAnalysis.h"
+#include "core/EvmAnalysis.h"
+#include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "core/Simulator.h"
@@ -39,6 +43,7 @@
 class QAction;
 class QComboBox;
 class QDockWidget;
+class QDoubleSpinBox;
 class QPlainTextEdit;
 class QTimer;
 
@@ -51,6 +56,7 @@ class ProjectTree;
 class PropertyEditor;
 class Ribbon;
 class SchematicScene;
+class SweepWindow;
 class SchematicView;
 
 /// \brief Main application window (see the file description).
@@ -65,6 +71,12 @@ public:
     /// \brief Prints the sheets of all cells to a PDF, one page each (no dialogs). Simulates the
     /// cells whose graphs have no results yet. Used by "Export PDF" and by the command-line mode.
     bool exportPdfTo(const QString& path, QString* error = nullptr);
+    /// \brief Whether the schematics differ from the saved project (settings of the displays do not count).
+    bool hasUnsavedChanges();
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+    bool eventFilter(QObject* object, QEvent* event) override;
 
 private slots:
     // Project
@@ -73,6 +85,12 @@ private slots:
     bool saveProject();
     bool saveProjectAs();
     void exportPdf();
+    // Edit
+    void undo();
+    void redo();
+    void copy();
+    void cut();
+    void paste();  ///< Copied blocks, or else the image of the clipboard.
     // Cells
     void newCell(rf::CellLevel level);
     void duplicateCell(int index);
@@ -94,6 +112,7 @@ private slots:
     void recomputeSpectra();
     // Help
     void openDocumentation(const QString& page = "index.html");
+    void showSweep();     ///< Opens the window of the parameter sweep (F7).
     void showExamples();  ///< Opens the window with the example projects.
     void about();
 
@@ -106,8 +125,10 @@ private:
         SchematicScene* scene = nullptr;
         SimulationResult result;
         std::map<int, Spectrum> spectra;  ///< Scope block id -> spectrum.
+        std::map<int, ScopeEvm> evm;      ///< Scope block id -> EVM, for the scopes that measure it.
         NetworkAnalysisResult network;
         NoiseAnalysisResult noise;
+        InterceptAnalysisResult intercepts;
         QString log;
         RunKind lastRun = RunKind::None;
         bool needsFit = true;  ///< Zoom the schematic to fit the first time it is shown.
@@ -163,6 +184,20 @@ private:
     void doNetworkAnalysis(bool interactive);
     /// Repeats the last analysis of the current cell shortly after a change (debounced).
     void scheduleRerun();
+    /// Writes the results of the intercept point meters on their blocks.
+    void showReadings(CellView& view);
+    /// Forgets the results of the meters, which are no longer valid.
+    void clearReadings(CellView& view);
+
+    /// The contents that undo restores: the cells without their display settings.
+    QJsonArray snapshot() const;
+    /// Records the state after an edit as one undo step. Does nothing if nothing changed.
+    void checkpoint();
+    void resetHistory();  ///< After loading or creating a project: nothing to undo, nothing to save.
+    void stepHistory(std::vector<QJsonArray>& from, std::vector<QJsonArray>& to);
+    void restore(const QJsonArray& cells);
+    /// Asks what to do with unsaved changes. False if the user cancels.
+    bool mayDiscardChanges();
 
     bool loadProjectFile(const QString& path, bool isExample);
     bool saveTo(const QString& path);
@@ -173,6 +208,12 @@ private:
     int currentCell_ = -1;     ///< Index of the open cell.
     int circuitRevision_ = 1;  ///< Counts the edits of circuit-level cells.
     QString currentFile_;
+    QByteArray copied_;        ///< On the web only: blocks copied in this window.
+    QElapsedTimer lastPaste_;  ///< On the web only.
+
+    QJsonArray current_, saved_;            ///< Contents after the last edit, and as in the file.
+    std::vector<QJsonArray> undo_, redo_;   ///< Earlier and later contents, the next one at the back.
+    QTimer* checkpointTimer_ = nullptr;     ///< Joins quick edits, such as typing, into one step.
 
     Ribbon* ribbon_ = nullptr;
     ProjectTree* tree_ = nullptr;
@@ -180,6 +221,7 @@ private:
     CascadePanel* cascadePanel_ = nullptr;
     PropertyEditor* properties_ = nullptr;
     QPlainTextEdit* logView_ = nullptr;
+    QDoubleSpinBox* bandwidthBox_ = nullptr;  ///< Simulated bandwidth of the open cell.
     QComboBox* fftSizeCombo_ = nullptr;
     QMenu* displaysMenu_ = nullptr;
     QMenu* viewMenu_ = nullptr;
@@ -191,6 +233,7 @@ private:
     QDockWidget* logDock_ = nullptr;
     std::map<QString, InstrumentDisplay*> displays_;  ///< By name; top-level windows owned by this class.
     std::map<QString, QByteArray> displayGeometry_;   ///< Window placement, kept while a display does not exist.
+    SweepWindow* sweep_ = nullptr;                    ///< Likewise.
     ExampleBrowser* examples_ = nullptr;              ///< Top-level window, created when it is first opened.
     Project::Cell* shownCell_ = nullptr;              ///< Cell whose settings the displays hold.
 };

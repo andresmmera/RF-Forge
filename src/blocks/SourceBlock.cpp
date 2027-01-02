@@ -95,27 +95,38 @@ QString SourceBlock::summary() const {
 }
 
 Signal SourceBlock::process(const Signal*, QStringList&) const {
-    Signal s;
-    switch (mode()) {
-        case Mode::TwoTone: s = makeTwoTone(); break;
-        case Mode::Multitone: s = makeMultitone(); break;
-        case Mode::File: s = makeFromFile(); break;
-        case Mode::Ofdm: s = makeOfdm(); break;
-    }
-    if (text("thermalNoise") == "On") {  // the source impedance at 290 K: -174 dBm/Hz over the window
-        addThermalNoise(s, kT0, 1000u + static_cast<unsigned>(id()));
-        s.noiseEnabled = true;
-    }
+    Signal s = waveform();
+    addSourceNoise(s);
     return s;
 }
 
-Signal SourceBlock::makeOfdm() const {
+Signal SourceBlock::waveform() const {
+    switch (mode()) {
+        case Mode::TwoTone: return makeTwoTone();
+        case Mode::Multitone: return makeMultitone();
+        case Mode::File: return makeFromFile();
+        case Mode::Ofdm: break;
+    }
+    return makeOfdm();
+}
+
+void SourceBlock::addSourceNoise(Signal& s) const {
+    if (text("thermalNoise") != "On") return;  // the source impedance at 290 K: -174 dBm/Hz over the window
+    addThermalNoise(s, kT0, 1000u + static_cast<unsigned>(id()));
+    s.noiseEnabled = true;
+}
+
+OfdmConfig SourceBlock::ofdmConfig() const {
     OfdmConfig cfg = OfdmPresets::byName(text("preset"));
     cfg.qamOrder = text("qam").toInt();
     cfg.oversampling = text("oversampling").toInt();
     cfg.symbolCount = static_cast<int>(number("symbols"));
     cfg.seed = static_cast<unsigned>(id());  // every source carries different data
-    return generateOfdm(cfg, number("centerMHz") * 1e6, number("powerDbm"));
+    return cfg;
+}
+
+Signal SourceBlock::makeOfdm() const {
+    return generateOfdm(ofdmConfig(), number("centerMHz") * 1e6, number("powerDbm"));
 }
 
 /// Two equal tones at fc -/+ spacing/2. Each tone's envelope amplitude is

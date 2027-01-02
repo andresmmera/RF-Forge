@@ -11,6 +11,9 @@ CATV, ...).
 
 ![main window](docs/html/img/ui_transmitter_aclr.png)
 
+**Try it in the browser:** <https://andresmmera.github.io/RF-Forge/> (a recent Chrome, Edge or Firefox). Nothing to install, and your
+files stay on your computer. For long or very wide simulations the desktop version is faster.
+
 ## Quick start
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -20,7 +23,7 @@ CATV, ...).
 Requirements: Qt 6 (Widgets), CMake >= 3.16, a C++17 compiler. Nothing else.
 Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
-* **Press F5** to simulate (spectra), **F6** for the network and noise figure analyzers, **F1** for the manual,
+* **Press F5** to simulate (spectra), **F6** for the network and noise figure analyzers and the intercept point meter, **F1** for the manual,
   **Ctrl+P** to print the sheets to a PDF.
 * **Examples** on the toolbar (**Ctrl+E**) opens a window with twelve ready-made projects, each explained on
   its own page and grouped by RF architecture (superheterodyne receivers, double conversion, zero-IF, heterodyne transmitters,
@@ -30,14 +33,15 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
 | Area | What you get |
 |------|--------------|
-| Schematic | Ribbon with block symbols; wires can be dragged from either port; engineering sheet (A4-A1) with 5 mm grid, zone references and a KiCad-style **title block** (title, company, author, date, revision, sheet, comment); multi-port blocks; **text blocks** written in markdown and **pasted images**; projects with several **cells**, managed in a **project tree** |
+| Schematic | Ribbon with block symbols; wires can be dragged from either port; engineering sheet (A4-A1) with 5 mm grid, zone references and a KiCad-style **title block** (title, company, author, date, revision, sheet, comment); multi-port blocks; **text blocks** written in markdown and **pasted images**; projects with several **cells**, managed in a **project tree**; undo, copy and paste |
 | Custom blocks | Circuit-level cells made of components: R, L, C, transformer, transmission lines, stubs, coupled lines, controlled source, **S-parameter files**, up to 9 ports. They give S-parameters, carry their own OIP3 / OIP2 / OP1dB / NF, and can be used as a block in a system-level cell |
-| Sources | LTE, 5G NR (5-400 MHz), Wi-Fi 6 OFDM (several sources can be **combined at different frequencies**); two-tone; multitone / CATV comb (complex or **real passband**); IQ file; thermal noise |
-| Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, quadrature (I/Q) mixer, antenna, radio channel**, ADC, scope, network analyzer, **noise figure analyzer** |
+| Sources | LTE, 5G NR (5-400 MHz), Wi-Fi 6 OFDM (several sources can be **combined at different frequencies**); two-tone; multitone / CATV comb (complex or **real passband**); IQ file; thermal noise; optional common **simulated bandwidth** |
+| Blocks | Amplifier (P1dB, IP3, IP2, NF), attenuator, filter (**Butterworth, Chebyshev I/II, elliptic** masks), **cable (sqrt-f)**, tilt/equalizer, isolator, **splitter, combiner, coupler, diplexer, mixer, quadrature (I/Q) mixer** (with LO phase noise), **antenna, radio channel**, ADC (**sampling rate and aliasing**), scope, network analyzer, **noise figure analyzer** |
 | Propagation | Free space, two-ray, log-distance, Okumura-Hata, COST 231-Hata, 3GPP TR 38.901 UMa / UMi / InH |
 | S-parameters | Every block with an input can use a **Touchstone** (.sNp) file; VNA with magnitude, phase, Smith chart, markers |
+| Intercept points | **Intercept point meter**: OIP2, OIP3, OIP5 and OIP7 of any chain of blocks from a two-tone measurement with a chosen input power |
 | Noise figure | **Noise figure analyzer**: noise figure, gain and noise temperature versus frequency of any chain of blocks, also through mixers |
-| Measurements | Separate **display windows** for spectra, S-parameters and noise figure, each with its own traces, scale and markers (saved with the project); **graphs on the schematic** that follow a display; channel power, ACLR, cascade (Friis) table; the last analysis **re-runs automatically** after every change |
+| Measurements | Separate **display windows** for spectra, S-parameters and noise figure, each with its own traces, scale and markers (saved with the project); **graphs on the schematic** that follow a display; channel power, ACLR, **EVM and constellation**, cascade (Friis) table; **parameter sweep**; the last analysis **re-runs automatically** after every change |
 | PDF | Prints the schematic sheets of the project, one page per cell, with their graphs, text blocks and images |
 | Docs | 14-chapter HTML manual (`docs/html`), Doxygen API docs (`docs/api/html`) |
 
@@ -46,7 +50,7 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
     src/dsp      FFT, spectrum, amplifier model, noise, OFDM, Touchstone, channel measurement, two-port math
     src/core     Block, Circuit, Project (cells + title blocks), Simulator, NetworkAnalysis, CircuitSolver, CascadeAnalysis, BlockFactory
     src/blocks   one class per block type
-    src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels
+    src/gui      main window, project tree, ribbon, schematic scene (sheet/grid/title block), display windows, plots, panels; Platform: what differs on the web
     examples/    twelve example projects + sample Touchstone files (embedded in the program);
                  index.json groups them by architecture;
                  html/ has the pages of the Examples window (written by docs/tools/examples.py);
@@ -66,6 +70,19 @@ Optional: Doxygen + Graphviz (API docs), Python 3 (regenerates the HTML manual).
 
     # print the sheets to a PDF without opening a window
     QT_QPA_PLATFORM=offscreen ./build/RF-Forge --export-pdf schematics.pdf examples/02_5g_nr_n78_receiver_frontend.rfproj
+
+## Web version
+
+The same code runs in a web page, compiled to WebAssembly. `.github/workflows/web.yml` builds it and publishes it in GitHub Pages
+together with the manual. To build it yourself you need Emscripten 4.0.7 and a Qt 6.10.2 built from source with
+`-feature-wasm-exceptions -feature-wasm-jspi` (the workflow has the commands):
+
+    <qt-wasm>/bin/qt-cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=<desktop Qt>
+    cmake --build build-web --target RF-Forge
+    mkdir site && cp web/index.html build-web/{RF-Forge.js,RF-Forge.wasm,qtloader.js} site/ && cp -r docs/html site/manual
+    python3 -m http.server -d site          # then open http://localhost:8000
+
+`src/gui/Platform.*` has everything that differs from the desktop program: files, windows and the manual.
 
 ## Adding a block
 

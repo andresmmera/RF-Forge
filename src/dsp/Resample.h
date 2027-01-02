@@ -19,7 +19,8 @@ namespace rf {
 /// (32 taps, 256 phases with linear interpolation, > 70 dB image rejection), then
 /// shifted by (in.centerFreqHz - outCenterHz) so that every spectral line keeps its
 /// absolute RF frequency. The new window must contain the old one
-/// (|shift| + in.fs/2 <= out.fs/2) and out.fs >= in.fs, otherwise aliasing occurs.
+/// (|shift| + in.fs/2 <= out.fs/2) and out.fs >= in.fs, otherwise aliasing occurs
+/// (which is what the ADC block wants).
 /// Average power is preserved. Real passband signals are interpolated only.
 ///
 /// \param in                Signal to convert.

@@ -3,6 +3,7 @@
 /// Signal generator: LTE/NR-like OFDM, two-tone, multitone, or IQ file.
 
 #include "core/Block.h"
+#include "dsp/OfdmGenerator.h"
 
 namespace rf {
 
@@ -18,6 +19,13 @@ public:
     QString typeName() const override { return kTypeName; }
     QString summary() const override;
     Signal process(const Signal* input, QStringList& log) const override;
+    /// \brief The generated signal alone, without thermal noise.
+    Signal waveform() const;
+    /// \brief Adds the thermal noise of the source over the whole window, if it is on.
+    void addSourceNoise(Signal& signal) const;
+    bool isOfdm() const { return mode() == Mode::Ofdm; }
+    /// Settings and data seed of the OFDM waveform.
+    OfdmConfig ofdmConfig() const;
     bool isParameterVisible(const QString& key) const override;
 
 private:

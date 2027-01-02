@@ -14,6 +14,7 @@
 #include <QJsonDocument>
 
 #include "core/NetworkAnalysis.h"
+#include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
 #include "core/Simulator.h"
@@ -129,9 +130,10 @@ Project lteTransmitter() {
     Block* bpf = add(tx, "Filter", 460, 200, "Band-pass filter", bandpass(2140, 40, 4, 1));
     Block* att = add(tx, "Attenuator", 660, 200, "Pad", {{"lossDb", 10}});
     wire(tx, src, pa); wire(tx, pa, bpf); wire(tx, bpf, att);
-    scope(tx, src, 0, 230, 400, "Scope: source out", kLte);
-    scope(tx, pa, 0, 430, 400, "Scope: PA out", kLte);
-    scope(tx, bpf, 0, 630, 400, "Scope: filter out", kLte);
+    scope(tx, src, 0, 230, 400, "Scope: source out", kLte, {{"evm", "On"}});
+    scope(tx, pa, 0, 430, 400, "Scope: PA out", kLte, {{"evm", "On"}});
+    scope(tx, bpf, 0, 630, 400, "Scope: filter out", kLte, {{"evm", "On"}});
+    tx.sweep = QJsonObject{{"block", src->id()}, {"parameter", "powerDbm"}, {"from", -30}, {"to", 0}, {"points", 16}, {"show", "evm"}};
 
     auto& vna = newCell(p, "S-parameters", "Network analyzer bench of the transmit chain",
         "Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. "
@@ -142,6 +144,22 @@ Project lteTransmitter() {
     Block* f = add(vna, "Filter", 660, 200, "Band-pass filter", bandpass(2140, 40, 4, 1));
     Block* t = add(vna, "Attenuator", 860, 200, "Pad", {{"lossDb", 10}});
     wire(vna, v, a); wire(vna, a, l); wire(vna, l, f); wire(vna, f, t); wire(vna, t, v);
+
+    auto& ip = newCell(p, "Intercept points", "Two-tone test: OIP2, OIP3, OIP5",
+        "Press F6. Each meter sends two tones into its device and shows the output intercept points OIP2, OIP3, OIP5 and OIP7; "
+        "the graphs show them where the extrapolated lines cross, and the Log lists the input intercept points and the levels. Above, the amplifier alone gives its own OIP3 and OIP2. "
+        "Below, the filter removes the second-order product and the pad lowers OIP3 by its loss. Try: raise the input power to -3 dBm "
+        "and watch OIP3 change, because the amplifier is close to compression.");
+    Block* m1 = add(ip, "Intercept Point Meter", 60, 260, "Meter: amplifier", {{"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
+    Block* a1 = add(ip, "Amplifier", 260, 120, "Power amplifier", amp(20, 5, 20, 31));
+    wire(ip, m1, a1); wire(ip, a1, m1);
+    Block* m2 = add(ip, "Intercept Point Meter", 60, 580, "Meter: chain", {{"display", "Intercept 2"}, {"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
+    Block* a2 = add(ip, "Amplifier", 260, 440, "Power amplifier", amp(20, 5, 20, 31));
+    Block* f2 = add(ip, "Filter", 460, 440, "Band-pass filter", bandpass(2140, 40, 4, 1));
+    Block* t2 = add(ip, "Attenuator", 660, 440, "Pad", {{"lossDb", 10}});
+    wire(ip, m2, a2); wire(ip, a2, f2); wire(ip, f2, t2); wire(ip, t2, m2);
+    ip.addGraph({"Intercept 1", {880, 60, 720, 420}, "Amplifier"});
+    ip.addGraph({"Intercept 2", {880, 520, 720, 420}, "Chain"});
     return p;
 }
 
@@ -205,6 +223,30 @@ Project nrReceiver() {
     Block* n5 = add(nf, "Filter", 1060, 200, "IF filter", bandpass(500, 120, 5, 2));
     Block* n6 = add(nf, "Amplifier", 1260, 200, "IF amplifier", amp(25, 4, 15, 28));
     wire(nf, a, n1); wire(nf, n1, n2); wire(nf, n2, n3); wire(nf, n3, n4); wire(nf, n4, n5); wire(nf, n5, n6); wire(nf, n6, a);
+
+    auto& al = newCell(p, "ADC aliasing", "IF sampling: why an ADC needs a filter",
+        "Press F5. The ADC takes 400 million samples per second, so its output goes from 0 to 200 MHz and the 500 MHz IF appears at "
+        "100 MHz. The blocker at 700 MHz appears at 100 MHz too, in the middle of the channel. No digital filter can remove it "
+        "there; the IF filter in front of the ADC does. Try: move the blocker to 640 MHz, or change the sampling rate.");
+    al.circuit.setSimulatedBandwidthHz(1000e6);
+    Block* want = add(al, "Source", 60, 160, "Wanted IF signal",
+                      {{"mode", "LTE/NR-like OFDM"}, {"preset", kNr100}, {"centerMHz", 500}, {"powerDbm", -20}, {"thermalNoise", "On"}, {"symbols", 20}});
+    Params blocker = lteSource(700, -18, true);
+    blocker.push_back({"symbols", 10});
+    Block* block = add(al, "Source", 60, 280, "Blocker 700 MHz", blocker);
+    Block* both = add(al, "Combiner", 260, 220, "IF signal + blocker");
+    Block* aaf = add(al, "Filter", 500, 320, "Anti-aliasing filter", bandpass(500, 120, 5, 2));
+    const Params converter = {{"bits", 12}, {"fullScaleDbm", -5}, {"samplingRateMHz", 400}};
+    Block* bare = add(al, "ADC", 700, 120, "ADC without filter", converter);
+    Block* good = add(al, "ADC", 700, 320, "ADC with filter", converter);
+    wire(al, want, 0, both, 0); wire(al, block, 0, both, 1);
+    wire(al, both, bare); wire(al, both, aaf); wire(al, aaf, good);
+    scope(al, both, 0, 260, 360, "Scope: before the ADC");
+    const Params digital = {{"display", "Spectrum 2"}, {"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 100}};
+    scope(al, bare, 0, 920, 120, "Scope: no filter", kNr100, digital);
+    scope(al, good, 0, 920, 320, "Scope: with filter", kNr100, digital);
+    al.addGraph({"Spectrum 1", {60, 460, 740, 420}, "Before the ADC"});
+    al.addGraph({"Spectrum 2", {860, 460, 740, 420}, "After the ADC"});
     return p;
 }
 
@@ -838,7 +880,7 @@ Project zeroIfReceiver() {
     scope(rx, r.antenna, 0, 430, 460, "Scope: antenna", kLte5, at(kLo, "Spectrum 1"));
     scope(rx, r.mixer, 0, 1060, 460, "Scope: I at the mixer", "Off", {{"display", "Spectrum 2"}});
     scope(rx, r.i, 0, 1260, 460, "Scope: I after the filter", "Off", {{"display", "Spectrum 2"}});
-    scope(rx, r.out, 0, 1860, 200, "Scope: I + jQ", kLte5, at(0, "Spectrum 3"));
+    scope(rx, r.out, 0, 1860, 200, "Scope: I + jQ", kLte5, at(0, "Spectrum 3"))->setParameter("evm", "On");
 
     auto& im = newCell(p, "I-Q imbalance", "Two carriers around the LO: the image of the strong one falls on the weak one",
         "Press F5. One zero-IF receiver takes two carriers, 5 MHz below and above its LO, as in a base station. The strong one (2145 MHz, "
@@ -870,6 +912,30 @@ Project zeroIfReceiver() {
         add(sp, "Quadrature Mixer", 660, 200, "I/Q mixer (LO 2140 MHz)", mixer), add(sp, "Filter", 860, 200, "I channel filter", lowPass(2.5))};
     for (std::size_t i = 1; i < loop.size(); ++i) wire(sp, loop[i - 1], loop[i]);
     wire(sp, loop.back(), loop.front());
+
+    auto& pn = newCell(p, "LO phase noise", "LO phase noise: same spectrum, worse EVM",
+        "Press F5. Two I/Q mixers receive the same LTE channel. The LO of the lower one has a phase noise of -95 dBc/Hz at 1 MHz and a loop "
+        "bandwidth of 100 kHz. The spectra are almost the same, but the points of the constellation spread, and the "
+        "EVM measures it. Try: a phase noise of -105 dBc/Hz, or 64-QAM in the source.");
+    Block* ps = add(pn, "Source", 60, 220, "LTE 5 MHz, 16-QAM", {{"preset", kLte5}, {"centerMHz", kLo}, {"powerDbm", -50}, {"qam", "16"}, {"thermalNoise", "On"}, {"symbols", 60}});
+    Block* split = add(pn, "Splitter", 260, 220, "Splitter");
+    wire(pn, ps, split);
+    for (int i = 0; i < 2; ++i) {
+        const double y = i == 0 ? 120 : 320;
+        const QString which = i == 0 ? "clean LO" : "noisy LO";
+        Block* mix = add(pn, "Quadrature Mixer", 480, y, "Mixer, " + which, {{"loMHz", kLo}, {"gainImbalanceDb", 0}, {"phaseImbalanceDeg", 0}, {"loLeakageDbm", -120},
+                                                              {"phaseNoiseDbcHz", i == 0 ? -200 : -95}, {"loopBandwidthKHz", 100}});
+        Block* join = add(pn, "I/Q Combiner", 700, y, "I + jQ, " + which);
+        wire(pn, split, i, mix, 0); wire(pn, mix, 0, join, 0); wire(pn, mix, 1, join, 1);
+        Block* s = scope(pn, join, 0, 920, y, "Scope: " + which, kLte5, at(0, "Spectrum 2"));
+        s->setParameter("evm", "On");
+        QJsonObject ticks = pn.displays["Spectrum 1"].toObject()["traces"].toObject();
+        ticks[QString::number(s->id())] = true;
+        pn.displays["Spectrum 1"] = QJsonObject{{"traces", ticks}};
+    }
+    pn.displays["Spectrum 2"] = QJsonObject{{"mode", 1}};
+    pn.addGraph({"Spectrum 1", {60, 520, 720, 440}});
+    pn.addGraph({"Spectrum 2", {820, 520, 440, 440}, "Constellation"});
 
     rx.addGraph({"Spectrum 1", {60, 620, 820, 420}});
     rx.addGraph({"Spectrum 3", {940, 620, 820, 420}});
@@ -931,7 +997,8 @@ int main(int argc, char** argv) {
             const SimulationResult sim = runSimulation(check.cell(i).circuit);
             const NetworkAnalysisResult net = runNetworkAnalysis(check.cell(i).circuit);
             const NoiseAnalysisResult noise = runNoiseAnalysis(check.cell(i).circuit);
-            for (const QString& line : sim.log + net.log + noise.log) {
+            const InterceptAnalysisResult intercepts = runInterceptAnalysis(check.cell(i).circuit);
+            for (const QString& line : sim.log + net.log + noise.log + intercepts.log) {
                 if (line.contains("ERROR")) { std::fprintf(stderr, "%s / %s: %s\n", qPrintable(name), qPrintable(check.cell(i).name), qPrintable(line)); ++errors; }
             }
         }

@@ -6,20 +6,20 @@
 #include <QApplication>
 #include <QBuffer>
 #include <QClipboard>
+#include <QCloseEvent>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QCursor>
-#include <QDesktopServices>
-#include <QDir>
 #include <QDockWidget>
+#include <QDoubleSpinBox>
 #include <QFile>
-#include <QFileDialog>
 #include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
 #include <QInputDialog>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -40,14 +40,17 @@
 #include <QVBoxLayout>
 
 #include "blocks/CellBlock.h"
+#include "blocks/InterceptMeterBlock.h"
 #include "blocks/ScopeBlock.h"
 #include "dsp/ChannelMeasurement.h"
 #include "gui/BlockItem.h"
 #include "gui/CascadePanel.h"
 #include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
+#include "gui/InterceptView.h"
 #include "gui/MarkdownDialog.h"
 #include "gui/ProjectTree.h"
+#include "gui/Platform.h"
 #include "gui/PropertyEditor.h"
 #include "gui/Ribbon.h"
 #include "gui/NoiseView.h"
@@ -57,6 +60,7 @@
 #include "gui/SheetDialog.h"
 #include "gui/SpectrumDisplay.h"
 #include "gui/SpectrumPlot.h"
+#include "gui/SweepWindow.h"
 
 namespace rf {
 namespace {
@@ -71,7 +75,9 @@ QColor traceColor(int blockId) {
 const char* const kSpectrum = "Spectrum";  ///< First word of every display name: selects its type.
 const char* const kNetwork = "Network";
 const char* const kNoise = "Noise";
+const char* const kIntercept = "Intercept";
 
+const char* const kBlocksMimeType = "application/x-rf-forge-blocks";
 const char* const kOpenFilter = "RF project (*.rfproj *.rfsim)";
 const char* const kSaveFilter = "RF project (*.rfproj)";
 const char* const kStartupExample = ":/examples/01_lte_transmitter_linearity.rfproj";
@@ -92,6 +98,7 @@ MainWindow::MainWindow() {
     connect(properties_, &PropertyEditor::parameterChanged, this, &MainWindow::onParameterChanged);
     if (!loadProjectFile(kStartupExample, true)) newProject();
     updateTitle();
+    qApp->installEventFilter(this);
 }
 
 MainWindow::~MainWindow() {
@@ -101,6 +108,7 @@ MainWindow::~MainWindow() {
     }
     for (auto& [name, window] : displays_) delete window;  // top-level windows: no parent deletes them
     delete examples_;
+    delete sweep_;
 }
 
 // ---- UI construction --------------------------------------------------------
@@ -198,6 +206,7 @@ void MainWindow::createLayout() {
 
 void MainWindow::createActions() {
     auto* file = menuBar()->addMenu(tr("&File"));
+    auto* edit = menuBar()->addMenu(tr("&Edit"));
     viewMenu_ = menuBar()->addMenu(tr("&View"));
     auto* sim = menuBar()->addMenu(tr("&Simulation"));
     displaysMenu_ = menuBar()->addMenu(tr("&Displays"));
@@ -212,14 +221,14 @@ void MainWindow::createActions() {
         if (onToolbar) toolbar->addAction(a);
         return a;
     };
-    addAction(file, tr("&New project"), QKeySequence::New, &MainWindow::newProject, true);
-    addAction(file, tr("&Open project…"), QKeySequence::Open, &MainWindow::openProject, true);
-    addAction(file, tr("&Save project"), QKeySequence::Save, &MainWindow::saveProject, true);
+    addAction(file, tr("&New project"), QKeySequence::New, &MainWindow::newProject, true)->setIconText(tr("New"));
+    addAction(file, tr("&Open project…"), QKeySequence::Open, &MainWindow::openProject, true)->setIconText(tr("Open"));
+    addAction(file, tr("&Save project"), QKeySequence::Save, &MainWindow::saveProject, true)->setIconText(tr("Save"));
     file->addAction(tr("Save project &as…"), this, &MainWindow::saveProjectAs);
     file->addSeparator();
     addAction(file, tr("Export &PDF…"), QKeySequence(Qt::CTRL | Qt::Key_P), &MainWindow::exportPdf, true);
-    file->addSeparator();
-    file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
+    if (!platform::kIsWeb) file->addSeparator();
+    if (!platform::kIsWeb) file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
 
     // Shortcuts of the project tree's commands for the open cell.
     auto cellShortcut = [this](const QString& text, const QKeySequence& key, void (MainWindow::*slot)(int)) {
@@ -246,17 +255,23 @@ void MainWindow::createActions() {
     toolbar->addSeparator();
     runSpectrumAction_ = addAction(sim, tr("&Run spectrum (time domain)"), Qt::Key_F5, &MainWindow::runSimulation, true);
     runSpectrumAction_->setToolTip(tr("Run the time-domain simulation of this cell (F5)"));
-    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
-    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure for its Noise Figure Analyzers"));
+    QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure, intercept points)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
+    runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure and the intercept points for its Noise Figure Analyzers and Intercept Point Meters"));
     for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
+    QAction* sweep = addAction(sim, tr("&Parameter sweep…"), Qt::Key_F7, &MainWindow::showSweep, false);
+    sweep->setToolTip(tr("Plot a result against one parameter of a block (F7)"));
+    sweep->setShortcutContext(Qt::ApplicationShortcut);
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
+    runSpectrumAction_->setIconText(tr("Run spectrum"));  // short texts: the toolbar must fit in the window
+    runNetwork->setIconText(tr("Run network analysis"));
+    autoRunAction_->setIconText(tr("Auto re-run"));
     autoRunAction_->setCheckable(true);
     autoRunAction_->setChecked(true);
     autoRunAction_->setToolTip(tr("Repeat the last analysis (spectrum or S-parameters) whenever something changes"));
     toolbar->addAction(autoRunAction_);
     auto* displaysButton = new QToolButton;
     displaysButton->setText(tr("Displays"));
-    displaysButton->setToolTip(tr("Open, close or add spectrum, network and noise displays"));
+    displaysButton->setToolTip(tr("Open, close or add spectrum, network, noise and intercept displays"));
     displaysButton->setMenu(displaysMenu_);
     displaysButton->setPopupMode(QToolButton::InstantPopup);
     toolbar->addWidget(displaysButton);
@@ -277,25 +292,39 @@ void MainWindow::createActions() {
     toolbar->insertSeparator(runSpectrumAction_);
     help->addAction(tr("&About"), this, &MainWindow::about);
 
-    // Delete only acts while the schematic has focus, so it never steals the
-    // Delete key from a text field in the property editor.
-    auto* del = new QAction(tr("Delete"), this);
-    del->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
-    del->setShortcutContext(Qt::WidgetShortcut);
-    connect(del, &QAction::triggered, this, [this] {
+    checkpointTimer_ = new QTimer(this);
+    checkpointTimer_->setSingleShot(true);
+    checkpointTimer_->setInterval(400);
+    connect(checkpointTimer_, &QTimer::timeout, this, [this] {
+        if (QGuiApplication::mouseButtons() == Qt::NoButton) checkpoint();  // else the release starts the timer again
+    });
+
+    // These act only while the schematic has focus, so they never steal the keys of
+    // a text field in the property editor.
+    auto editAction = [&](const QString& text, const QList<QKeySequence>& keys, auto slot) {
+        auto* a = new QAction(text, this);
+        a->setShortcuts(keys);
+        a->setShortcutContext(Qt::WidgetShortcut);
+        connect(a, &QAction::triggered, this, slot);
+        view_->addAction(a);
+        edit->addAction(a);
+        return a;
+    };
+    QAction* undoAction = editAction(tr("&Undo"), QKeySequence::keyBindings(QKeySequence::Undo), &MainWindow::undo);
+    editAction(tr("&Redo"), QKeySequence::keyBindings(QKeySequence::Redo) << QKeySequence(Qt::CTRL | Qt::Key_Y), &MainWindow::redo);
+    edit->addSeparator();
+    editAction(tr("Cu&t"), QKeySequence::keyBindings(QKeySequence::Cut), &MainWindow::cut);
+    editAction(tr("&Copy"), QKeySequence::keyBindings(QKeySequence::Copy), &MainWindow::copy);
+    editAction(tr("&Paste"), QKeySequence::keyBindings(QKeySequence::Paste), &MainWindow::paste);
+    QAction* del = editAction(tr("Delete"), {QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)}, [this] {
         if (SchematicScene* scene = currentScene()) scene->deleteSelection();
     });
-    view_->addAction(del);
-    toolbar->addAction(del);
-
-    auto* paste = new QAction(tr("Paste image"), this);
-    paste->setShortcut(QKeySequence::Paste);
-    paste->setShortcutContext(Qt::WidgetShortcut);
-    connect(paste, &QAction::triggered, this, [this] {
-        const QPoint mouse = view_->viewport()->mapFromGlobal(QCursor::pos());
-        pasteImage(view_->viewport()->rect().contains(mouse) ? view_->mapToScene(mouse) : viewCentre());
+    edit->addSeparator();
+    editAction(tr("Select &all"), QKeySequence::keyBindings(QKeySequence::SelectAll), [this] {
+        if (SchematicScene* scene = currentScene()) scene->selectAll();
     });
-    view_->addAction(paste);
+    toolbar->addAction(undoAction);
+    toolbar->addAction(del);
 
     rotateAction_ = new QAction(tr("Rotate"), this);
     rotateAction_->setShortcut(Qt::Key_R);
@@ -309,6 +338,23 @@ void MainWindow::createActions() {
 
     // Analyzer settings (apply to every scope).
     toolbar->addSeparator();
+    toolbar->addWidget(new QLabel(tr(" Bandwidth ")));
+    bandwidthBox_ = new QDoubleSpinBox;
+    bandwidthBox_->setObjectName("simulatedBandwidth");
+    bandwidthBox_->setRange(0.0, 100000.0);
+    bandwidthBox_->setDecimals(1);
+    bandwidthBox_->setSuffix(tr(" MHz"));
+    bandwidthBox_->setSpecialValueText(tr("Automatic"));
+    bandwidthBox_->setKeyboardTracking(false);
+    bandwidthBox_->setStepType(QAbstractSpinBox::AdaptiveDecimalStepType);
+    bandwidthBox_->setToolTip(tr("Simulated bandwidth of this schematic. Automatic: each source has a window just wide enough for its signal.\n"
+                                 "With a value, the sources share a window of that width, and it is filled with thermal noise."));
+    toolbar->addWidget(bandwidthBox_);
+    connect(bandwidthBox_, &QDoubleSpinBox::valueChanged, this, [this](double mhz) {
+        if (!shownCell_) return;
+        shownCell_->circuit.setSimulatedBandwidthHz(mhz * 1e6);
+        scheduleRerun();
+    });
     toolbar->addWidget(new QLabel(tr(" FFT size ")));
     fftSizeCombo_ = new QComboBox;
     for (int n = 1024; n <= 262144; n *= 2) fftSizeCombo_->addItem(QString::number(n), n);
@@ -376,6 +422,7 @@ void MainWindow::destroyCellViews() {
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
     shownCell_ = nullptr;
+    if (sweep_) sweep_->setCell(nullptr);
     while (!displays_.empty()) removeDisplay(displays_.begin()->first);
     cascadePanel_->setResults({});
     for (CellView& v : views_) {
@@ -394,7 +441,10 @@ void MainWindow::rebuildCellViews(int selectIndex) {
     selectCell(selectIndex);
 }
 
-void MainWindow::refreshTree() { tree_->setProject(project_, currentCell_); }
+void MainWindow::refreshTree() {
+    tree_->setProject(project_, currentCell_);
+    if (sweep_) sweep_->setCell(shownCell_);  // blocks may have come, gone or changed their names
+}
 
 void MainWindow::selectCell(int index) {
     if (index == currentCell_) return;
@@ -424,6 +474,7 @@ void MainWindow::showCell(int index) {
     properties_->setBlock(nullptr);
     storeDisplays();  // of the cell shown until now
     shownCell_ = nullptr;
+    if (sweep_) sweep_->setCell(nullptr);
     if (index < 0 || index >= static_cast<int>(views_.size())) {
         view_->setScene(nullptr);
         return;
@@ -435,8 +486,14 @@ void MainWindow::showCell(int index) {
     ribbon_->setLevel(level);
     runSpectrumAction_->setEnabled(level == CellLevel::System);  // a circuit has S-parameters only
     rotateAction_->setEnabled(level == CellLevel::Circuit);
+    bandwidthBox_->setEnabled(level == CellLevel::System);
+    {
+        const QSignalBlocker blocker(bandwidthBox_);
+        bandwidthBox_->setValue(v.scene->circuit().simulatedBandwidthHz() / 1e6);
+    }
     logView_->setPlainText(v.log);
     shownCell_ = &project_.cell(index);
+    if (sweep_) sweep_->setCell(shownCell_);
     for (auto& [name, window] : displays_) window->setState(shownCell_->displays.value(name).toObject());
     updateDisplays();
     updateDisplayTitles();
@@ -512,6 +569,7 @@ void MainWindow::deleteCell(int i) {
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
     shownCell_ = nullptr;
+    if (sweep_) sweep_->setCell(nullptr);
     currentCell_ = -1;
     if (project_.cell(i).circuit.level() == CellLevel::Circuit) ++circuitRevision_;
     CellView& v = views_[static_cast<std::size_t>(i)];
@@ -548,6 +606,14 @@ void MainWindow::simulateCell(CellView& v) {
     v.result = rf::runSimulation(v.scene->circuit());
     v.circuitRevision = circuitRevision_;
     computeSpectra(v);
+    v.evm.clear();
+    for (const auto& block : v.scene->circuit().blocks()) {
+        const auto* scope = dynamic_cast<const ScopeBlock*>(block.get());
+        const Signal* signal = scope && scope->measuresEvm() ? signalInto(v, scope->id()) : nullptr;
+        if (!signal) continue;
+        v.evm[scope->id()] = measureScopeEvm(v.scene->circuit(), scope->id(), *signal);
+        v.result.log << scope->name() + ": " + v.evm[scope->id()].message;
+    }
     v.log = v.result.log.join('\n');
 }
 
@@ -576,24 +642,48 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     v->network = rf::runNetworkAnalysis(v->scene->circuit());
     v->noise = rf::runNoiseAnalysis(v->scene->circuit());
+    v->intercepts = rf::runInterceptAnalysis(v->scene->circuit());
+    showReadings(*v);
     v->circuitRevision = circuitRevision_;
     QApplication::restoreOverrideCursor();
     v->lastRun = RunKind::Network;
 
-    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log).join('\n');
+    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log + v->intercepts.log).join('\n');
     logView_->setPlainText(v->log);
     updateDisplays();
-    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty();
+    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty() || !v->intercepts.results.empty();
     if (interactive) {
         if (!done) {  // the log says why
             logDock_->show();
             logDock_->raise();
         }
+        if (!v->intercepts.results.empty()) openDisplaysWithTraces(kIntercept);
         if (!v->noise.sweeps.empty()) openDisplaysWithTraces(kNoise);
         if (!v->network.sweeps.empty()) openDisplaysWithTraces(kNetwork);
     }
     statusBar()->showMessage(!done ? tr("No result: see the Log window")
                                    : (interactive ? tr("Network analysis finished") : tr("Network analysis updated automatically")), 4000);
+}
+
+void MainWindow::showReadings(CellView& v) {
+    const std::vector<InterceptResult>& results = v.intercepts.results;
+    bool changed = false;
+    for (const auto& block : v.scene->circuit().blocks()) {
+        auto* meter = dynamic_cast<InterceptMeterBlock*>(block.get());
+        if (!meter) continue;
+        const auto it = std::find_if(results.begin(), results.end(), [&](const InterceptResult& r) { return r.meterId == meter->id(); });
+        const QString reading = it != results.end() ? it->reading() : QString();
+        changed = changed || reading != meter->reading();
+        meter->setReading(reading);
+    }
+    if (changed) v.scene->refreshBlocks();
+}
+
+void MainWindow::clearReadings(CellView& v) {
+    if (v.intercepts.results.empty()) return;
+    v.intercepts = {};
+    showReadings(v);
+    updateDisplays();
 }
 
 void MainWindow::recomputeSpectra() {
@@ -615,11 +705,11 @@ std::set<QString> MainWindow::displayNames() {
     if (v->scene->circuit().level() == CellLevel::Circuit) names.erase(QString(kSpectrum) + " 1");
     for (const auto& block : v->scene->circuit().blocks()) {
         if (const auto* scope = dynamic_cast<const ScopeBlock*>(block.get())) names.insert(scope->displayName());
-        else if (block->isTwoPortInstrument()) names.insert(block->text("display"));
+        else if (block->isTwoPortInstrument() && block->hasParameter("display")) names.insert(block->text("display"));
     }
     for (auto it = shownCell_->displays.constBegin(); it != shownCell_->displays.constEnd(); ++it) {
         const QJsonObject state = it.value().toObject();
-        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork) || it.key().startsWith(kNoise);
+        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork) || it.key().startsWith(kNoise) || it.key().startsWith(kIntercept);
         const bool live = displays_.count(it.key());  // then the window knows better than the stored state
         if (known && (state["added"].toBool() || (!live && hasOwnTraces(state)))) names.insert(it.key());
     }
@@ -634,6 +724,7 @@ std::unique_ptr<InstrumentDisplay> MainWindow::createDisplay(const QString& name
     std::unique_ptr<InstrumentDisplay> window;
     if (name.startsWith(kNetwork)) window = std::make_unique<SParamView>();
     else if (name.startsWith(kNoise)) window = std::make_unique<NoiseView>();
+    else if (name.startsWith(kIntercept)) window = std::make_unique<InterceptView>();
     else window = std::make_unique<SpectrumDisplay>(project_.settings.value("rangeDb").toDouble(100));
     window->setObjectName(name);
     window->setState(cell.displays.value(name).toObject());
@@ -709,7 +800,7 @@ void MainWindow::pasteImage(const QPointF& position) {
         else pasted = add(reader.read()) || pasted;
     }
     if (!pasted && clipboard->hasImage()) pasted = add(qvariant_cast<QImage>(clipboard->imageData()));
-    if (!pasted) statusBar()->showMessage(tr("The clipboard has no image"), 4000);
+    if (!pasted) statusBar()->showMessage(tr("The clipboard has nothing that can be pasted here"), 4000);
 }
 
 void MainWindow::showNoteMenu(int noteId, const QPoint& screenPos) {
@@ -747,6 +838,7 @@ InstrumentDisplay* MainWindow::display(const QString& name) {
     const auto it = displays_.find(name);
     if (it != displays_.end()) return it->second;
     InstrumentDisplay* window = (shownCell_ ? createDisplay(name, *shownCell_) : createDisplay(name, {})).release();
+    platform::setUpWindow(window, this);
     if (displayGeometry_.count(name)) window->restoreGeometry(displayGeometry_[name]);
     // Graphs on the sheet follow the display.
     auto redraw = [this, name] {
@@ -854,6 +946,7 @@ void MainWindow::populateDisplaysMenu() {
     displaysMenu_->addAction(tr("New &network display"), this, [this] { addDisplay(kNetwork); });
     if (scene && scene->circuit().level() == CellLevel::System) {
         displaysMenu_->addAction(tr("New n&oise figure display"), this, [this] { addDisplay(kNoise); });
+        displaysMenu_->addAction(tr("New &intercept display"), this, [this] { addDisplay(kIntercept); });
     }
     displaysMenu_->addSeparator();
     displaysMenu_->addAction(tr("&Bring all to front"), this, [this] {
@@ -897,6 +990,13 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
             if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
         }
         noise->setSources(sources);
+    } else if (auto* intercept = qobject_cast<InterceptView*>(&window)) {
+        std::vector<InterceptView::Source> sources;
+        for (const InterceptResult& result : v.intercepts.results) {
+            const Block* meter = circuit.block(result.meterId);
+            if (meter) sources.push_back({result, meter->text("display") == name});
+        }
+        intercept->setSources(sources);
     } else if (auto* spectrum = qobject_cast<SpectrumDisplay*>(&window)) {
         QVector<SpectrumDisplay::Source> sources;
         for (const auto& block : circuit.blocks()) {
@@ -916,7 +1016,14 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
                     source.trace.bands.append({c.centerHz - c.bandwidthHz / 2.0, c.centerHz + c.bandwidthHz / 2.0,
                                                c.isMain, c.isMain ? QString("CH") : c.label});
                 }
-                source.measurements.append({block->name(), source.trace.color, m});
+                const auto evm = v.evm.find(block->id());
+                const bool hasEvm = scope->measuresEvm() && evm != v.evm.end() && evm->second.valid;
+                const QString value = hasEvm ? QString("%1 %").arg(100.0 * evm->second.result.evm, 0, 'f', 2) : QString();
+                source.measurements.append({block->name(), source.trace.color, m, value});
+                if (hasEvm) {
+                    source.constellation.append({QString("%1: EVM %2").arg(block->name(), value), source.trace.color,
+                                                 evm->second.result.points, evm->second.result.qamOrder, evm->second.result.evm});
+                }
             }
             sources.append(source);
         }
@@ -930,6 +1037,7 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
 void MainWindow::scheduleRerun() {
     CellView* v = currentView();
     if (!v || v->lastRun == RunKind::None) return;
+    if (v->lastRun != RunKind::Network || !autoRunAction_->isChecked()) clearReadings(*v);
     if (!autoRunAction_->isChecked()) {
         statusBar()->showMessage(tr("Circuit changed - press F5 (spectrum) or F6 (network) to re-run"));
         return;
@@ -962,23 +1070,28 @@ void MainWindow::onParameterChanged(const QString& key) {
     // These only change how results are shown or measured, not the simulated signals.
     static const QSet<QString> presentationOnly = {"name", "display", "visible", "channelPreset", "channelOffsetMHz", "adjCount",
                                                     "channelBwMHz", "adjSpacingMHz", "adjBwMHz", "channelReference"};
-    if (!presentationOnly.contains(key)) scheduleRerun();
+    const auto* scope = dynamic_cast<const ScopeBlock*>(properties_->block());
+    const bool movesEvm = scope && scope->measuresEvm() && (key == "channelPreset" || key == "channelOffsetMHz" || key == "channelReference");
+    if (!presentationOnly.contains(key) || movesEvm) scheduleRerun();
 }
 
 // ---- Project files --------------------------------------------------------------
 
 void MainWindow::updateTitle() {
-    setWindowTitle(QString("RF-Forge - %1%2")
-                       .arg(project_.name(), currentFile_.isEmpty() ? QString() : " [" + currentFile_ + "]"));
+    setWindowTitle(QString("RF-Forge - %1%2[*]")
+                       .arg(project_.name(), platform::kIsWeb || currentFile_.isEmpty() ? QString() : " (" + currentFile_ + ")"));
+    setWindowModified(current_ != saved_);
+    platform::setUnsavedChanges(current_ != saved_);
 }
 
 void MainWindow::newProject() {
+    if (!mayDiscardChanges()) return;
     destroyCellViews();
     project_ = Project();
     project_.addCell("Cell 1");
     currentFile_.clear();
     rebuildCellViews(0);
-    updateTitle();
+    resetHistory();
 }
 
 /// Loads a project from a file or from the embedded resources.
@@ -1014,19 +1127,19 @@ bool MainWindow::loadProjectFile(const QString& path, bool isExample) {
     }
     currentFile_ = (!isExample && path.endsWith(".rfproj")) ? path : QString();  // examples and legacy files are saved as new projects
     rebuildCellViews(0);
-    updateTitle();
+    resetHistory();
     return true;
 }
 
 void MainWindow::openProject() {
-    const QString path = QFileDialog::getOpenFileName(this, tr("Open project"), {}, kOpenFilter);
-    if (!path.isEmpty()) loadProjectFile(path, false);
+    if (!mayDiscardChanges()) return;
+    platform::openFile(this, tr("Open project"), kOpenFilter, [this](const QString& path) { loadProjectFile(path, false); });
 }
 
 bool MainWindow::saveProject() { return currentFile_.isEmpty() ? saveProjectAs() : saveTo(currentFile_); }
 
 bool MainWindow::saveProjectAs() {
-    QString path = QFileDialog::getSaveFileName(this, tr("Save project"), project_.name() + ".rfproj", kSaveFilter);
+    QString path = platform::pathToSave(this, tr("Save project"), project_.name() + ".rfproj", kSaveFilter);
     if (path.isEmpty()) return false;
     if (!path.endsWith(".rfproj")) path += ".rfproj";
     project_.setName(QFileInfo(path).baseName());
@@ -1039,6 +1152,7 @@ bool MainWindow::saveTo(const QString& path) {
         QMessageBox::warning(this, tr("Save"), tr("Cannot write %1").arg(path));
         return false;
     }
+    checkpoint();
     storeDisplays();
     for (const auto& [name, window] : displays_) displayGeometry_[name] = window->saveGeometry();
     QJsonObject windows;
@@ -1046,12 +1160,171 @@ bool MainWindow::saveTo(const QString& path) {
     project_.settings["fftSize"] = fftSizeCombo_->currentData().toInt();  // "rangeDb" (default range) is kept as loaded
     project_.settings["displayWindows"] = windows;
     file.write(QJsonDocument(project_.toJson()).toJson());
+    file.close();
+    platform::finishSaving(path);
     currentFile_ = path;
+    saved_ = current_;
     Block::setDataDirectory(QFileInfo(path).absolutePath());
     refreshTree();  // the project may have a new name
     updateTitle();
-    statusBar()->showMessage(tr("Saved %1").arg(path), 3000);
+    statusBar()->showMessage(tr("Saved %1").arg(platform::kIsWeb ? QFileInfo(path).fileName() : path), 3000);
     return true;
+}
+
+// ---- Undo and unsaved changes ------------------------------------------------------
+
+QJsonArray MainWindow::snapshot() const {
+    QJsonArray cells;
+    for (int i = 0; i < project_.cellCount(); ++i) {
+        QJsonObject cell = project_.cell(i).toJson();
+        cell.remove("displays");
+        cells.append(cell);
+    }
+    return cells;
+}
+
+void MainWindow::checkpoint() {
+    checkpointTimer_->stop();
+    const QJsonArray now = snapshot();
+    if (now == current_) return;
+    undo_.push_back(current_);
+    if (undo_.size() > 100) undo_.erase(undo_.begin());
+    redo_.clear();
+    current_ = now;
+    updateTitle();
+}
+
+void MainWindow::resetHistory() {
+    if (checkpointTimer_) checkpointTimer_->stop();
+    undo_.clear();
+    redo_.clear();
+    current_ = saved_ = snapshot();
+    updateTitle();
+}
+
+bool MainWindow::hasUnsavedChanges() {
+    checkpoint();
+    return current_ != saved_;
+}
+
+/// Every edit ends with the release of a button or a key, whatever widget or dialog it was made in.
+bool MainWindow::eventFilter(QObject* object, QEvent* event) {
+    if (event->type() == QEvent::MouseButtonRelease || event->type() == QEvent::KeyRelease || event->type() == QEvent::Wheel) checkpointTimer_->start();
+    // Some browsers hand over the contents of the clipboard after Ctrl+V without the key press that runs the shortcut.
+    if (platform::kIsWeb && object == view_ && event->type() == QEvent::KeyRelease) {
+        const auto* key = static_cast<QKeyEvent*>(event);
+        if (key->key() == Qt::Key_V && key->modifiers() == Qt::ControlModifier && (!lastPaste_.isValid() || lastPaste_.elapsed() > 1000)) paste();
+    }
+    return QMainWindow::eventFilter(object, event);
+}
+
+void MainWindow::undo() {
+    checkpoint();
+    stepHistory(undo_, redo_);
+}
+
+void MainWindow::redo() {
+    checkpoint();
+    stepHistory(redo_, undo_);
+}
+
+void MainWindow::stepHistory(std::vector<QJsonArray>& from, std::vector<QJsonArray>& to) {
+    if (from.empty()) return;
+    const QJsonArray target = from.back();
+    from.pop_back();
+    to.push_back(current_);
+    restore(target);
+    current_ = snapshot();
+    updateTitle();
+}
+
+void MainWindow::restore(const QJsonArray& cells) {
+    storeDisplays();
+    auto level = [](const QJsonValue& cell) { return cell["circuit"]["level"].toString() == "circuit" ? CellLevel::Circuit : CellLevel::System; };
+    std::vector<int> changed;
+    bool sameCells = cells.size() == project_.cellCount();
+    for (int i = 0; sameCells && i < cells.size(); ++i) {
+        sameCells = level(cells[i]) == project_.cell(i).circuit.level();
+        if (cells[i] != current_[i]) changed.push_back(i);
+    }
+    ++circuitRevision_;
+    if (!sameCells) {  // a cell was added or deleted
+        std::map<QString, QJsonObject> displays;
+        for (int i = 0; i < project_.cellCount(); ++i) displays[project_.cell(i).name] = project_.cell(i).displays;
+        QJsonObject root = project_.toJson();
+        root["cells"] = cells;
+        Project restored;
+        if (!restored.fromJson(root, nullptr)) return;
+        for (int i = 0; i < restored.cellCount(); ++i) restored.cell(i).displays = displays[restored.cell(i).name];
+        const int open = std::clamp(currentCell_, 0, restored.cellCount() - 1);
+        destroyCellViews();
+        project_ = std::move(restored);
+        rebuildCellViews(open);
+        return;
+    }
+    if (changed.empty()) return;
+
+    for (int i : changed) project_.cell(i).name = cells[i]["name"].toString();
+    for (const CellLevel turn : {CellLevel::Circuit, CellLevel::System}) {  // circuit-level cells define the ports of the blocks that use them
+        for (int i : changed) {
+            if (level(cells[i]) != turn) continue;
+            CellView& v = views_[static_cast<std::size_t>(i)];
+            v.scene->restore(cells[i].toObject());
+            v.result = {};  // its signals belong to wires that were made anew
+        }
+    }
+    refreshTree();
+    if (std::find(changed.begin(), changed.end(), currentCell_) == changed.end()) return selectCell(changed.front());  // show what changed
+    const QSignalBlocker blocker(bandwidthBox_);
+    bandwidthBox_->setValue(currentScene()->circuit().simulatedBandwidthHz() / 1e6);
+    updateDisplays();
+    updateDisplayTitles();
+    scheduleRerun();
+}
+
+bool MainWindow::mayDiscardChanges() {
+    if (!hasUnsavedChanges()) return true;
+    const auto answer = QMessageBox::question(this, tr("Unsaved changes"), tr("Save the changes to \"%1\"?").arg(project_.name()),
+                                              QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
+    return answer == QMessageBox::Discard || (answer == QMessageBox::Save && saveProject());
+}
+
+void MainWindow::closeEvent(QCloseEvent* event) {
+    event->setAccepted(mayDiscardChanges());
+}
+
+// ---- Copy and paste ------------------------------------------------------------------
+
+void MainWindow::copy() {
+    const QByteArray copied = currentScene() ? currentScene()->copySelection() : QByteArray();
+    if (copied.isEmpty()) return;
+    auto* data = new QMimeData;
+    data->setData(kBlocksMimeType, copied);
+    if (platform::kIsWeb) {  // browsers pass on only text and images, and report no paste if there is neither
+        copied_ = copied;
+        data->setText(tr("RF-Forge blocks"));
+    }
+    QGuiApplication::clipboard()->setMimeData(data);
+}
+
+void MainWindow::cut() {
+    copy();
+    if (SchematicScene* scene = currentScene()) scene->deleteSelection();
+}
+
+void MainWindow::paste() {
+    SchematicScene* scene = currentScene();
+    if (!scene) return;
+    lastPaste_.start();
+    const QPoint mouse = view_->viewport()->mapFromGlobal(QCursor::pos());
+    const QPointF position = view_->viewport()->rect().contains(mouse) ? view_->mapToScene(mouse) : viewCentre();
+    const QMimeData* clipboard = QGuiApplication::clipboard()->mimeData();
+    QByteArray copied = clipboard ? clipboard->data(kBlocksMimeType) : QByteArray();
+    if (copied.isEmpty() && !(clipboard && clipboard->hasImage())) copied = copied_;
+    if (copied.isEmpty()) return pasteImage(position);
+    if (!scene->paste(copied, position)) {
+        statusBar()->showMessage(tr("These blocks belong to the other type of cell (system or circuit level)"), 4000);
+    }
 }
 
 // ---- PDF --------------------------------------------------------------------------
@@ -1059,12 +1332,14 @@ bool MainWindow::saveTo(const QString& path) {
 bool MainWindow::openProjectFile(const QString& path) { return loadProjectFile(path, path.startsWith(":/")); }
 
 void MainWindow::exportPdf() {
-    QString path = QFileDialog::getSaveFileName(this, tr("Export PDF"), project_.name() + ".pdf", "PDF (*.pdf)");
+    QString path = platform::pathToSave(this, tr("Export PDF"), project_.name() + ".pdf", "PDF (*.pdf)");
     if (path.isEmpty()) return;
     if (!path.endsWith(".pdf", Qt::CaseInsensitive)) path += ".pdf";
     QString error;
-    if (exportPdfTo(path, &error)) statusBar()->showMessage(tr("Sheets printed to %1").arg(path), 6000);
-    else QMessageBox::warning(this, tr("Export PDF"), error);
+    if (exportPdfTo(path, &error)) {
+        platform::finishSaving(path);
+        statusBar()->showMessage(tr("Sheets printed to %1").arg(platform::kIsWeb ? QFileInfo(path).fileName() : path), 6000);
+    } else QMessageBox::warning(this, tr("Export PDF"), error);
 }
 
 bool MainWindow::exportPdfTo(const QString& path, QString* error) {
@@ -1087,6 +1362,10 @@ bool MainWindow::exportPdfTo(const QString& path, QString* error) {
         if (has(Block::Kind::Scope) && (v.spectra.empty() || outdated)) simulateCell(v);
         if (has(Block::Kind::Analyzer) && (v.network.sweeps.empty() || outdated)) v.network = rf::runNetworkAnalysis(circuit);
         if (has(Block::Kind::NoiseAnalyzer) && (v.noise.sweeps.empty() || outdated)) v.noise = rf::runNoiseAnalysis(circuit);
+        if (has(Block::Kind::InterceptMeter) && (v.intercepts.results.empty() || outdated)) {
+            v.intercepts = rf::runInterceptAnalysis(circuit);
+            showReadings(v);
+        }
     }
     storeDisplays();  // graphs on the sheets of all cells are drawn with these settings
     updateDisplays();
@@ -1113,13 +1392,28 @@ bool MainWindow::exportPdfTo(const QString& path, QString* error) {
     return true;
 }
 
+// ---- Parameter sweep ------------------------------------------------------------------
+
+void MainWindow::showSweep() {
+    if (!sweep_) {
+        sweep_ = new SweepWindow;
+        platform::setUpWindow(sweep_, this);
+    }
+    sweep_->setFftSize(static_cast<std::size_t>(fftSizeCombo_->currentData().toInt()));
+    sweep_->setCell(shownCell_);
+    sweep_->show();
+    sweep_->raise();
+    sweep_->activateWindow();
+}
+
 // ---- Help ----------------------------------------------------------------------------
 
 void MainWindow::showExamples() {
     if (!examples_) {
         examples_ = new ExampleBrowser;
+        platform::setUpWindow(examples_, this, /*large=*/true);
         connect(examples_, &ExampleBrowser::openRequested, this, [this](const QString& example, int cell) {
-            if (!loadProjectFile(":/examples/" + example + ".rfproj", true)) return;
+            if (!mayDiscardChanges() || !loadProjectFile(":/examples/" + example + ".rfproj", true)) return;
             if (cell < project_.cellCount()) selectCell(cell);
             raise();
             activateWindow();
@@ -1132,20 +1426,7 @@ void MainWindow::showExamples() {
 }
 
 void MainWindow::openDocumentation(const QString& page) {
-    const QString file = "/docs/html/" + page;
-    const QString appDir = QCoreApplication::applicationDirPath();
-    const QStringList candidates = {
-#ifdef RFSIM_SOURCE_DIR
-        QString(RFSIM_SOURCE_DIR) + file,
-#endif
-        appDir + "/.." + file, appDir + file, appDir + "/../.." + file,
-        QDir::currentPath() + file};
-    for (const QString& path : candidates) {
-        if (QFileInfo::exists(path)) {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath()));
-            return;
-        }
-    }
+    if (platform::openManual(page)) return;
     QMessageBox::information(this, tr("Documentation"), tr("The HTML documentation (docs/html/%1) was not found next to the program.").arg(page));
 }
 

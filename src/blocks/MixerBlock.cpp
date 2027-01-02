@@ -16,6 +16,8 @@ MixerBlock::MixerBlock(int id) : Block(id) {
     addParameter(Parameter::number("noiseFigureDb", "Noise figure", "dB", 7.5, 0.0, 40.0));
     addParameter(Parameter::number("ip1dBDbm", "Input P1dB", "dBm", 0.0, -40.0, 60.0));
     addParameter(Parameter::number("iip3Dbm", "Input IP3", "dBm", 10.0, -40.0, 80.0));
+    addParameter(Parameter::number("phaseNoiseDbcHz", "LO phase noise at 1 MHz offset (-200: none)", "dBc/Hz", -200.0, -200.0, -60.0));
+    addParameter(Parameter::number("loopBandwidthKHz", "LO loop bandwidth", "kHz", 100.0, 0.1, 10000.0));
     // Network analyzer only:
     addParameter(Parameter::number("rfReturnLossDb", "RF port return loss", "dB", 12.0, 0.0, 40.0));
     addParameter(Parameter::number("ifReturnLossDb", "IF port return loss", "dB", 12.0, 0.0, 40.0));
@@ -109,11 +111,17 @@ Signal MixerBlock::process(const Signal* input, QStringList& log) const {
     // Input-referred datasheet numbers -> output-referred model; OIP2 effectively off.
     const AmplifierModel model({gainDb, number("ip1dBDbm") + gainDb - 1.0, number("iip3Dbm") + gainDb, 200.0});
 
+    std::vector<double> jitter;  // phase noise of the LO
+    if (const PhaseNoise noise = phaseNoise(); noise.isOn() && in->phaseNoiseEnabled) {
+        jitter = noise.generate(in->samples.size(), in->sampleRateHz, 7919u * static_cast<unsigned>(id()) + 53u);
+        log << QString("LO phase error %1 degrees rms").arg(noise.rmsRadians() * 180.0 / kPi, 0, 'f', 2);
+    }
+
     Signal out = *in;
     if (in->isReal) {
         const double step = number("loMHz") * 1e6 / in->sampleRateHz;
         for (std::size_t n = 0; n < out.samples.size(); ++n) {
-            const double phase = 2.0 * kPi * std::fmod(step * static_cast<double>(n), 1.0);
+            const double phase = 2.0 * kPi * std::fmod(step * static_cast<double>(n), 1.0) + (jitter.empty() ? 0.0 : jitter[n]);
             out.samples[n] = Sample(model.amplifyReal(in->samples[n].real()) * 2.0 * std::cos(phase), 0.0);
         }
         log << "note: real-passband mixer: sum and difference products both appear; filter the unwanted one";
@@ -122,6 +130,7 @@ Signal MixerBlock::process(const Signal* input, QStringList& log) const {
 
     // The RF port is nonlinear: it acts on everything inside the window, wanted signal and interferers alike.
     for (std::size_t n = 0; n < out.samples.size(); ++n) out.samples[n] = model.amplify(in->samples[n]);
+    for (std::size_t n = 0; n < jitter.size(); ++n) out.samples[n] *= std::polar(1.0, -jitter[n]);  // before the spectrum is folded or mirrored
 
     const double lo = number("loMHz") * 1e6;
     const bool windowContainsLo = lo > in->centerFreqHz - in->sampleRateHz / 2.0 && lo < in->centerFreqHz + in->sampleRateHz / 2.0;

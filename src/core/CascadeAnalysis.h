@@ -37,6 +37,7 @@ struct CascadeStage {
 
 /// \brief Budget of the path from a Source to one Scope.
 struct CascadeResult {
+    int scopeId = 0;
     QString scopeName;
     QString sourceName;
     std::vector<CascadeStage> stages;

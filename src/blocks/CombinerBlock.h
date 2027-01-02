@@ -11,6 +11,9 @@
 /// centre frequencies and lengths (e.g. several LTE carriers of a band): they
 /// are resampled onto a common window that covers all of them (see
 /// resampleAndShift()). Real and complex signals cannot be mixed.
+///
+/// If an input carries thermal noise, the output has the noise floor of a passive
+/// part at 290 K over the whole common window (see addMissingNoise()).
 
 #include "core/Block.h"
 
@@ -34,6 +37,7 @@ protected:
 
 private:
     double transmission() const;
+    void addMissingNoise(Signal& out, const std::vector<const Signal*>& inputs) const;
 };
 
 }  // namespace rf

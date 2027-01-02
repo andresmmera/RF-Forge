@@ -68,6 +68,13 @@ public:
     /// \brief Joins two ports, in any order. Returns false if the topology rules forbid it.
     bool joinPins(const Pin& a, const Pin& b);
     void deleteSelection();
+    void selectAll();
+    /// \brief The selected blocks with the wires between them, graphs, text blocks and images, as JSON. Empty: nothing selected.
+    QByteArray copySelection() const;
+    /// \brief Adds what copySelection() returned, centred at a position, and selects it. False if nothing fits this cell.
+    bool paste(const QByteArray& copied, const QPointF& position);
+    /// \brief Replaces the contents of the cell except its name and display settings (undo). Keeps the selection.
+    void restore(const QJsonObject& cell);
     /// \brief Turns the selected component symbols by 90 degrees.
     void rotateSelection();
     /// \brief Selects one block and scrolls to it.

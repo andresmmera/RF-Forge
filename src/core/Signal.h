@@ -34,6 +34,9 @@ struct Signal {
     /// figure, so noise floors, SNR and sensitivity come out right.
     bool noiseEnabled = false;
 
+    /// Whether mixers add the phase noise of their LO. Off for the measurement of intercept points.
+    bool phaseNoiseEnabled = true;
+
     /// Mean of |x|^2 in watts.
     double averagePowerWatts() const {
         if (samples.empty()) return 0.0;

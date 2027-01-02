@@ -47,6 +47,7 @@ std::vector<CascadeResult> analyzeCascades(const Circuit& circuit) {
         if (!source) continue;
 
         CascadeResult r;
+        r.scopeId = scope->id();
         r.scopeName = scope->name();
         r.sourceName = source->name();
 

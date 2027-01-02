@@ -15,6 +15,7 @@
 #include "blocks/LineBlock.h"
 #include "blocks/MixerBlock.h"
 #include "blocks/NetworkAnalyzerBlock.h"
+#include "blocks/InterceptMeterBlock.h"
 #include "blocks/NoiseFigureAnalyzerBlock.h"
 #include "blocks/PathLossBlock.h"
 #include "blocks/QuadratureMixerBlock.h"
@@ -86,6 +87,8 @@ const std::vector<Entry>& registry() {
           "Network analyzer: S-parameters of the device between its two ports"}, &makeBlock<NetworkAnalyzerBlock>},
         {{NoiseFigureAnalyzerBlock::kTypeName, Block::Kind::NoiseAnalyzer, "Instruments", "Analyzers",
           "Noise figure analyzer: noise figure and gain of the device between its two ports"}, &makeBlock<NoiseFigureAnalyzerBlock>},
+        {{InterceptMeterBlock::kTypeName, Block::Kind::InterceptMeter, "Instruments", "Analyzers",
+          "Intercept point meter: OIP2, OIP3, OIP5 and OIP7 of the device between its two ports, with two tones"}, &makeBlock<InterceptMeterBlock>},
 
         {{CellBlock::kTypeName, Block::Kind::Cell, "Cells", "Hierarchy",
           "Uses a circuit-level cell of this project: port 1 is the input, the other ports are outputs"}, &makeBlock<CellBlock>},

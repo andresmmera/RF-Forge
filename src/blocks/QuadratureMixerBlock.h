@@ -27,6 +27,7 @@
 /// 1/f noise and LO phase noise are not modelled.
 
 #include "core/Block.h"
+#include "dsp/PhaseNoise.h"
 
 namespace rf {
 
@@ -51,6 +52,9 @@ public:
 
 protected:
     TwoPort modelTwoPort(double freqHz) const override;
+
+private:
+    PhaseNoise phaseNoise() const { return {number("phaseNoiseDbcHz"), number("loopBandwidthKHz") * 1e3}; }
 };
 
 }  // namespace rf

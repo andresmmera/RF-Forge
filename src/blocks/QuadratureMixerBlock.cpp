@@ -19,6 +19,8 @@ QuadratureMixerBlock::QuadratureMixerBlock(int id) : Block(id) {
     addParameter(Parameter::number("gainImbalanceDb", "I/Q gain imbalance", "dB", 0.3, -10.0, 10.0, 3));
     addParameter(Parameter::number("phaseImbalanceDeg", "I/Q phase imbalance", "deg", 2.0, -45.0, 45.0, 3));
     addParameter(Parameter::number("loLeakageDbm", "LO leakage at the RF input", "dBm", -70.0, -200.0, 30.0));
+    addParameter(Parameter::number("phaseNoiseDbcHz", "LO phase noise at 1 MHz offset (-200: none)", "dBc/Hz", -200.0, -200.0, -60.0));
+    addParameter(Parameter::number("loopBandwidthKHz", "LO loop bandwidth", "kHz", 100.0, 0.1, 10000.0));
     // Network analyzer only:
     addParameter(Parameter::number("rfReturnLossDb", "RF port return loss", "dB", 12.0, 0.0, 40.0));
     addParameter(Parameter::number("ifReturnLossDb", "I and Q port return loss", "dB", 12.0, 0.0, 40.0));
@@ -106,10 +108,16 @@ std::vector<Signal> QuadratureMixerBlock::processPorts(const std::vector<const S
     i.samples.resize(rf.samples.size());
     Signal q = i;
     const double step = lo / rf.sampleRateHz;  // real passband only
+    std::vector<double> jitter;  // phase noise of the LO
+    if (const PhaseNoise noise = phaseNoise(); noise.isOn() && rf.phaseNoiseEnabled) {
+        jitter = noise.generate(rf.samples.size(), rf.sampleRateHz, 7919u * static_cast<unsigned>(id()) + 53u);
+        log << QString("LO phase error %1 degrees rms").arg(noise.rmsRadians() * 180.0 / kPi, 0, 'f', 2);
+    }
     for (std::size_t n = 0; n < rf.samples.size(); ++n) {
         // v * 2 exp(-j w t) = sqrt(2) z + products at twice the LO
-        const Sample z = rf.isReal ? rf.samples[n].real() * std::polar(std::sqrt(2.0), -2.0 * kPi * std::fmod(step * static_cast<double>(n), 1.0))
+        Sample z = rf.isReal ? rf.samples[n].real() * std::polar(std::sqrt(2.0), -2.0 * kPi * std::fmod(step * static_cast<double>(n), 1.0))
                                    : rf.samples[n];
+        if (!jitter.empty()) z *= std::polar(1.0, -jitter[n]);  // the leakage mixes with the same LO, which cancels its phase noise
         i.samples[n] = std::sqrt(2.0) * ((z + leakage) * phaseI).real() + direct[n];
         q.samples[n] = std::sqrt(2.0) * ((z + leakage) * phaseQ).imag() + direct[n];
     }

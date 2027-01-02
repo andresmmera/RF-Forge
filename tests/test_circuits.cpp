@@ -212,7 +212,7 @@ static void testInSystem() {
     sys.circuit.connect(cell->id(), scope->id());
 
     auto outputPower = [&](const Circuit& circuit) {
-        const SimulationResult r = runSimulation(circuit);
+        const SimulationResult r = runSimulation(circuit, true);
         for (const QString& line : r.log) if (line.contains("ERROR")) std::printf("     %s\n", qPrintable(line));
         return r.connectionSignals.count(2) ? r.connectionSignals.at(2).averagePowerDbm() - r.connectionSignals.at(1).averagePowerDbm() : NAN;
     };
@@ -228,7 +228,7 @@ static void testInSystem() {
     n->setParameter("oip2Dbm", 40.0);
     check(cell->stageSpec(2e9).oip3Dbm == 10.0 && cell->stageSpec(2e9).op1dBDbm == 0.0, "Cascade budget uses the cell's OIP3 and OP1dB");
     src->setParameter("tonePowerDbm", -13.0);  // two tones of -13 dBm: -19 dBm out, IM3 at 3*(-19) - 2*10 = -77 dBm
-    const SimulationResult run = runSimulation(sys.circuit);
+    const SimulationResult run = runSimulation(sys.circuit, true);
     const Spectrum spectrum = computeSpectrum(run.connectionSignals.at(2), 16384);
     const double f0 = src->number("centerMHz") * 1e6, spacing = src->number("toneSpacingMHz") * 1e6;
     auto tone = [&](double f) { return bandPowerDbm(spectrum, f - 4 * spectrum.binWidthHz, f + 4 * spectrum.binWidthHz); };
@@ -250,7 +250,7 @@ static void testInSystem() {
     check(moved.usersOfCell(1).size() == 1, "Users of a cell are listed");
     moved.removeCell(1);
     check(throws([&] { moved.cell(0).circuit.block(cell->id())->stageSpec(1e9); }), "A missing cell is reported");
-    check(!runSimulation(moved.cell(0).circuit).log.filter("ERROR").isEmpty(), "... and does not stop the program");
+    check(!runSimulation(moved.cell(0).circuit, true).log.filter("ERROR").isEmpty(), "... and does not stop the program");
 
     const NetworkAnalysisResult net = runNetworkAnalysis(pad.circuit);
     check(net.sweeps.size() == 1 && net.sweeps[0].freqHz.size() == 601, "The sweep block runs in the circuit-level cell");

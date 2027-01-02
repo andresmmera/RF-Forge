@@ -2,10 +2,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 #include <QGraphicsSceneContextMenuEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLineF>
 #include <QPainter>
 
@@ -267,6 +271,90 @@ void SchematicScene::deleteSelection() {
     for (int id : wires) removeWireItem(id, true);
     for (int id : blocks) removeBlockItem(id);
     if (!wires.empty() || !blocks.empty()) emit circuitEdited();
+}
+
+void SchematicScene::selectAll() {
+    for (QGraphicsItem* item : items()) item->setSelected(true);
+}
+
+QByteArray SchematicScene::copySelection() const {
+    std::set<int> blocks;
+    QJsonArray graphs, notes;
+    QRectF area;
+    for (QGraphicsItem* item : selectedItems()) {
+        if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) blocks.insert(b->block()->id());
+        else if (auto* g = qgraphicsitem_cast<GraphItem*>(item)) graphs.append(cell_.graphs.at(g->id()).toJson());
+        else if (auto* n = qgraphicsitem_cast<NoteItem*>(item)) notes.append(cell_.notes.at(n->id()).toJson());
+        else continue;
+        area |= item->sceneBoundingRect();
+    }
+    if (area.isNull()) return {};
+    const QPointF centre = area.center();
+    return QJsonDocument(QJsonObject{{"circuit", circuit_.toJson(blocks)}, {"graphs", graphs}, {"notes", notes},
+                                     {"x", centre.x()}, {"y", centre.y()}}).toJson(QJsonDocument::Compact);
+}
+
+bool SchematicScene::paste(const QByteArray& copied, const QPointF& position) {
+    const QJsonObject o = QJsonDocument::fromJson(copied).object();
+    QPointF offset = position - QPointF(o["x"].toDouble(), o["y"].toDouble());
+    offset = QPointF(std::round(offset.x() / BlockItem::kGrid), std::round(offset.y() / BlockItem::kGrid)) * BlockItem::kGrid;
+    auto isCovered = [&] {  // pasted twice at the same place
+        const QJsonArray blocks = o["circuit"]["blocks"].toArray();
+        return std::any_of(blocks.begin(), blocks.end(), [&](const QJsonValue& v) {
+            const QPointF p = QPointF(v["x"].toDouble(), v["y"].toDouble()) + offset;
+            return std::any_of(circuit_.blocks().begin(), circuit_.blocks().end(), [&](const auto& b) { return QLineF(b->position(), p).length() < BlockItem::kGrid; });
+        });
+    };
+    while (isCovered()) offset += QPointF(2 * BlockItem::kGrid, 2 * BlockItem::kGrid);
+
+    std::set<int> known;
+    for (const Connection& c : circuit_.connections()) known.insert(c.id);
+    const std::vector<int> blocks = circuit_.insertCopies(o["circuit"].toObject(), offset);
+    QList<QGraphicsItem*> added;
+    for (int id : blocks) {
+        addBlockItem(circuit_.block(id));
+        added << blockItems_.at(id);
+    }
+    for (const Connection& c : circuit_.connections()) {
+        if (!known.count(c.id)) addWireItem(c);
+    }
+    for (const QJsonValue& v : o["graphs"].toArray()) {
+        Project::Graph graph = Project::Graph::fromJson(v.toObject());
+        graph.rect.translate(offset);
+        const int id = cell_.addGraph(graph);
+        addGraphItem(id);
+        added << graphItems_.at(id);
+    }
+    for (const QJsonValue& v : o["notes"].toArray()) {
+        Project::Note note = Project::Note::fromJson(v.toObject());
+        note.rect.translate(offset);
+        const int id = cell_.addNote(note);
+        addNoteItem(id);
+        added << noteItems_.at(id);
+    }
+    if (added.isEmpty()) return false;
+    clearSelection();
+    for (QGraphicsItem* item : added) item->setSelected(true);
+    if (!blocks.empty()) emit circuitEdited();
+    if (!o["graphs"].toArray().isEmpty()) emit graphsEdited();
+    return true;
+}
+
+void SchematicScene::restore(const QJsonObject& cell) {
+    std::set<int> selected;
+    for (QGraphicsItem* item : selectedItems()) {
+        if (auto* b = qgraphicsitem_cast<BlockItem*>(item)) selected.insert(b->block()->id());
+    }
+    clearItems();  // they point into the circuit
+    const QJsonObject displays = cell_.displays;
+    cell_.readDrawing(cell);
+    cell_.displays = displays;
+    circuit_.fromJson(cell["circuit"].toObject(), nullptr);  // from our own toJson()
+    rebuild();
+    sheetChanged();
+    for (int id : selected) {
+        if (const auto it = blockItems_.find(id); it != blockItems_.end()) it->second->setSelected(true);
+    }
 }
 
 /// Removes all graphics items without touching the circuit.

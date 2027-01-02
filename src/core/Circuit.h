@@ -16,6 +16,7 @@
 /// different blocks can be connected, with any number of wires per pin (canJoin).
 
 #include <memory>
+#include <set>
 #include <vector>
 
 #include <QJsonObject>
@@ -60,6 +61,10 @@ public:
     CellLevel level() const { return level_; }
     /// Set it while the circuit is empty.
     void setLevel(CellLevel level) { level_ = level; }
+    /// \brief Bandwidth in which the sources of a system-level circuit are generated (see Simulator.h).
+    /// 0: automatic, each source has its own window.
+    double simulatedBandwidthHz() const { return simulatedBandwidthHz_; }
+    void setSimulatedBandwidthHz(double bandwidth) { simulatedBandwidthHz_ = bandwidth; }
     /// \brief The cells that blocks of this circuit can refer to; must outlive the circuit.
     void setCellLibrary(const CellLibrary* library) { library_ = library; }
 
@@ -97,8 +102,18 @@ public:
     QJsonObject toJson() const;
     /// \brief Replaces the content. On failure the circuit is left empty.
     bool fromJson(const QJsonObject& root, QString* error);
+    /// \brief A copy that uses the same circuit-level cells.
+    std::unique_ptr<Circuit> clone() const;
+    /// \brief The given blocks and the wires between them, in the format of toJson().
+    QJsonObject toJson(const std::set<int>& blockIds) const;
+    /// \brief Adds copies of the blocks and wires of toJson(), moved by `offset`. The copies get new ids,
+    /// and a number after their name if it is taken. Blocks of the other level are left out.
+    /// \return The ids of the new blocks.
+    std::vector<int> insertCopies(const QJsonObject& json, const QPointF& offset);
 
 private:
+    /// Name, rotation and parameters of a block.
+    static void readBlock(Block& block, const QJsonObject& json);
     Block* insertBlock(const QString& typeName, int id, const QPointF& position);
     int firstFreeInput(int blockId) const;
     bool pinExists(const Pin& pin) const;
@@ -107,6 +122,7 @@ private:
     std::vector<std::unique_ptr<Block>> blocks_;
     std::vector<Connection> connections_;
     CellLevel level_ = CellLevel::System;
+    double simulatedBandwidthHz_ = 0.0;
     const CellLibrary* library_ = nullptr;
     int nextBlockId_ = 1;
     int nextConnectionId_ = 1;

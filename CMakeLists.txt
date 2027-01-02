@@ -18,8 +18,10 @@ add_library(rfcore STATIC
     src/dsp/OfdmGenerator.cpp
     src/dsp/AmplifierModel.cpp
     src/dsp/ChannelMeasurement.cpp
+    src/dsp/Evm.cpp
     src/dsp/FrequencyResponse.cpp
     src/dsp/Noise.cpp
+    src/dsp/PhaseNoise.cpp
     src/dsp/FilterPrototype.cpp
     src/dsp/Resample.cpp
     src/dsp/Touchstone.cpp
@@ -30,6 +32,9 @@ add_library(rfcore STATIC
     src/core/Project.cpp
     src/core/NetworkAnalysis.cpp
     src/core/NoiseAnalysis.cpp
+    src/core/InterceptAnalysis.cpp
+    src/core/EvmAnalysis.cpp
+    src/core/ParameterSweep.cpp
     src/core/CascadeAnalysis.cpp
     src/core/CircuitSolver.cpp
     src/blocks/SourceBlock.cpp
@@ -54,6 +59,7 @@ add_library(rfcore STATIC
     src/blocks/AdcBlock.cpp
     src/blocks/NetworkAnalyzerBlock.cpp
     src/blocks/NoiseFigureAnalyzerBlock.cpp
+    src/blocks/InterceptMeterBlock.cpp
 )
 target_include_directories(rfcore PUBLIC src)
 target_link_libraries(rfcore PUBLIC Qt6::Core)
@@ -63,6 +69,7 @@ target_link_libraries(rfcore PUBLIC Qt6::Core)
 # ---------------------------------------------------------------------------
 add_library(rfgui OBJECT
     src/gui/MainWindow.cpp
+    src/gui/Platform.cpp
     src/gui/SchematicScene.cpp
     src/gui/BlockItem.cpp
     src/gui/WireItem.cpp
@@ -71,9 +78,11 @@ add_library(rfgui OBJECT
     src/gui/SpectrumPlot.cpp
     src/gui/MarkerPanel.cpp
     src/gui/ChannelPanel.cpp
+    src/gui/ConstellationPlot.cpp
     src/gui/SmithChart.cpp
     src/gui/SParamView.cpp
     src/gui/NoiseView.cpp
+    src/gui/InterceptView.cpp
     src/gui/BlockSymbols.cpp
     src/gui/Ribbon.cpp
     src/gui/SchematicView.cpp
@@ -87,11 +96,16 @@ add_library(rfgui OBJECT
     src/gui/InstrumentDisplay.cpp
     src/gui/ScaleBar.cpp
     src/gui/SpectrumDisplay.cpp
+    src/gui/SweepWindow.cpp
 )
 target_link_libraries(rfgui PUBLIC rfcore Qt6::Widgets)
 target_compile_definitions(rfgui PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 # resources.qrc goes in each program, not in rfgui: Visual Studio cannot find the compiled resources of an object library.
-add_executable(RF-Forge src/main.cpp resources.qrc)
+if(EMSCRIPTEN)  # web version: Qt adds what the browser needs (see README.md)
+    qt_add_executable(RF-Forge src/main.cpp resources.qrc)
+else()
+    add_executable(RF-Forge src/main.cpp resources.qrc)
+endif()
 target_link_libraries(RF-Forge PRIVATE rfgui)
 
 # ---------------------------------------------------------------------------

@@ -2,13 +2,15 @@
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
-#include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPointer>
 #include <QTimer>
 #include <QToolButton>
+
+#include "gui/Platform.h"
 
 namespace rf {
 
@@ -84,10 +86,12 @@ QWidget* PropertyEditor::createEditor(const Parameter& p) {
                     [this, key, edit] { commit(key, edit->text(), false); });
             const QString filter = p.fileFilter;
             connect(browse, &QToolButton::clicked, this, [this, key, edit, filter] {
-                const QString path = QFileDialog::getOpenFileName(this, tr("Select file"), QString(), filter);
-                if (path.isEmpty()) return;
-                edit->setText(path);
-                commit(key, path, false);
+                const QPointer<QLineEdit> field = edit;  // another block may be selected meanwhile
+                platform::openFile(this, tr("Select file"), filter, [this, key, field](const QString& path) {
+                    if (!field) return;
+                    field->setText(path);
+                    commit(key, path, false);
+                });
             });
             return container;
         }

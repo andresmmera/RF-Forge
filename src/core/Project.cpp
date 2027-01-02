@@ -46,6 +46,49 @@ QRectF readRect(const QJsonObject& o, const QSizeF& defaultSize) {
 
 }  // namespace
 
+QJsonObject Project::Graph::toJson() const {
+    QJsonObject o{{"display", display}};
+    if (!name.isEmpty()) o["name"] = name;
+    writeRect(o, rect);
+    return o;
+}
+
+Project::Graph Project::Graph::fromJson(const QJsonObject& o) { return {o["display"].toString(), readRect(o, {520, 320}), o["name"].toString()}; }
+
+QJsonObject Project::Note::toJson() const {
+    QJsonObject o;
+    if (isImage()) o["image"] = QString::fromLatin1(image.toBase64());
+    else o["text"] = markdown;
+    writeRect(o, rect);
+    return o;
+}
+
+Project::Note Project::Note::fromJson(const QJsonObject& o) {
+    return {o["text"].toString(), QByteArray::fromBase64(o["image"].toString().toLatin1()), readRect(o, {360, 100})};
+}
+
+QJsonObject Project::Cell::toJson() const {
+    QJsonObject o{{"name", name}, {"sheet", sheet.toJson()}, {"circuit", circuit.toJson()}};
+    if (!displays.isEmpty()) o["displays"] = displays;
+    if (!sweep.isEmpty()) o["sweep"] = sweep;
+    QJsonArray graphArray, noteArray;
+    for (const auto& [id, g] : graphs) graphArray.append(g.toJson());
+    for (const auto& [id, n] : notes) noteArray.append(n.toJson());
+    if (!graphArray.isEmpty()) o["graphs"] = graphArray;
+    if (!noteArray.isEmpty()) o["notes"] = noteArray;
+    return o;
+}
+
+void Project::Cell::readDrawing(const QJsonObject& o) {
+    if (o.contains("sheet")) sheet = SheetInfo::fromJson(o["sheet"].toObject());
+    displays = o["displays"].toObject();
+    sweep = o["sweep"].toObject();
+    graphs.clear();
+    notes.clear();
+    for (const QJsonValue& g : o["graphs"].toArray()) addGraph(Graph::fromJson(g.toObject()));
+    for (const QJsonValue& n : o["notes"].toArray()) addNote(Note::fromJson(n.toObject()));
+}
+
 int Project::Cell::addGraph(const Graph& graph) { return append(graphs, graph); }
 int Project::Cell::addNote(const Note& note) { return append(notes, note); }
 
@@ -94,6 +137,7 @@ Project::Cell& Project::duplicateCell(int index) {
     Cell& copy = addCell(base);
     copy.sheet = cell(index).sheet;
     copy.displays = cell(index).displays;
+    copy.sweep = cell(index).sweep;
     copy.graphs = cell(index).graphs;
     copy.notes = cell(index).notes;
     copy.circuit.fromJson(circuit, nullptr);  // round-trips data we just produced
@@ -129,28 +173,7 @@ QStringList Project::usersOfCell(int index) const {
 
 QJsonObject Project::toJson() const {
     QJsonArray cellArray;
-    for (const auto& c : library_->cells) {
-        QJsonObject o{{"name", c->name}, {"sheet", c->sheet.toJson()}, {"circuit", c->circuit.toJson()}};
-        if (!c->displays.isEmpty()) o["displays"] = c->displays;
-        QJsonArray graphs;
-        for (const auto& [id, g] : c->graphs) {
-            QJsonObject graph{{"display", g.display}};
-            if (!g.name.isEmpty()) graph["name"] = g.name;
-            writeRect(graph, g.rect);
-            graphs.append(graph);
-        }
-        if (!graphs.isEmpty()) o["graphs"] = graphs;
-        QJsonArray notes;
-        for (const auto& [id, n] : c->notes) {
-            QJsonObject note;
-            if (n.isImage()) note["image"] = QString::fromLatin1(n.image.toBase64());
-            else note["text"] = n.markdown;
-            writeRect(note, n.rect);
-            notes.append(note);
-        }
-        if (!notes.isEmpty()) o["notes"] = notes;
-        cellArray.append(o);
-    }
+    for (const auto& c : library_->cells) cellArray.append(c->toJson());
     return QJsonObject{{"version", 2},
                        {"name", name_},
                        {"settings", settings},
@@ -167,15 +190,7 @@ bool Project::fromJson(const QJsonObject& root, QString* error) {
         settings = root["settings"].toObject();
         for (const QJsonValue& v : root["cells"].toArray()) {
             const QJsonObject o = v.toObject();
-            Cell& c = addCell(o["name"].toString());
-            if (o.contains("sheet")) c.sheet = SheetInfo::fromJson(o["sheet"].toObject());
-            c.displays = o["displays"].toObject();
-            for (const QJsonValue& g : o["graphs"].toArray()) {
-                c.addGraph({g["display"].toString(), readRect(g.toObject(), {520, 320}), g["name"].toString()});
-            }
-            for (const QJsonValue& n : o["notes"].toArray()) {
-                c.addNote({n["text"].toString(), QByteArray::fromBase64(n["image"].toString().toLatin1()), readRect(n.toObject(), {360, 100})});
-            }
+            addCell(o["name"].toString()).readDrawing(o);
         }
         // Circuit-level cells first: they define the ports of the blocks that use them.
         const QJsonArray array = root["cells"].toArray();

@@ -38,6 +38,8 @@ public:
         QRectF rect;      ///< Place on the sheet, in scene pixels.
         QString name;     ///< Name written above the plot; empty: that of the display.
         const QString& title() const { return name.isEmpty() ? display : name; }
+        QJsonObject toJson() const;
+        static Graph fromJson(const QJsonObject& json);
     };
 
     /// \brief A text block or an image placed on the sheet.
@@ -46,6 +48,8 @@ public:
         QByteArray image;  ///< Image file (PNG or JPEG), stored inside the project.
         QRectF rect;       ///< Place on the sheet, in scene pixels.
         bool isImage() const { return !image.isEmpty(); }
+        QJsonObject toJson() const;
+        static Note fromJson(const QJsonObject& json);
     };
 
     /// \brief One cell: name, sheet information and schematic.
@@ -56,9 +60,14 @@ public:
         /// Settings of the instrument windows for this cell, by display name ("Spectrum 1": {...}).
         /// Written and read by the GUI; the engine does not use them.
         QJsonObject displays;
+        QJsonObject sweep;        ///< Set-up of the parameter sweep, written and read by the GUI.
         std::map<int, Graph> graphs;  ///< Graphs on the sheet, by an arbitrary id.
 
         std::map<int, Note> notes;    ///< Text blocks and images on the sheet, by an arbitrary id.
+
+        QJsonObject toJson() const;
+        /// Replaces the sheet, display settings, graphs and notes, but not the name and the circuit.
+        void readDrawing(const QJsonObject& json);
 
         /// Adds a graph and returns its id.
         int addGraph(const Graph& graph);

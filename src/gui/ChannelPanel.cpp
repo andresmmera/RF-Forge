@@ -27,9 +27,9 @@ QString number(double value, int decimals) {
 
 ChannelPanel::ChannelPanel(QWidget* parent) : QWidget(parent) {
     auto* layout = new QVBoxLayout(this);
-    table_ = new QTableWidget(0, 6);
+    table_ = new QTableWidget(0, 7);
     table_->setHorizontalHeaderLabels({tr("Scope"), tr("Channel"), tr("Center (MHz)"), tr("BW (MHz)"),
-                                       tr("Power (dBm)"), tr("ACLR (dB)")});
+                                       tr("Power (dBm)"), tr("ACLR (dB)"), tr("EVM")});
     table_->verticalHeader()->hide();
     table_->setSelectionMode(QAbstractItemView::NoSelection);
     // The scope name takes the free space; numeric columns fit their content.
@@ -39,7 +39,7 @@ ChannelPanel::ChannelPanel(QWidget* parent) : QWidget(parent) {
 
     hint_ = new QLabel(tr("Select a Scope block and choose a \"Channel / ACLR\" setup in its properties "
                           "(e.g. LTE 20 MHz) to measure channel power and adjacent-channel leakage. "
-                          "Measured bands are shaded in the plot. ACLR = channel power - adjacent power."));
+                          "Measured bands are shaded in the plot. ACLR = channel power - adjacent power. EVM is switched on in the same place."));
     hint_->setWordWrap(true);
     layout->addWidget(hint_);
 }
@@ -56,6 +56,7 @@ void ChannelPanel::setMeasurements(const QVector<ScopeMeasurement>& measurements
             table_->setItem(row, 3, cell(QString::number(c.bandwidthHz / 1e6, 'f', 3)));
             table_->setItem(row, 4, cell(number(c.powerDbm, 2)));
             table_->setItem(row, 5, cell(c.isMain ? QString("—") : number(c.aclrDb, 2)));
+            table_->setItem(row, 6, cell(c.isMain && !sm.evm.isEmpty() ? sm.evm : QString("—")));
             ++row;
         }
     }

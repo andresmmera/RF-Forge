@@ -406,6 +406,15 @@
                 "unit": "dBm"
             },
             {
+                "default": 0,
+                "key": "samplingRateMHz",
+                "label": "Sampling rate (0: not simulated)",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "MS/s"
+            },
+            {
                 "choices": [
                     "Built-in model",
                     "Touchstone file"
@@ -1012,6 +1021,24 @@
                 "unit": "dBm"
             },
             {
+                "default": -200,
+                "key": "phaseNoiseDbcHz",
+                "label": "LO phase noise at 1 MHz offset (-200: none)",
+                "max": -60,
+                "min": -200,
+                "type": "number",
+                "unit": "dBc/Hz"
+            },
+            {
+                "default": 100,
+                "key": "loopBandwidthKHz",
+                "label": "LO loop bandwidth",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "kHz"
+            },
+            {
                 "default": 12,
                 "key": "rfReturnLossDb",
                 "label": "RF port return loss",
@@ -1137,6 +1164,24 @@
                 "min": -200,
                 "type": "number",
                 "unit": "dBm"
+            },
+            {
+                "default": -200,
+                "key": "phaseNoiseDbcHz",
+                "label": "LO phase noise at 1 MHz offset (-200: none)",
+                "max": -60,
+                "min": -200,
+                "type": "number",
+                "unit": "dBc/Hz"
+            },
+            {
+                "default": 100,
+                "key": "loopBandwidthKHz",
+                "label": "LO loop bandwidth",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "kHz"
             },
             {
                 "default": 12,
@@ -1470,6 +1515,17 @@
                 "unit": ""
             },
             {
+                "choices": [
+                    "Off",
+                    "On"
+                ],
+                "default": "Off",
+                "key": "evm",
+                "label": "EVM and constellation",
+                "type": "choice",
+                "unit": ""
+            },
+            {
                 "default": 18,
                 "key": "channelBwMHz",
                 "label": "Channel bandwidth",
@@ -1618,6 +1674,56 @@
         "tab": "Instruments",
         "tooltip": "Noise figure analyzer: noise figure and gain of the device between its two ports",
         "type": "Noise Figure Analyzer"
+    },
+    {
+        "group": "Analyzers",
+        "inputs": 1,
+        "outputs": 1,
+        "parameters": [
+            {
+                "choices": [
+                    "Intercept 1",
+                    "Intercept 2",
+                    "Intercept 3",
+                    "Intercept 4"
+                ],
+                "default": "Intercept 1",
+                "key": "display",
+                "label": "Display (window)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
+                "default": -30,
+                "key": "inputPowerDbm",
+                "label": "Input power per tone",
+                "max": 60,
+                "min": -150,
+                "type": "number",
+                "unit": "dBm"
+            },
+            {
+                "default": 2140,
+                "key": "centerMHz",
+                "label": "Center frequency",
+                "max": 100000,
+                "min": 0.001,
+                "type": "number",
+                "unit": "MHz"
+            },
+            {
+                "default": 1,
+                "key": "toneSpacingMHz",
+                "label": "Tone spacing",
+                "max": 1000,
+                "min": 1e-04,
+                "type": "number",
+                "unit": "MHz"
+            }
+        ],
+        "tab": "Instruments",
+        "tooltip": "Intercept point meter: OIP2, OIP3, OIP5 and OIP7 of the device between its two ports, with two tones",
+        "type": "Intercept Point Meter"
     },
     {
         "group": "Hierarchy",

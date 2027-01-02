@@ -2,6 +2,7 @@
 // "offscreen" platform and operates the displays through their widgets, as a user would.
 
 #include <cstdio>
+#include <set>
 
 #include <QAction>
 #include <QApplication>
@@ -19,11 +20,13 @@
 #include <QJsonObject>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextBrowser>
@@ -43,6 +46,7 @@
 #include "gui/SchematicView.h"
 #include "gui/SParamView.h"
 #include "gui/SpectrumDisplay.h"
+#include "gui/SweepWindow.h"
 #include "gui/WireItem.h"
 
 using namespace rf;
@@ -197,7 +201,7 @@ static void testCells() {
     check(treeItem(window, "Power amplifier") != nullptr, "The tree lists the blocks of a cell");
 
     emit tree(window)->newCellRequested(CellLevel::Circuit);
-    const int circuitCell = 2;
+    const int circuitCell = 3;  // after the three cells of the first example
     check(scene()->circuit().level() == CellLevel::Circuit && scene()->circuit().blocks().size() == 4, "A new circuit cell opens with its ports and data");
     check(!scene()->addBlock("Amplifier", {}), "System blocks are refused in a circuit cell");
     view->fitArea(scene()->sheetRect());
@@ -300,6 +304,163 @@ static void testNoiseFigure() {
     QTemporaryDir folder;
     QString error;
     check(window.exportPdfTo(folder.filePath("sheets.pdf"), &error), "The sheets are printed");
+}
+
+/// The simulated bandwidth in the toolbar belongs to the open cell.
+static void testBandwidth() {
+    MainWindow window;
+    window.show();
+    auto* box = window.findChild<QDoubleSpinBox*>("simulatedBandwidth");
+    auto cell = [&]() -> const Circuit& { return qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene())->circuit(); };
+    check(box && box->value() == 0.0 && box->text() == "Automatic", "The bandwidth is automatic by default");
+    box->setValue(600.0);
+    check(cell().simulatedBandwidthHz() == 600e6, "The toolbar sets the bandwidth of the schematic");
+    check(window.openProjectFile(":/examples/02_5g_nr_n78_receiver_frontend.rfproj") && box->value() == 0.0 && cell().simulatedBandwidthHz() == 0.0,
+          "Another schematic has its own bandwidth");
+}
+
+/// The intercept point meter writes its values on the block, and removes them when they are no longer valid.
+static void testInterceptMeter() {
+    MainWindow window;
+    window.show();
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    for (QGraphicsItem* item : scene->items()) item->setSelected(true);
+    scene->deleteSelection();
+    Block* meter = scene->addBlock("Intercept Point Meter", {100, 100});
+    Block* amplifier = scene->addBlock("Amplifier", {400, 100});
+    const int from = meter->id(), to = amplifier->id();
+    scene->joinPins({from, true, 0}, {to, false, 0});
+    scene->joinPins({to, true, 0}, {from, false, 0});
+    check(scene->circuit().connections().size() == 2 && meter->summary().contains("Press F6"), "The meter is wired and has no values yet");
+    trigger(window, "Run network analysis");
+    check(meter->summary().contains("OIP3 31.0") && meter->summary().contains("OIP2 55.0"), "F6 writes OIP2 and OIP3 on the block");
+    InstrumentDisplay* graph = find("Intercept 1");
+    check(graph && graph->isVisible() && listed(graph) == 4, "The meter opens its display: the tone and IM2, IM3, IM5");
+    bool oip3 = false;
+    for (const SpectrumPlot::Trace& t : graph->plot()->traces()) for (const auto& c : t.callouts) oip3 = oip3 || (c.text == "OIP3 31.0 dBm" && std::abs(c.x / 1e6 - 11.0) < 0.05);
+    check(oip3, "OIP3 is marked where the lines cross, at the input power IIP3");
+    emit window.findChild<Ribbon*>()->graphRequested("Intercept");
+    check(scene->cell().graphs.size() == 1 && inkOf(picture(scene, scene->cell().graphs.begin()->second.rect), QColor("#d62728")) > 1e-3, "Its graph is drawn on the sheet");
+    trigger(window, "Auto re-run");  // off
+    scene->addBlock("Attenuator", {700, 100});
+    check(meter->summary().contains("Press F6"), "Without automatic runs a change clears the values");
+    check(!find("Intercept 1")->hasTraces(), "... also in the display");
+}
+
+/// Undo, redo, copy and paste, and the question about unsaved changes.
+static void testHistory() {
+    MainWindow window;
+    window.show();
+    auto scene = [&] { return qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene()); };
+    auto blocks = [&] { return scene()->circuit().blocks().size(); };
+    auto wires = [&] { return scene()->circuit().connections().size(); };
+    const std::size_t blocks0 = blocks(), wires0 = wires();
+    check(!window.hasUnsavedChanges() && !window.isWindowModified(), "An opened project has no changes");
+
+    trigger(window, "Select all");
+    trigger(window, "Delete");
+    check(blocks() == 0 && window.hasUnsavedChanges() && window.isWindowModified(), "Deleting is a change");
+    trigger(window, "Undo");
+    check(blocks() == blocks0 && wires() == wires0 && !window.hasUnsavedChanges(), "Undo brings everything back, and there is nothing to save");
+    trigger(window, "Redo");
+    check(blocks() == 0, "Redo");
+    trigger(window, "Undo");
+    trigger(window, "Undo");
+    check(blocks() == blocks0, "Undo stops at the opened project");
+
+    // A parameter, with a result on display.
+    trigger(window, "Run spectrum");
+    const Block* amplifier = nullptr;
+    auto findAmplifier = [&] {
+        for (const auto& b : scene()->circuit().blocks()) if (b->kind() == Block::Kind::Amplifier) amplifier = b.get();
+    };
+    findAmplifier();
+    scene()->selectBlock(amplifier->id());
+    auto* editor = window.findChild<PropertyEditor*>();
+    editor->findChild<QDoubleSpinBox*>()->setValue(7.0);  // the gain is the first number
+    check(amplifier->number("gainDb") == 7.0, "The gain is edited");
+    const int id = amplifier->id();
+    trigger(window, "Undo");
+    findAmplifier();
+    check(amplifier->id() == id && amplifier->number("gainDb") == 20.0 && editor->block() == amplifier, "Undo restores a parameter and keeps the selection");
+    check(!find("Spectrum 1")->plot()->traces().isEmpty(), "The display keeps its traces");
+
+    // Copy and paste.
+    trigger(window, "Select all");
+    trigger(window, "Copy");
+    trigger(window, "Paste");
+    check(blocks() == 2 * blocks0 && wires() == 2 * wires0, "Blocks are pasted with the wires between them");
+    std::set<QString> names;
+    std::set<std::pair<double, double>> places;
+    for (const auto& b : scene()->circuit().blocks()) {
+        names.insert(b->name());
+        places.insert({b->position().x(), b->position().y()});
+    }
+    check(names.size() == blocks() && places.size() == blocks(), "Copies have names and places of their own");
+    trigger(window, "Undo");
+    check(blocks() == blocks0, "Pasting is undone in one step");
+    emit tree(window)->newCellRequested(CellLevel::Circuit);
+    const std::size_t components = blocks();
+    trigger(window, "Paste");
+    check(blocks() == components, "System blocks are not pasted in a circuit cell");
+    trigger(window, "Undo");
+    check(scene()->circuit().level() == CellLevel::System, "Undo removes a new cell");
+
+    // The question when closing.
+    auto answer = [](QMessageBox::StandardButton button) {
+        QTimer::singleShot(0, [button] {
+            if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->button(button)->click();
+        });
+    };
+    check(!window.hasUnsavedChanges(), "Everything is undone");
+    scene()->addBlock("Amplifier", {300, 300});
+    answer(QMessageBox::Cancel);
+    check(!window.close() && window.isVisible(), "Cancel keeps the window open");
+    answer(QMessageBox::Discard);
+    check(window.close(), "Discard closes it");
+}
+
+/// EVM in the channel table and as a constellation, and the sweep window.
+static void testEvmAndSweep() {
+    MainWindow window;
+    window.show();
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    Block *scope = nullptr, *source = nullptr;
+    for (const auto& b : scene->circuit().blocks()) {
+        if (b->kind() == Block::Kind::Scope) b->setParameter("evm", "Off");
+        if (b->name() == "Scope: PA out") scope = b.get();
+        if (b->kind() == Block::Kind::Source) source = b.get();
+    }
+    scope->setParameter("evm", "On");
+    trigger(window, "Run spectrum");
+    auto* spectrum = qobject_cast<SpectrumDisplay*>(find("Spectrum 1"));
+    auto* mode = spectrum->findChild<QComboBox*>("spectrumMode");
+    auto* constellation = spectrum->findChild<ConstellationPlot*>();
+    check(constellation->clouds().size() == 1 && constellation->clouds().first().label.contains("EVM"), "The constellation of the scope is there");
+    check(spectrum->visiblePlot() == spectrum->plot(), "The display starts with the spectrum");
+    mode->setCurrentIndex(1);
+    check(spectrum->visiblePlot() == constellation && spectrum->state()["mode"].toInt() == 1, "The constellation replaces it, and this is saved");
+
+    trigger(window, "Parameter sweep");
+    SweepWindow* sweep = nullptr;
+    for (QWidget* w : QApplication::topLevelWidgets()) if (auto* s = qobject_cast<SweepWindow*>(w)) sweep = s;
+    auto* block = sweep->findChild<QComboBox*>("sweepBlock");
+    auto* parameter = sweep->findChild<QComboBox*>("sweepParameter");
+    block->setCurrentIndex(block->findData(source->id()));
+    emit block->activated(block->currentIndex());
+    parameter->setCurrentIndex(parameter->findData("powerDbm"));
+    emit parameter->activated(parameter->currentIndex());
+    check(sweep->findChild<QDoubleSpinBox*>("sweepStart")->value() == -20.0 && sweep->findChild<QDoubleSpinBox*>("sweepStop")->value() == 0.0, "A range around the value is suggested");
+    sweep->findChild<QSpinBox*>("sweepPoints")->setValue(3);
+    auto* quantity = sweep->findChild<QComboBox*>("sweepQuantity");
+    quantity->setCurrentIndex(quantity->findData("channel"));
+    sweep->run();
+    check(sweep->plot()->traces().size() == 3, "The channel power of every scope is drawn");
+    quantity->setCurrentIndex(quantity->findData("evm"));
+    check(sweep->plot()->traces().size() == 1 && sweep->plot()->yUnit() == "%", "... and the EVM of the one that measures it");
+    check(scene->cell().sweep["parameter"].toString() == "powerDbm" && window.hasUnsavedChanges(), "The set-up belongs to the project");
+    emit tree(window)->newCellRequested(CellLevel::System);
+    check(sweep->plot()->traces().isEmpty(), "Another cell has its own sweep");
 }
 
 /// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
@@ -580,7 +741,7 @@ static void testNotes() {
         check(notes().at(1).rect.width() < wide.width() - 100 && notes().at(1).rect.height() > wide.height(), "A narrower block is higher");
 
         QApplication::clipboard()->setText("no image");
-        trigger(window, "Paste image");
+        trigger(window, "Paste");
         check(notes().size() == 1, "Pasting text adds no image");
         QApplication::clipboard()->setImage(photo);
         emit window.findChild<Ribbon*>()->imageRequested();
@@ -591,7 +752,7 @@ static void testNotes() {
         drag(window, imageRect.bottomRight() - QPointF(5, 5), imageRect.bottomRight() - QPointF(205, 5));
         const QRectF smaller = notes().at(2).rect;
         check(smaller.width() < imageRect.width() - 100 && std::abs(smaller.width() - 2 * smaller.height()) < 1, "Resizing keeps the proportions");
-        trigger(window, "Paste image");
+        trigger(window, "Paste");
         check(notes().size() == 3 && notes().at(3).rect.topLeft() != notes().at(2).rect.topLeft(), "A second image does not hide the first");
         scene()->deleteSelection();
         check(notes().size() == 2, "Delete removes the selected image");
@@ -600,7 +761,7 @@ static void testNotes() {
         auto* files = new QMimeData;
         files->setUrls({QUrl::fromLocalFile(dir.filePath("photo.jpg"))});
         QApplication::clipboard()->setMimeData(files);
-        trigger(window, "Paste image");
+        trigger(window, "Paste");
         QFile jpeg(dir.filePath("photo.jpg"));
         check(jpeg.open(QIODevice::ReadOnly) && notes().size() == 3 && notes().rbegin()->second.image == jpeg.readAll(), "A copied image file is pasted unchanged");
         scene()->deleteSelection();
@@ -709,7 +870,11 @@ int main(int argc, char* argv[]) {
     testSpectrum();
     testNetwork();
     testNoiseFigure();
+    testInterceptMeter();
+    testHistory();
+    testEvmAndSweep();
     testPdf();
+    testBandwidth();
     testCells();
     testUpdate();
     testWires();

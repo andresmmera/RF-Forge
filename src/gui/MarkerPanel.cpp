@@ -96,8 +96,9 @@ void MarkerPanel::refresh() {
     updating_ = true;
 
     const QString unit = plot_->yUnit();  // "dBm" for spectra, "dB"/"deg" for S-parameters
-    table_->setHorizontalHeaderLabels({tr("#"), tr("Trace"), tr("Freq (MHz)"), tr("Level (%1)").arg(unit),
-                                       tr("Δ Freq (MHz)"), tr("Δ Level (%1)").arg(unit == "dBm" ? "dB" : unit)});
+    const QString x = plot_->isFrequencyAxis() ? tr("Freq (MHz)") : tr("Input (%1)").arg(plot_->xUnit());
+    table_->setHorizontalHeaderLabels({tr("#"), tr("Trace"), x, tr("Level (%1)").arg(unit),
+                                       "Δ " + x, tr("Δ Level (%1)").arg(unit == "dBm" ? "dB" : unit)});
     table_->setRowCount(0);  // also deletes the cell widgets
     const int count = plot_->markerCount();
     table_->setRowCount(count);
@@ -127,7 +128,7 @@ void MarkerPanel::refresh() {
     // Integrated power between M1 and M2 (e.g. channel power or ACLR measurements).
     bandPowerLabel_->clear();
     const SpectrumPlot::Reading second = plot_->reading(1);
-    if (unit == "dBm" && count >= 2 && reference.valid && second.valid) {
+    if (plot_->isFrequencyAxis() && unit == "dBm" && count >= 2 && reference.valid && second.valid) {
         const double dbm = bandPowerDbm(plot_->traceForMarker(0)->spectrum, reference.freqHz, second.freqHz);
         bandPowerLabel_->setText(tr("Band power M1–M2 on %1: %2 dBm (span %3 MHz)")
                                      .arg(plot_->traceForMarker(0)->label)

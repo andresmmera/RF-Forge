@@ -1,0 +1,112 @@
+# Builds the web (WebAssembly) version and, from main, publishes it in GitHub Pages:
+# the program at the address of the site and the manual in /manual/.
+# Needed once: Settings > Pages > Source: "GitHub Actions".
+name: Web version
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:  # a new push replaces the run of the previous one
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.10.2
+  EMSDK_VERSION: 4.0.7  # the one that Qt 6.10 needs
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}  # a repeated run needs another name
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+
+      # The Qt packages for WebAssembly have neither exceptions nor JSPI, which the dialogs
+      # need. So Qt is built from source, once, and kept in the cache.
+      - name: Restore Qt for WebAssembly
+        id: qt-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/qt-wasm
+          key: qt-wasm-${{ env.QT_VERSION }}-emsdk-${{ env.EMSDK_VERSION }}-exceptions-jspi
+
+      - name: Install Qt for the build machine
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
+          cache: true
+
+      - name: Install Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Build Qt for WebAssembly
+        if: steps.qt-cache.outputs.cache-hit != 'true'
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --remote-name \
+            "https://download.qt.io/archive/qt/${QT_VERSION%.*}/$QT_VERSION/submodules/qtbase-everywhere-src-$QT_VERSION.tar.xz"
+          tar xf "qtbase-everywhere-src-$QT_VERSION.tar.xz"
+          mkdir qt-build
+          cd qt-build
+          "../qtbase-everywhere-src-$QT_VERSION/configure" -platform wasm-emscripten -qt-host-path "$QT_ROOT_DIR" \
+            -feature-wasm-exceptions -feature-wasm-jspi -prefix "$HOME/qt-wasm"
+          cmake --build . --parallel
+          cmake --install .
+
+      - name: Save Qt for WebAssembly
+        if: steps.qt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/qt-wasm
+          key: ${{ steps.qt-cache.outputs.cache-primary-key }}
+
+      - name: Build RF-Forge
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          "$HOME/qt-wasm/bin/qt-cmake" -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH="$QT_ROOT_DIR"
+          cmake --build build-web --target RF-Forge
+
+      - name: Collect the site
+        run: |
+          mkdir -p site/manual
+          cp web/index.html build-web/RF-Forge.js build-web/RF-Forge.wasm build-web/qtloader.js site/
+          cp -r docs/html/. site/manual/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}

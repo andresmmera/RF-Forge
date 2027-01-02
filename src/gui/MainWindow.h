@@ -32,6 +32,7 @@
 
 #include "core/CascadeAnalysis.h"
 #include "core/NetworkAnalysis.h"
+#include "core/EvmAnalysis.h"
 #include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
@@ -121,6 +122,7 @@ private:
         SchematicScene* scene = nullptr;
         SimulationResult result;
         std::map<int, Spectrum> spectra;  ///< Scope block id -> spectrum.
+        std::map<int, ScopeEvm> evm;      ///< Scope block id -> EVM, for the scopes that measure it.
         NetworkAnalysisResult network;
         NoiseAnalysisResult noise;
         QString log;

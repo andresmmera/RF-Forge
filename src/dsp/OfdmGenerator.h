@@ -9,6 +9,8 @@
 /// For protocol-accurate signals use the IQ-file source with a capture from
 /// srsRAN, OpenAirInterface, an SDR, etc.
 
+#include <vector>
+
 #include <QString>
 #include <QStringList>
 
@@ -33,6 +35,10 @@ namespace OfdmPresets {
 QStringList names();
 OfdmConfig byName(const QString& name);
 }  // namespace OfdmPresets
+
+/// \brief The data of generateOfdm(): for every symbol the QAM points, of unit mean power, of the
+/// subcarriers +1, -1, +2, -2, ...
+std::vector<std::vector<Sample>> ofdmSymbols(const OfdmConfig& config);
 
 /// \param config        Numerology, QAM order, oversampling and length.
 /// \param centerFreqHz  RF centre frequency stored in the signal.

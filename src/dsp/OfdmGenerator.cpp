@@ -53,15 +53,7 @@ OfdmConfig byName(const QString& name) {
 
 }  // namespace OfdmPresets
 
-Signal generateOfdm(const OfdmConfig& cfg, double centerFreqHz, double powerDbm) {
-    const std::size_t n = static_cast<std::size_t>(cfg.baseFftSize) * cfg.oversampling;
-    if (!isPowerOfTwo(n)) throw std::invalid_argument("OFDM FFT size must be a power of two");
-    if (cfg.usedSubcarriers % 2 != 0 || cfg.usedSubcarriers >= cfg.baseFftSize) {
-        throw std::invalid_argument("Invalid number of occupied subcarriers");
-    }
-
-    const std::size_t cyclicPrefix = static_cast<std::size_t>(static_cast<double>(n) * cfg.cyclicPrefixFraction);
-
+std::vector<std::vector<Sample>> ofdmSymbols(const OfdmConfig& cfg) {
     // Square M-QAM with unit average power.
     const int levels = static_cast<int>(std::lround(std::sqrt(static_cast<double>(cfg.qamOrder))));
     const double norm = 1.0 / std::sqrt(2.0 * (cfg.qamOrder - 1) / 3.0);
@@ -72,7 +64,21 @@ Signal generateOfdm(const OfdmConfig& cfg, double centerFreqHz, double powerDbm)
         const int q = pick(rng);
         return Sample(2 * i - (levels - 1), 2 * q - (levels - 1)) * norm;
     };
+    std::vector<std::vector<Sample>> symbols(static_cast<std::size_t>(cfg.symbolCount), std::vector<Sample>(static_cast<std::size_t>(cfg.usedSubcarriers)));
+    for (auto& symbol : symbols) for (Sample& x : symbol) x = randomSymbol();
+    return symbols;
+}
 
+Signal generateOfdm(const OfdmConfig& cfg, double centerFreqHz, double powerDbm) {
+    const std::size_t n = static_cast<std::size_t>(cfg.baseFftSize) * cfg.oversampling;
+    if (!isPowerOfTwo(n)) throw std::invalid_argument("OFDM FFT size must be a power of two");
+    if (cfg.usedSubcarriers % 2 != 0 || cfg.usedSubcarriers >= cfg.baseFftSize) {
+        throw std::invalid_argument("Invalid number of occupied subcarriers");
+    }
+
+    const std::size_t cyclicPrefix = static_cast<std::size_t>(static_cast<double>(n) * cfg.cyclicPrefixFraction);
+
+    const std::vector<std::vector<Sample>> symbols = ofdmSymbols(cfg);
     Signal out;
     out.sampleRateHz = static_cast<double>(n) * cfg.subcarrierSpacingHz;
     out.centerFreqHz = centerFreqHz;
@@ -83,8 +89,8 @@ Signal generateOfdm(const OfdmConfig& cfg, double centerFreqHz, double powerDbm)
         std::fill(bins.begin(), bins.end(), Sample{});
         // Subcarriers -K/2..-1 and +1..+K/2 (DC left empty, as in LTE).
         for (int k = 1; k <= cfg.usedSubcarriers / 2; ++k) {
-            bins[static_cast<std::size_t>(k)] = randomSymbol();
-            bins[n - static_cast<std::size_t>(k)] = randomSymbol();
+            bins[static_cast<std::size_t>(k)] = symbols[static_cast<std::size_t>(s)][static_cast<std::size_t>(2 * k - 2)];
+            bins[n - static_cast<std::size_t>(k)] = symbols[static_cast<std::size_t>(s)][static_cast<std::size_t>(2 * k - 1)];
         }
         fft(bins, /*inverse=*/true);
         out.samples.insert(out.samples.end(), bins.end() - static_cast<std::ptrdiff_t>(cyclicPrefix), bins.end());

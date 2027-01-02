@@ -18,6 +18,7 @@ add_library(rfcore STATIC
     src/dsp/OfdmGenerator.cpp
     src/dsp/AmplifierModel.cpp
     src/dsp/ChannelMeasurement.cpp
+    src/dsp/Evm.cpp
     src/dsp/FrequencyResponse.cpp
     src/dsp/Noise.cpp
     src/dsp/FilterPrototype.cpp
@@ -31,6 +32,7 @@ add_library(rfcore STATIC
     src/core/NetworkAnalysis.cpp
     src/core/NoiseAnalysis.cpp
     src/core/InterceptAnalysis.cpp
+    src/core/EvmAnalysis.cpp
     src/core/CascadeAnalysis.cpp
     src/core/CircuitSolver.cpp
     src/blocks/SourceBlock.cpp
@@ -73,6 +75,7 @@ add_library(rfgui OBJECT
     src/gui/SpectrumPlot.cpp
     src/gui/MarkerPanel.cpp
     src/gui/ChannelPanel.cpp
+    src/gui/ConstellationPlot.cpp
     src/gui/SmithChart.cpp
     src/gui/SParamView.cpp
     src/gui/NoiseView.cpp

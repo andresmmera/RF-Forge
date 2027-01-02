@@ -19,6 +19,7 @@ struct ScopeMeasurement {
     QString scopeName;
     QColor color;
     ChannelMeasurement measurement;
+    QString evm;  ///< "1.23 %", or empty if it is not measured.
 };
 
 /// \brief Table of channel power and ACLR measurements.

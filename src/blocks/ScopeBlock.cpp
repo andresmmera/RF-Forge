@@ -14,6 +14,7 @@ ScopeBlock::ScopeBlock(int id) : Block(id) {
     addParameter(Parameter::choice("channelReference", "Channel position is", {"Offset from window centre", "Absolute frequency"}, "Offset from window centre"));
     addParameter(Parameter::number("channelOffsetMHz", "Channel position (offset or frequency)", "MHz", 0.0, -100000.0, 100000.0, 4));
     addParameter(Parameter::number("adjCount", "Adjacent channels per side", "", 1, 1, 3, 0));
+    addParameter(Parameter::choice("evm", "EVM and constellation", {"Off", "On"}, "Off"));
     // Custom plan only:
     addParameter(Parameter::number("channelBwMHz", "Channel bandwidth", "MHz", 18.0, 0.001, 5000.0, 4));
     addParameter(Parameter::number("adjSpacingMHz", "Adjacent channel spacing", "MHz", 20.0, 0.001, 5000.0, 4));
@@ -25,13 +26,14 @@ bool ScopeBlock::isParameterVisible(const QString& key) const {
     const QString preset = text("channelPreset");
     if (preset == "Off") return false;
     if (key == "channelReference" || key == "channelOffsetMHz" || key == "adjCount") return true;
+    if (key == "evm") return hasOfdmPreset();
     return preset == "Custom";  // the remaining keys define a custom plan
 }
 
 QString ScopeBlock::summary() const {
     const QString preset = text("channelPreset");
     const QString line2 = (preset == "Off") ? QString(isShown() ? "(trace shown)" : "(trace hidden)")
-                                            : "ACLR: " + preset;
+                                            : (measuresEvm() ? "ACLR, EVM: " : "ACLR: ") + preset;
     return text("display") + "\n" + line2;
 }
 

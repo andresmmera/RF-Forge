@@ -590,6 +590,14 @@ void MainWindow::simulateCell(CellView& v) {
     v.result = rf::runSimulation(v.scene->circuit());
     v.circuitRevision = circuitRevision_;
     computeSpectra(v);
+    v.evm.clear();
+    for (const auto& block : v.scene->circuit().blocks()) {
+        const auto* scope = dynamic_cast<const ScopeBlock*>(block.get());
+        const Signal* signal = scope && scope->measuresEvm() ? signalInto(v, scope->id()) : nullptr;
+        if (!signal) continue;
+        v.evm[scope->id()] = measureScopeEvm(v.scene->circuit(), scope->id(), *signal);
+        v.result.log << scope->name() + ": " + v.evm[scope->id()].message;
+    }
     v.log = v.result.log.join('\n');
 }
 
@@ -973,7 +981,14 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
                     source.trace.bands.append({c.centerHz - c.bandwidthHz / 2.0, c.centerHz + c.bandwidthHz / 2.0,
                                                c.isMain, c.isMain ? QString("CH") : c.label});
                 }
-                source.measurements.append({block->name(), source.trace.color, m});
+                const auto evm = v.evm.find(block->id());
+                const bool hasEvm = scope->measuresEvm() && evm != v.evm.end() && evm->second.valid;
+                const QString value = hasEvm ? QString("%1 %").arg(100.0 * evm->second.result.evm, 0, 'f', 2) : QString();
+                source.measurements.append({block->name(), source.trace.color, m, value});
+                if (hasEvm) {
+                    source.constellation.append({QString("%1: EVM %2").arg(block->name(), value), source.trace.color,
+                                                 evm->second.result.points, evm->second.result.qamOrder});
+                }
             }
             sources.append(source);
         }
@@ -1020,7 +1035,9 @@ void MainWindow::onParameterChanged(const QString& key) {
     // These only change how results are shown or measured, not the simulated signals.
     static const QSet<QString> presentationOnly = {"name", "display", "visible", "channelPreset", "channelOffsetMHz", "adjCount",
                                                     "channelBwMHz", "adjSpacingMHz", "adjBwMHz", "channelReference"};
-    if (!presentationOnly.contains(key)) scheduleRerun();
+    const auto* scope = dynamic_cast<const ScopeBlock*>(properties_->block());
+    const bool movesEvm = scope && scope->measuresEvm() && (key == "channelPreset" || key == "channelOffsetMHz" || key == "channelReference");
+    if (!presentationOnly.contains(key) || movesEvm) scheduleRerun();
 }
 
 // ---- Project files --------------------------------------------------------------

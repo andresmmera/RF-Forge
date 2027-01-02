@@ -21,6 +21,7 @@
 #include "blocks/SourceBlock.h"
 #include "core/Circuit.h"
 #include "core/NetworkAnalysis.h"
+#include "core/EvmAnalysis.h"
 #include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
 #include "core/Project.h"
@@ -957,6 +958,94 @@ static void testSimulatedBandwidth() {
     }
 }
 
+/// EVM at the end of a chain of blocks behind an LTE 20 MHz source at 2140 MHz.
+static void testEvm() {
+    using Settings = std::vector<std::pair<const char*, QVariant>>;
+    struct Chain {
+        Circuit circuit;
+        Block* last = nullptr;
+        Block* add(const char* type, const Settings& settings) {
+            Block* b = circuit.addBlock(type, {});
+            for (const auto& [key, value] : settings) b->setParameter(key, value);
+            if (last) circuit.connect(last->id(), b->id());
+            return last = b;
+        }
+        ScopeEvm measure(const Settings& settings = {}) {
+            Block* scope = add("Scope", {{"channelPreset", "LTE 20 MHz"}, {"evm", "On"}});
+            for (const auto& [key, value] : settings) scope->setParameter(key, value);
+            const int wire = circuit.connections().back().id;
+            return measureScopeEvm(circuit, scope->id(), runSimulation(circuit).connectionSignals.at(wire));
+        }
+    };
+    const Settings quiet = {{"powerDbm", -20.0}, {"thermalNoise", "Off"}, {"symbols", 20}};
+    auto db = [](const ScopeEvm& e) { return e.valid ? e.result.evmDb() : 99.0; };
+    {
+        Chain c;
+        c.add("Source", quiet);
+        const ScopeEvm e = c.measure();
+        CHECK_NEAR(db(e) < -55.0 ? 1 : 0, 1, 0, "EVM of the source itself is negligible");
+        CHECK_NEAR(e.sourceName == "Source 1" && e.result.qamOrder == 64 && e.result.points.size() > 1000 ? 1 : 0, 1, 0, "The source is recognized");
+    }
+    {   // Noise: EVM = -SNR. 1200 subcarriers of 15 kHz at 290 K.
+        Chain c;
+        c.add("Source", {{"powerDbm", -75.0}, {"symbols", 40}});
+        c.add("Amplifier", {{"gainDb", 20.0}, {"noiseFigureDb", 6.0}});
+        CHECK_NEAR(db(c.measure()), -(-75.0 - 6.0 - wattsToDbm(kT0 * 18e6)), 0.15, "EVM = -SNR with thermal noise");
+    }
+    {   // A filter, a mirrored IF, an ADC that samples below the IF, and another window: nothing of this is an error.
+        Chain c;
+        c.add("Source", quiet);
+        c.add("Filter", {{"response", "Band-pass"}, {"centerMHz", 2140.0}, {"bandwidthMHz", 30.0}, {"order", 5}});
+        c.add("Mixer", {{"loMHz", 2640.0}, {"iip3Dbm", 60.0}, {"ip1dBDbm", 50.0}});
+        c.add("ADC", {{"bits", 16}, {"fullScaleDbm", -15.0}, {"samplingRateMHz", 400.0}});
+        const ScopeEvm e = c.measure({{"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 100.0}});
+        CHECK_NEAR(db(e) < -48.0 ? 1 : 0, 1, 0, "Filter, high-side LO and IF sampling do not add EVM");
+    }
+    {   // I/Q imbalance: every subcarrier gets the image of its mirror image.
+        Chain c;
+        c.add("Source", quiet);
+        Block* mixer = c.add("Quadrature Mixer", {{"loMHz", 2140.0}, {"gainImbalanceDb", 0.5}, {"phaseImbalanceDeg", 3.0}, {"iip3Dbm", 60.0}, {"ip1dBDbm", 50.0}, {"loLeakageDbm", -200.0}, {"iip2Dbm", 200.0}});
+        Block* iq = c.circuit.addBlock("I/Q Combiner", {});
+        c.circuit.connect(mixer->id(), 0, iq->id(), 0);
+        c.circuit.connect(mixer->id(), 1, iq->id(), 1);
+        c.last = iq;
+        CHECK_NEAR(db(c.measure()), -28.1, 0.4, "EVM from the I/Q imbalance = image rejection");
+    }
+    {   // Compression.
+        double previous = -99.0;
+        for (double power : {-20.0, -10.0, -5.0}) {
+            Chain c;
+            c.add("Source", {{"powerDbm", power}, {"thermalNoise", "Off"}, {"symbols", 20}});
+            c.add("Amplifier", {});
+            const double evm = db(c.measure());
+            CHECK_NEAR(evm > previous + 5.0 ? 1 : 0, 1, 0, "EVM rises when the amplifier is driven harder");
+            previous = evm;
+        }
+    }
+    {   // Which source is received, and what happens without one.
+        Chain c;
+        Block* wanted = c.add("Source", quiet);
+        Block* sum = c.add("Combiner", {});
+        Block* blocker = c.circuit.addBlock("Source", {});
+        for (const auto& [key, value] : quiet) blocker->setParameter(key, value);
+        blocker->setParameter("powerDbm", 0.0);
+        c.circuit.connect(blocker->id(), 0, sum->id(), 1);
+        CHECK_NEAR(c.measure().sourceName == blocker->name() ? 1 : 0, 1, 0, "The stronger source in the channel is the one received");
+        wanted->setParameter("preset", "LTE 10 MHz");
+        blocker->setParameter("preset", "LTE 10 MHz");
+        c.last = sum;
+        CHECK_NEAR(!c.measure().valid && c.measure().message.contains("no LTE 20 MHz source") ? 1 : 0, 1, 0, "Another waveform is reported");
+    }
+    for (const QString& preset : OfdmPresets::names()) {  // every waveform, also without oversampling
+        for (const char* oversampling : {"1", "4"}) {
+            Chain c;
+            c.add("Source", {{"preset", preset}, {"thermalNoise", "Off"}, {"symbols", 8}, {"oversampling", oversampling}});
+            const double evm = db(c.measure({{"channelPreset", preset}}));
+            CHECK_NEAR(evm < -40.0 ? 1 : 0, 1, 0, qPrintable(QString("EVM of %1, oversampling %2 (%3 dB)").arg(preset, oversampling).arg(evm, 0, 'f', 1)));
+        }
+    }
+}
+
 static void testCascade() {
     Circuit c;
     Block* src = c.addBlock("Source", {});
@@ -1479,6 +1568,7 @@ int main() {
     testAdc();
     testAdcSampling();
     testCombinerNoise();
+    testEvm();
     testSimulatedBandwidth();
     testCascade();
     testCascadeThroughMultiports();

@@ -9,6 +9,7 @@
 
 #include "core/Block.h"
 #include "dsp/ChannelMeasurement.h"
+#include "dsp/OfdmGenerator.h"
 
 namespace rf {
 
@@ -29,10 +30,16 @@ public:
     /// Channel-power / ACLR set-up; `enabled` is false when "Channel / ACLR" is Off.
     ChannelPlan channelPlan() const;
 
+    /// Whether the EVM of the channel is measured.
+    bool measuresEvm() const { return text("evm") == "On" && hasOfdmPreset(); }
+
     /// Whether the trace is drawn in the plot (parameter "Show trace").
     bool isShown() const { return text("visible") == "Yes"; }
     /// Name of the spectrum display ("Spectrum 1" ...) in which the trace appears.
     QString displayName() const { return text("display"); }
+
+private:
+    bool hasOfdmPreset() const { return OfdmPresets::names().contains(text("channelPreset")); }
 };
 
 }  // namespace rf

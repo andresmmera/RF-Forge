@@ -116,13 +116,17 @@ void SourceBlock::addSourceNoise(Signal& s) const {
     s.noiseEnabled = true;
 }
 
-Signal SourceBlock::makeOfdm() const {
+OfdmConfig SourceBlock::ofdmConfig() const {
     OfdmConfig cfg = OfdmPresets::byName(text("preset"));
     cfg.qamOrder = text("qam").toInt();
     cfg.oversampling = text("oversampling").toInt();
     cfg.symbolCount = static_cast<int>(number("symbols"));
     cfg.seed = static_cast<unsigned>(id());  // every source carries different data
-    return generateOfdm(cfg, number("centerMHz") * 1e6, number("powerDbm"));
+    return cfg;
+}
+
+Signal SourceBlock::makeOfdm() const {
+    return generateOfdm(ofdmConfig(), number("centerMHz") * 1e6, number("powerDbm"));
 }
 
 /// Two equal tones at fc -/+ spacing/2. Each tone's envelope amplitude is

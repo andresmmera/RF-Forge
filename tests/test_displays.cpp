@@ -419,6 +419,7 @@ static void testEvmAndSweep() {
     auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
     Block *scope = nullptr, *source = nullptr;
     for (const auto& b : scene->circuit().blocks()) {
+        if (b->kind() == Block::Kind::Scope) b->setParameter("evm", "Off");
         if (b->name() == "Scope: PA out") scope = b.get();
         if (b->kind() == Block::Kind::Source) source = b.get();
     }
@@ -443,9 +444,10 @@ static void testEvmAndSweep() {
     emit parameter->activated(parameter->currentIndex());
     check(sweep->findChild<QDoubleSpinBox*>("sweepStart")->value() == -20.0 && sweep->findChild<QDoubleSpinBox*>("sweepStop")->value() == 0.0, "A range around the value is suggested");
     sweep->findChild<QSpinBox*>("sweepPoints")->setValue(3);
+    auto* quantity = sweep->findChild<QComboBox*>("sweepQuantity");
+    quantity->setCurrentIndex(quantity->findData("channel"));
     sweep->run();
     check(sweep->plot()->traces().size() == 3, "The channel power of every scope is drawn");
-    auto* quantity = sweep->findChild<QComboBox*>("sweepQuantity");
     quantity->setCurrentIndex(quantity->findData("evm"));
     check(sweep->plot()->traces().size() == 1 && sweep->plot()->yUnit() == "%", "... and the EVM of the one that measures it");
     check(scene->cell().sweep["parameter"].toString() == "powerDbm" && window.hasUnsavedChanges(), "The set-up belongs to the project");

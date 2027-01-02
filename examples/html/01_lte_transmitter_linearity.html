@@ -33,6 +33,7 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <li>The band-pass filter removes the far-out skirt but not the shoulder inside its passband. Widen its bandwidth to 80 MHz and compare.</li>
 <li>Cell 2: use the Smith chart, then change the cable delay from 4 ns to 40 ns and watch the S11 ripple become faster.</li>
 <li>Cell 3 (F6): the meter on the amplifier alone reads OIP3 = 31.0 and OIP2 = 55.0 dBm, its own parameters. Behind the filter and the pad OIP3 is 11 dB lower, 20.0 dBm, and the second-order product is gone. Raise the input power of the first meter to &minus;3 dBm: it reads 28.4 dBm, and the Log warns that the amplifier is close to compression.</li>
+<li>EVM at the PA output is 0.96 %, far below the 8 % that LTE allows with 64-QAM: here the ACLR, not the EVM, limits the power. Press F7 and <i>Run sweep</i> to see the EVM for source powers from &minus;30 to 0 dBm. At &minus;4 dBm it is 4.5 %, and at 0 dBm 12.5 %. Show the <i>ACLR</i> instead: it starts to fall much earlier.</li>
 </ol>
 <h2>Question</h2>
 <table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Why does ACLR at the PA output not simply equal the PA's IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)</td></tr></table>

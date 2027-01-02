@@ -243,7 +243,7 @@ void drawSymbol(QPainter* p, Block::Kind kind, const QRectF& r) {
         case Block::Kind::InterceptMeter:  // two tones and their products
             path.moveTo(r.bottomLeft());
             path.lineTo(r.bottomRight());
-            for (const auto& [x, height] : {std::pair{0.14, 0.35}, {0.38, 1.0}, {0.62, 1.0}, {0.86, 0.35}}) {
+            for (const auto& [x, height] : {std::pair{0.14, 0.35}, std::pair{0.38, 1.0}, std::pair{0.62, 1.0}, std::pair{0.86, 0.35}}) {
                 path.moveTo(r.left() + r.width() * x, r.bottom());
                 path.lineTo(r.left() + r.width() * x, r.bottom() - h * height);
             }

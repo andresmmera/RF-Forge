@@ -124,8 +124,10 @@
                             "ip1dBDbm": 5,
                             "loLeakageDbm": -65,
                             "loMHz": 2140,
+                            "loopBandwidthKHz": 100,
                             "noiseFigureDb": 12,
                             "phaseImbalanceDeg": 3,
+                            "phaseNoiseDbcHz": -200,
                             "rfReturnLossDb": 12,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
@@ -189,6 +191,7 @@
                         "parameters": {
                             "bits": 12,
                             "fullScaleDbm": 10,
+                            "samplingRateMHz": 0,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
                         },
@@ -241,6 +244,7 @@
                         "parameters": {
                             "bits": 12,
                             "fullScaleDbm": 10,
+                            "samplingRateMHz": 0,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
                         },
@@ -260,6 +264,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 1",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -280,6 +285,7 @@
                             "channelPreset": "Off",
                             "channelReference": "Offset from window centre",
                             "display": "Spectrum 2",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -300,6 +306,7 @@
                             "channelPreset": "Off",
                             "channelReference": "Offset from window centre",
                             "display": "Spectrum 2",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -320,6 +327,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 3",
+                            "evm": "On",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -456,7 +464,7 @@
                 "author": "RF-Forge",
                 "comment": "Press F5. An LTE 5 MHz channel (-85 dBm) and a neighbour 10 MHz higher and 25 dB stronger. The LO is at the centre of the wanted channel, so there is no image filter and no IF: two low-pass filters select the channel. Spectrum 1: antenna; Spectrum 2: I before and after its filter (a real signal, 0 Hz on the left); Spectrum 3: I + jQ. Try: move the LO to 2150 MHz.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-30",
+                "date": "2027-01-02",
                 "revision": "1.0",
                 "size": "A2",
                 "title": "Zero-IF receiver: 2140 MHz to baseband in one step"
@@ -586,8 +594,10 @@
                             "ip1dBDbm": 5,
                             "loLeakageDbm": -65,
                             "loMHz": 2140,
+                            "loopBandwidthKHz": 100,
                             "noiseFigureDb": 12,
                             "phaseImbalanceDeg": 3,
+                            "phaseNoiseDbcHz": -200,
                             "rfReturnLossDb": 12,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
@@ -651,6 +661,7 @@
                         "parameters": {
                             "bits": 12,
                             "fullScaleDbm": 10,
+                            "samplingRateMHz": 0,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
                         },
@@ -703,6 +714,7 @@
                         "parameters": {
                             "bits": 12,
                             "fullScaleDbm": 10,
+                            "samplingRateMHz": 0,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
                         },
@@ -722,6 +734,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 1",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -742,6 +755,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 3",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -762,6 +776,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 3",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -892,7 +907,7 @@
                 "author": "RF-Forge",
                 "comment": "Press F5. One zero-IF receiver takes two carriers, 5 MHz below and above its LO, as in a base station. The strong one (2145 MHz, -55 dBm) has its image at 2135 MHz, where the weak one (-85 dBm) is. With 0.5 dB and 3 degrees of imbalance the image is 28 dB down, and still stronger than the weak carrier. Try: set both imbalances of the I/Q mixer to 0.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-30",
+                "date": "2027-01-02",
                 "revision": "1.0",
                 "size": "A2",
                 "title": "Two carriers around the LO: the image of the strong one falls on the weak one"
@@ -1022,8 +1037,10 @@
                             "ip1dBDbm": 5,
                             "loLeakageDbm": -65,
                             "loMHz": 2140,
+                            "loopBandwidthKHz": 100,
                             "noiseFigureDb": 12,
                             "phaseImbalanceDeg": 3,
+                            "phaseNoiseDbcHz": -200,
                             "rfReturnLossDb": 12,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
@@ -1087,6 +1104,7 @@
                         "parameters": {
                             "bits": 12,
                             "fullScaleDbm": 10,
+                            "samplingRateMHz": 0,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
                         },
@@ -1139,6 +1157,7 @@
                         "parameters": {
                             "bits": 12,
                             "fullScaleDbm": 10,
+                            "samplingRateMHz": 0,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
                         },
@@ -1158,6 +1177,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 1",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -1178,6 +1198,7 @@
                             "channelPreset": "Off",
                             "channelReference": "Offset from window centre",
                             "display": "Spectrum 2",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -1198,6 +1219,7 @@
                             "channelPreset": "LTE 5 MHz",
                             "channelReference": "Absolute frequency",
                             "display": "Spectrum 3",
+                            "evm": "Off",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -1328,7 +1350,7 @@
                 "author": "RF-Forge",
                 "comment": "Press F5. The wanted channel (-85 dBm) with two strong tones 15 and 16 MHz above it. The mixer turns their difference, 1 MHz, into a line inside the channel, and its own LO leakage into a DC offset. No analog filter after the mixer can remove them. Try: set Remove the DC offset to Off; lower the input IP2 of the mixer to 40 dBm.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-30",
+                "date": "2027-01-02",
                 "revision": "1.0",
                 "size": "A2",
                 "title": "What falls on 0 Hz: LO leakage and second-order distortion"
@@ -1401,8 +1423,10 @@
                             "ip1dBDbm": 5,
                             "loLeakageDbm": -65,
                             "loMHz": 2140,
+                            "loopBandwidthKHz": 100,
                             "noiseFigureDb": 12,
                             "phaseImbalanceDeg": 3,
+                            "phaseNoiseDbcHz": -200,
                             "rfReturnLossDb": 12,
                             "sparamFile": "",
                             "sparamSource": "Built-in model"
@@ -1471,10 +1495,263 @@
                 "author": "RF-Forge",
                 "comment": "Press F6. The analyzer sweeps the RF frequency through the band filter, the LNA, the I/Q mixer and the low-pass filter of the I path. The low-pass filter becomes a band-pass filter around the LO. Compare with example 09, cell 3, where the superheterodyne receiver has two passbands. Try: change the LO frequency: the passband follows it.",
                 "company": "RF-Forge - examples",
-                "date": "2026-12-30",
+                "date": "2027-01-02",
                 "revision": "1.0",
                 "size": "A3",
                 "title": "One passband, centred on the LO"
+            }
+        },
+        {
+            "circuit": {
+                "blocks": [
+                    {
+                        "id": 1,
+                        "name": "LTE 5 MHz, 16-QAM",
+                        "parameters": {
+                            "centerMHz": 2140,
+                            "file": "",
+                            "fileSampleRateMHz": 30.72,
+                            "maxSamples": 1000000,
+                            "mode": "LTE/NR-like OFDM",
+                            "notchTone": 0,
+                            "numSamples": 262144,
+                            "oversampling": "4",
+                            "phases": "Random",
+                            "powerDbm": -50,
+                            "preset": "LTE 5 MHz",
+                            "qam": "16",
+                            "representation": "Complex baseband",
+                            "sampleRateMHz": 30.72,
+                            "symbols": 60,
+                            "thermalNoise": "On",
+                            "toneCount": 8,
+                            "tonePowerDbm": -20,
+                            "toneSpacingMHz": 1
+                        },
+                        "type": "Source",
+                        "x": 60,
+                        "y": 220
+                    },
+                    {
+                        "id": 2,
+                        "name": "Splitter",
+                        "parameters": {
+                            "excessLossDb": 0.3,
+                            "returnLossDb": 20,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "ways": 2
+                        },
+                        "type": "Splitter",
+                        "x": 260,
+                        "y": 220
+                    },
+                    {
+                        "id": 3,
+                        "name": "Mixer, clean LO",
+                        "parameters": {
+                            "conversionGainDb": 5,
+                            "gainImbalanceDb": 0,
+                            "ifReturnLossDb": 12,
+                            "iip2Dbm": 60,
+                            "iip3Dbm": 16,
+                            "ip1dBDbm": 5,
+                            "loLeakageDbm": -120,
+                            "loMHz": 2140,
+                            "loopBandwidthKHz": 100,
+                            "noiseFigureDb": 12,
+                            "phaseImbalanceDeg": 0,
+                            "phaseNoiseDbcHz": -200,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Quadrature Mixer",
+                        "x": 480,
+                        "y": 120
+                    },
+                    {
+                        "id": 4,
+                        "name": "I + jQ, clean LO",
+                        "parameters": {
+                            "removeDc": "Off"
+                        },
+                        "type": "I/Q Combiner",
+                        "x": 700,
+                        "y": 120
+                    },
+                    {
+                        "id": 5,
+                        "name": "Scope: clean LO",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 2",
+                            "evm": "On",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 920,
+                        "y": 120
+                    },
+                    {
+                        "id": 6,
+                        "name": "Mixer, noisy LO",
+                        "parameters": {
+                            "conversionGainDb": 5,
+                            "gainImbalanceDb": 0,
+                            "ifReturnLossDb": 12,
+                            "iip2Dbm": 60,
+                            "iip3Dbm": 16,
+                            "ip1dBDbm": 5,
+                            "loLeakageDbm": -120,
+                            "loMHz": 2140,
+                            "loopBandwidthKHz": 100,
+                            "noiseFigureDb": 12,
+                            "phaseImbalanceDeg": 0,
+                            "phaseNoiseDbcHz": -95,
+                            "rfReturnLossDb": 12,
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model"
+                        },
+                        "type": "Quadrature Mixer",
+                        "x": 480,
+                        "y": 320
+                    },
+                    {
+                        "id": 7,
+                        "name": "I + jQ, noisy LO",
+                        "parameters": {
+                            "removeDc": "Off"
+                        },
+                        "type": "I/Q Combiner",
+                        "x": 700,
+                        "y": 320
+                    },
+                    {
+                        "id": 8,
+                        "name": "Scope: noisy LO",
+                        "parameters": {
+                            "adjBwMHz": 18,
+                            "adjCount": 1,
+                            "adjSpacingMHz": 20,
+                            "channelBwMHz": 18,
+                            "channelOffsetMHz": 0,
+                            "channelPreset": "LTE 5 MHz",
+                            "channelReference": "Absolute frequency",
+                            "display": "Spectrum 2",
+                            "evm": "On",
+                            "sparamFile": "",
+                            "sparamSource": "Built-in model",
+                            "visible": "Yes"
+                        },
+                        "type": "Scope",
+                        "x": 920,
+                        "y": 320
+                    }
+                ],
+                "connections": [
+                    {
+                        "from": 1,
+                        "fromPort": 0,
+                        "to": 2,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 0,
+                        "to": 3,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 0,
+                        "to": 4,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 3,
+                        "fromPort": 1,
+                        "to": 4,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 4,
+                        "fromPort": 0,
+                        "to": 5,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 2,
+                        "fromPort": 1,
+                        "to": 6,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 0,
+                        "to": 7,
+                        "toPort": 0
+                    },
+                    {
+                        "from": 6,
+                        "fromPort": 1,
+                        "to": 7,
+                        "toPort": 1
+                    },
+                    {
+                        "from": 7,
+                        "fromPort": 0,
+                        "to": 8,
+                        "toPort": 0
+                    }
+                ],
+                "version": 1
+            },
+            "displays": {
+                "Spectrum 1": {
+                    "traces": {
+                        "5": true,
+                        "8": true
+                    }
+                },
+                "Spectrum 2": {
+                    "mode": 1
+                }
+            },
+            "graphs": [
+                {
+                    "display": "Spectrum 1",
+                    "height": 440,
+                    "width": 720,
+                    "x": 60,
+                    "y": 520
+                },
+                {
+                    "display": "Spectrum 2",
+                    "height": 440,
+                    "name": "Constellation",
+                    "width": 440,
+                    "x": 820,
+                    "y": 520
+                }
+            ],
+            "name": "LO phase noise",
+            "sheet": {
+                "author": "RF-Forge",
+                "comment": "Press F5. Two I/Q mixers receive the same LTE channel. The LO of the lower one has a phase noise of -95 dBc/Hz at 1 MHz and a loop bandwidth of 100 kHz. The spectra are almost the same, but the points of the constellation spread, and the EVM measures it. Try: a phase noise of -105 dBc/Hz, or 64-QAM in the source.",
+                "company": "RF-Forge - examples",
+                "date": "2027-01-02",
+                "revision": "1.0",
+                "size": "A3",
+                "title": "LO phase noise: same spectrum, worse EVM"
             }
         }
     ],

@@ -95,6 +95,7 @@
                             "channelPreset": "LTE 20 MHz",
                             "channelReference": "Offset from window centre",
                             "display": "Spectrum 1",
+                            "evm": "On",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -115,6 +116,7 @@
                             "channelPreset": "LTE 20 MHz",
                             "channelReference": "Offset from window centre",
                             "display": "Spectrum 1",
+                            "evm": "On",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -135,6 +137,7 @@
                             "channelPreset": "LTE 20 MHz",
                             "channelReference": "Offset from window centre",
                             "display": "Spectrum 1",
+                            "evm": "On",
                             "sparamFile": "",
                             "sparamSource": "Built-in model",
                             "visible": "Yes"
@@ -193,6 +196,14 @@
                 "revision": "1.0",
                 "size": "A3",
                 "title": "LTE 20 MHz transmitter chain"
+            },
+            "sweep": {
+                "block": 1,
+                "from": -30,
+                "parameter": "powerDbm",
+                "points": 16,
+                "show": "evm",
+                "to": 0
             }
         },
         {

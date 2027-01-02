@@ -1021,6 +1021,24 @@
                 "unit": "dBm"
             },
             {
+                "default": -200,
+                "key": "phaseNoiseDbcHz",
+                "label": "LO phase noise at 1 MHz offset (-200: none)",
+                "max": -60,
+                "min": -200,
+                "type": "number",
+                "unit": "dBc/Hz"
+            },
+            {
+                "default": 100,
+                "key": "loopBandwidthKHz",
+                "label": "LO loop bandwidth",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "kHz"
+            },
+            {
                 "default": 12,
                 "key": "rfReturnLossDb",
                 "label": "RF port return loss",
@@ -1146,6 +1164,24 @@
                 "min": -200,
                 "type": "number",
                 "unit": "dBm"
+            },
+            {
+                "default": -200,
+                "key": "phaseNoiseDbcHz",
+                "label": "LO phase noise at 1 MHz offset (-200: none)",
+                "max": -60,
+                "min": -200,
+                "type": "number",
+                "unit": "dBc/Hz"
+            },
+            {
+                "default": 100,
+                "key": "loopBandwidthKHz",
+                "label": "LO loop bandwidth",
+                "max": 10000,
+                "min": 0.1,
+                "type": "number",
+                "unit": "kHz"
             },
             {
                 "default": 12,
@@ -1476,6 +1512,17 @@
                 "max": 3,
                 "min": 1,
                 "type": "number",
+                "unit": ""
+            },
+            {
+                "choices": [
+                    "Off",
+                    "On"
+                ],
+                "default": "Off",
+                "key": "evm",
+                "label": "EVM and constellation",
+                "type": "choice",
                 "unit": ""
             },
             {

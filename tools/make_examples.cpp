@@ -130,9 +130,10 @@ Project lteTransmitter() {
     Block* bpf = add(tx, "Filter", 460, 200, "Band-pass filter", bandpass(2140, 40, 4, 1));
     Block* att = add(tx, "Attenuator", 660, 200, "Pad", {{"lossDb", 10}});
     wire(tx, src, pa); wire(tx, pa, bpf); wire(tx, bpf, att);
-    scope(tx, src, 0, 230, 400, "Scope: source out", kLte);
-    scope(tx, pa, 0, 430, 400, "Scope: PA out", kLte);
-    scope(tx, bpf, 0, 630, 400, "Scope: filter out", kLte);
+    scope(tx, src, 0, 230, 400, "Scope: source out", kLte, {{"evm", "On"}});
+    scope(tx, pa, 0, 430, 400, "Scope: PA out", kLte, {{"evm", "On"}});
+    scope(tx, bpf, 0, 630, 400, "Scope: filter out", kLte, {{"evm", "On"}});
+    tx.sweep = QJsonObject{{"block", src->id()}, {"parameter", "powerDbm"}, {"from", -30}, {"to", 0}, {"points", 16}, {"show", "evm"}};
 
     auto& vna = newCell(p, "S-parameters", "Network analyzer bench of the transmit chain",
         "Press F6. The network analyzer sweeps the same chain: amplifier, cable (delay gives S11 ripple), filter and pad. "
@@ -877,7 +878,7 @@ Project zeroIfReceiver() {
     scope(rx, r.antenna, 0, 430, 460, "Scope: antenna", kLte5, at(kLo, "Spectrum 1"));
     scope(rx, r.mixer, 0, 1060, 460, "Scope: I at the mixer", "Off", {{"display", "Spectrum 2"}});
     scope(rx, r.i, 0, 1260, 460, "Scope: I after the filter", "Off", {{"display", "Spectrum 2"}});
-    scope(rx, r.out, 0, 1860, 200, "Scope: I + jQ", kLte5, at(0, "Spectrum 3"));
+    scope(rx, r.out, 0, 1860, 200, "Scope: I + jQ", kLte5, at(0, "Spectrum 3"))->setParameter("evm", "On");
 
     auto& im = newCell(p, "I-Q imbalance", "Two carriers around the LO: the image of the strong one falls on the weak one",
         "Press F5. One zero-IF receiver takes two carriers, 5 MHz below and above its LO, as in a base station. The strong one (2145 MHz, "
@@ -909,6 +910,30 @@ Project zeroIfReceiver() {
         add(sp, "Quadrature Mixer", 660, 200, "I/Q mixer (LO 2140 MHz)", mixer), add(sp, "Filter", 860, 200, "I channel filter", lowPass(2.5))};
     for (std::size_t i = 1; i < loop.size(); ++i) wire(sp, loop[i - 1], loop[i]);
     wire(sp, loop.back(), loop.front());
+
+    auto& pn = newCell(p, "LO phase noise", "LO phase noise: same spectrum, worse EVM",
+        "Press F5. Two I/Q mixers receive the same LTE channel. The LO of the lower one has a phase noise of -95 dBc/Hz at 1 MHz and a loop "
+        "bandwidth of 100 kHz. The spectra are almost the same, but the points of the constellation spread, and the "
+        "EVM measures it. Try: a phase noise of -105 dBc/Hz, or 64-QAM in the source.");
+    Block* ps = add(pn, "Source", 60, 220, "LTE 5 MHz, 16-QAM", {{"preset", kLte5}, {"centerMHz", kLo}, {"powerDbm", -50}, {"qam", "16"}, {"thermalNoise", "On"}, {"symbols", 60}});
+    Block* split = add(pn, "Splitter", 260, 220, "Splitter");
+    wire(pn, ps, split);
+    for (int i = 0; i < 2; ++i) {
+        const double y = i == 0 ? 120 : 320;
+        const QString which = i == 0 ? "clean LO" : "noisy LO";
+        Block* mix = add(pn, "Quadrature Mixer", 480, y, "Mixer, " + which, {{"loMHz", kLo}, {"gainImbalanceDb", 0}, {"phaseImbalanceDeg", 0}, {"loLeakageDbm", -120},
+                                                              {"phaseNoiseDbcHz", i == 0 ? -200 : -95}, {"loopBandwidthKHz", 100}});
+        Block* join = add(pn, "I/Q Combiner", 700, y, "I + jQ, " + which);
+        wire(pn, split, i, mix, 0); wire(pn, mix, 0, join, 0); wire(pn, mix, 1, join, 1);
+        Block* s = scope(pn, join, 0, 920, y, "Scope: " + which, kLte5, at(0, "Spectrum 2"));
+        s->setParameter("evm", "On");
+        QJsonObject ticks = pn.displays["Spectrum 1"].toObject()["traces"].toObject();
+        ticks[QString::number(s->id())] = true;
+        pn.displays["Spectrum 1"] = QJsonObject{{"traces", ticks}};
+    }
+    pn.displays["Spectrum 2"] = QJsonObject{{"mode", 1}};
+    pn.addGraph({"Spectrum 1", {60, 520, 720, 440}});
+    pn.addGraph({"Spectrum 2", {820, 520, 440, 440}, "Constellation"});
 
     rx.addGraph({"Spectrum 1", {60, 620, 820, 420}});
     rx.addGraph({"Spectrum 3", {940, 620, 820, 420}});

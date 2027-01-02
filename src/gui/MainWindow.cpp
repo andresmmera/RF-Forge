@@ -220,9 +220,9 @@ void MainWindow::createActions() {
         if (onToolbar) toolbar->addAction(a);
         return a;
     };
-    addAction(file, tr("&New project"), QKeySequence::New, &MainWindow::newProject, true);
-    addAction(file, tr("&Open project…"), QKeySequence::Open, &MainWindow::openProject, true);
-    addAction(file, tr("&Save project"), QKeySequence::Save, &MainWindow::saveProject, true);
+    addAction(file, tr("&New project"), QKeySequence::New, &MainWindow::newProject, true)->setIconText(tr("New"));
+    addAction(file, tr("&Open project…"), QKeySequence::Open, &MainWindow::openProject, true)->setIconText(tr("Open"));
+    addAction(file, tr("&Save project"), QKeySequence::Save, &MainWindow::saveProject, true)->setIconText(tr("Save"));
     file->addAction(tr("Save project &as…"), this, &MainWindow::saveProjectAs);
     file->addSeparator();
     addAction(file, tr("Export &PDF…"), QKeySequence(Qt::CTRL | Qt::Key_P), &MainWindow::exportPdf, true);
@@ -259,6 +259,9 @@ void MainWindow::createActions() {
     for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
     addAction(sim, tr("&Parameter sweep…"), Qt::Key_F7, &MainWindow::showSweep, false)->setToolTip(tr("Plot a result against one parameter of a block (F7)"));
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
+    runSpectrumAction_->setIconText(tr("Run spectrum"));  // short texts: the toolbar must fit in the window
+    runNetwork->setIconText(tr("Run network analysis"));
+    autoRunAction_->setIconText(tr("Auto re-run"));
     autoRunAction_->setCheckable(true);
     autoRunAction_->setChecked(true);
     autoRunAction_->setToolTip(tr("Repeat the last analysis (spectrum or S-parameters) whenever something changes"));
@@ -997,7 +1000,7 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
                 source.measurements.append({block->name(), source.trace.color, m, value});
                 if (hasEvm) {
                     source.constellation.append({QString("%1: EVM %2").arg(block->name(), value), source.trace.color,
-                                                 evm->second.result.points, evm->second.result.qamOrder});
+                                                 evm->second.result.points, evm->second.result.qamOrder, evm->second.result.evm});
                 }
             }
             sources.append(source);

@@ -45,17 +45,21 @@ void ConstellationPlot::paintPlot(QPainter& p) {
 
     p.save();
     p.setClipRect(area);
-    for (const Cloud& c : clouds_) {
+    QVector<const Cloud*> order;
+    for (const Cloud& c : clouds_) order.append(&c);
+    std::stable_sort(order.begin(), order.end(), [](const Cloud* a, const Cloud* b) { return a->evm > b->evm; });
+    for (const Cloud* cloud : order) {
+        const Cloud& c = *cloud;
         p.setPen(Qt::NoPen);
         p.setBrush(c.color);
         for (const Sample& z : c.points) p.drawEllipse(toPixel(z), 1.3, 1.3);
     }
-    std::set<int> orders;
-    for (const Cloud& c : clouds_) orders.insert(c.qamOrder);
+    std::set<int> qamOrders;
+    for (const Cloud& c : clouds_) qamOrders.insert(c.qamOrder);
     p.setPen(QPen(text, 1.2));
-    for (int order : orders) {  // crosses at the ideal points
-        const int levels = static_cast<int>(std::lround(std::sqrt(order)));
-        const double norm = 1.0 / std::sqrt(2.0 * (order - 1) / 3.0);
+    for (int qam : qamOrders) {  // crosses at the ideal points
+        const int levels = static_cast<int>(std::lround(std::sqrt(qam)));
+        const double norm = 1.0 / std::sqrt(2.0 * (qam - 1) / 3.0);
         const double r = std::min(4.0, norm * side / 2.0 / kExtent * 0.6);
         for (int i = 0; i < levels; ++i) {
             for (int q = 0; q < levels; ++q) {

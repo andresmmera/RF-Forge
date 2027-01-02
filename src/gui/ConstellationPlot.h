@@ -22,6 +22,7 @@ public:
         QColor color;
         std::vector<Sample> points;
         int qamOrder = 4;
+        double evm = 0.0;  ///< The cloud with the larger one is drawn behind the others.
     };
 
     explicit ConstellationPlot(QWidget* parent = nullptr);

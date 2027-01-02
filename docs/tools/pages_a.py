@@ -21,7 +21,7 @@ def index():
  ['<a href="01-getting-started.html">1. Getting started</a>', 'The interface, wiring, saving, printing', '01'],
  ['<a href="02-units-and-conventions.html">2. Units</a>', 'dB, dBm, dBc, noise density, how power is handled', '-'],
  ['<a href="03-signals-and-spectrum.html">3. Signals and spectrum</a>', 'Sampling, I/Q, complex baseband, FFT, resolution bandwidth', '01'],
- ['<a href="04-modulation-ofdm.html">4. Modulation and OFDM</a>', 'OFDM, QAM, PAPR, channel power, ACLR', '01, 04, 05'],
+ ['<a href="04-modulation-ofdm.html">4. Modulation and OFDM</a>', 'OFDM, QAM, PAPR, channel power, ACLR, EVM', '01, 04, 05'],
  ['<a href="05-amplifiers-nonlinearity.html">5. Amplifiers</a>', 'Gain, P1dB, IP3, IM3, back-off, CSO/CTB', '01, 04, 07, 12'],
  ['<a href="06-noise.html">6. Noise</a>', 'Thermal noise, noise figure, Friis, sensitivity', '02, 03, 06'],
  ['<a href="07-filters-and-passives.html">7. Filters and passives</a>', 'Filters, splitters, couplers, cables, isolators', '07, 08'],
@@ -79,6 +79,7 @@ def getting_started():
 <ul>
 <li><b>Run spectrum</b> (<kbd>F5</kbd>) simulates the signal through the cell. <b>Run network analysis</b> (<kbd>F6</kbd>) sweeps the S-parameters of every Network Analyzer and the noise figure of every Noise Figure Analyzer, and measures with every Intercept Point Meter.</li>
 <li><b>Channel / ACLR set-up.</b> A scope measures the channel at a position that is either an <i>offset from the window centre</i> or an <i>absolute frequency</i> (property <i>Channel position is</i>). Use the absolute frequency after a mixer or a combiner, where the window centre is not where you expect the signal.</li>
+<li><b>Parameter sweep</b> (<i>Simulation</i> menu, <kbd>F7</kbd>) plots a result against one parameter of a block. Choose the block, the parameter, its range and the number of points, and press <i>Run sweep</i>. Every point is a complete simulation. <i>Show</i> selects the result, for every scope of the cell: total power, channel power, ACLR, EVM, or the gain, noise figure and OIP3 of the Cascade table. The schematic is not changed, and the set-up is saved with the cell.</li>
 <li><b>Auto re-run</b> (toolbar and <i>Simulation</i> menu, on by default): the <i>last analysis you ran</i> in the cell (spectrum or S-parameters) is repeated automatically about 0.3 s after any change: a parameter, a wire, a new or deleted block. Changes that only affect presentation (block names, display choice, show/hide, channel measurement set-up) just redraw. Switch it off for very heavy simulations and press F5/F6 yourself.</li>
 <li><b>Several displays.</b> The <i>Display</i> property of a scope, network analyzer or noise figure analyzer selects the window where its trace appears by default, which separates signals that do not belong on one axis (for example RF at 3500 MHz and IF at 500 MHz). <i>Displays &#9656; New spectrum display</i> and <i>New network display</i> add empty windows.</li>
 <li><b>Traces.</b> Every display lists all the scopes (or S-parameters) of the cell in its <i>Traces</i> tab. Tick the ones to draw; the same trace can be in several displays, for example once at full span and once zoomed in.</li>
@@ -93,6 +94,7 @@ def getting_started():
 <li><b>Markers</b>: click the plot to place one, drag to move, type a frequency in the table, or use <i>Peak</i>, <i>Min</i>, <i>&#9664; Peak</i>, <i>Peak &#9654;</i>. The table also shows the band power between marker 1 and 2.</li>
 <li><b>Zoom</b> a plot with the mouse wheel, double-click to reset. In the schematic use <kbd>Ctrl</kbd>+wheel, or <b>View</b> menu (<kbd>Ctrl</kbd>+<kbd>9</kbd> zoom to content, <kbd>Ctrl</kbd>+<kbd>0</kbd> whole sheet).</li>
 </ul>
+<figure>''' + img('ui_sweep.png', 'Parameter sweep') + '''<figcaption>Parameter sweep of example 01: EVM versus the power of the source. The power amplifier limits it above about &minus;8 dBm.</figcaption></figure>
 <figure>''' + img('ui_repeater_displays.png', 'Display windows') + '''<figcaption>The multiband repeater example: five sources combined, with one of its three spectrum displays in front of the schematic.</figcaption></figure>
 <h2>Projects, examples, printing</h2>
 <ul>
@@ -104,7 +106,7 @@ def getting_started():
 ''' + callout('key', 'Command line', 'The program can also print the sheets without opening a window: <pre>RF-Forge --export-pdf schematics.pdf project.rfproj</pre> (use <code>QT_QPA_PLATFORM=offscreen</code> on a machine without a display). Useful for documenting design variants automatically.') + '''
 <h2>Keyboard shortcuts</h2>
 ''' + table(['Key', 'Action'], [
- ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure, intercept points)'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
+ ['F5', 'Run spectrum (time domain)'], ['F6', 'Run network analysis (S-parameters, noise figure, intercept points)'], ['F7', 'Parameter sweep'], ['F1', 'Open this documentation'], ['F2', 'Rename cell'], ['F4', 'Sheet properties (title block)'],
  ['Ctrl+N / O / S', 'New / open / save project'], ['Ctrl+P', 'Print the sheets to a PDF'], ['Ctrl+9 / Ctrl+0', 'Zoom to content / whole sheet'], ['Delete', 'Delete the selection in the schematic'], ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Ctrl+X / C / V', 'Cut / copy / paste blocks; paste an image'], ['Ctrl+A', 'Select all'], ['R', 'Rotate the selected components (circuit-level cells)']])
     return lead, body
 
@@ -206,6 +208,13 @@ def modulation():
 <p><b>Channel power</b> is the power integrated over the channel bandwidth. <b>ACLR</b> (adjacent channel leakage ratio) compares it with the power that leaks into a neighbouring channel:</p>
 ''' + eq('ACLR = P<sub>channel</sub> / P<sub>adjacent</sub>   [dB: P<sub>ch</sub>(dBm) &minus; P<sub>adj</sub>(dBm)]') + '''
 <p>The leakage comes from the transmitter's nonlinearity (intermodulation of the many subcarriers) and from phase noise. Standards set minimum ACLR: for example about 45&nbsp;dB for 5G NR base stations (3GPP TS 38.104) and 30&ndash;33&nbsp;dB for LTE user equipment. A scope with a <i>Channel / ACLR</i> setting integrates the wanted channel and the adjacent channels (1&ndash;3 per side) and shades them in the plot.</p>
+<h2>EVM and the constellation</h2>
+<p>ACLR tells what a transmitter does to its neighbours. The <b>error vector magnitude</b> (EVM) tells how well the signal itself can be received. The receiver recovers the QAM points and measures how far each one is from where it was sent:</p>
+''' + eq('EVM = &radic;( mean |received &minus; sent|&sup2; / mean |sent|&sup2; )') + '''
+<p>It joins everything that disturbs the signal in one number: noise, distortion, I/Q imbalance, phase noise, interference. If these are independent, their powers add. With noise alone, EVM in dB is the negative of the SNR: 20 dB of SNR give &minus;20 dB, or 10 %. The denser the constellation, the smaller the error it stands. 3GPP allows a base station 17.5 % with QPSK, 12.5 % with 16-QAM, 8 % with 64-QAM and 3.5 % with 256-QAM.</p>
+<p><b>In the program:</b> in the properties of a scope, choose the waveform of the source in <i>Channel / ACLR</i>, check the channel position, and set <i>EVM and constellation</i> to On. After <kbd>F5</kbd> the value is in the <i>Channel / ACLR</i> table and in the Log. Switch the display of the scope from <i>Spectrum</i> to <i>Constellation</i> to see the points; a graph on the sheet follows it. To see both at once, show the trace in two displays.</p>
+<ul><li>The program knows the data of its OFDM sources and compares with them. If several sources before the scope have this waveform, it reports the one that it recognizes best: with a strong interferer in the channel that is the interferer. IQ files have no reference, so they have no EVM.</li>
+<li>Like a real receiver, it corrects the gain and phase of each subcarrier and the common phase of each symbol. The slope of a filter or a delay is therefore no error.</li></ul>
 ''' + tryit('Open example 04 (5G transmitter). The PA is driven into compression. Read the ACLR at <i>Scope: PA out</i> and at <i>Scope: antenna</i>. Now reduce the <i>Driver</i> gain by 6 dB and press F5 again. The channel power at the PA output falls from +16.1 to +10.4 dBm (you gave up 5.7 dB) and ACLR rises from about 35.5 dB to about 42 dB. Reduce it by another 4 dB: ACLR hardly improves any more (43 dB). Why? Because the <i>generated signal itself</i> only has about 41&ndash;42 dB ACLR (the OFDM source has no transmit windowing): a transmitter cannot be cleaner than its input. Real 5G transmitters add filtering or windowing to reach the 45 dB of the standard.')
     return lead, body
 

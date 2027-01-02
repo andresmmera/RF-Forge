@@ -79,6 +79,12 @@ void SpectrumPlot::setYAxis(const QString& unit, const QString& note, bool fitTo
     emit markersChanged();  // unit labels in the marker panel
 }
 
+void SpectrumPlot::setXAxis(const QString& title, const QString& unit) {
+    xTitle_ = title;
+    xUnit_ = unit;
+    update();
+}
+
 void SpectrumPlot::updateRanges() {
     bool first = true;
     double peak = -1e300, low = 1e300;
@@ -270,8 +276,8 @@ void SpectrumPlot::paintPlot(QPainter& p) {
     drawTraces(p);
     drawLegend(p);
     drawMarkers(p);
-    if (onSheet()) drawReadings(p);
-    else drawCursor(p);
+    if (onSheet() || !xTitle_.isEmpty()) drawReadings(p);  // a sweep has no marker table
+    if (!onSheet()) drawCursor(p);
 }
 
 void SpectrumPlot::drawAxes(QPainter& p) const {
@@ -307,7 +313,7 @@ void SpectrumPlot::drawAxes(QPainter& p) const {
                              : tr("RBW %1 kHz      Y: dBm per bin")
                                    .arg(traces_.first().spectrum.binWidthHz / 1e3, 0, 'f', 2);
     p.drawText(QRectF(r.left(), r.bottom() + 20, r.width(), 18), Qt::AlignCenter,
-               tr("Frequency (MHz)      %1").arg(note));
+               (xTitle_.isEmpty() ? tr("Frequency (MHz)") : xTitle_) + "      " + note);
 }
 
 void SpectrumPlot::drawTraces(QPainter& p) const {
@@ -346,6 +352,10 @@ void SpectrumPlot::drawTraces(QPainter& p) const {
         }
         p.setPen(QPen(t.color, 1.3));
         p.drawPolyline(line);
+        if (xTitle_.isEmpty()) continue;
+        p.setBrush(t.color);
+        for (const QPointF& point : line) p.drawEllipse(point, 2.5, 2.5);
+        p.setBrush(Qt::NoBrush);
     }
     p.restore();
 }
@@ -401,7 +411,7 @@ void SpectrumPlot::drawCursor(QPainter& p) const {
 
     const QFontMetrics fm(pixelFont(11));
     int y = r.top() + 6;
-    p.drawText(r.left() + 6, y + fm.ascent(), QString("%1 MHz").arg(freq / 1e6, 0, 'f', 4));
+    p.drawText(r.left() + 6, y + fm.ascent(), QString("%1 %2").arg(freq / 1e6, 0, 'f', xTitle_.isEmpty() ? 4 : 2).arg(xUnit_));
     for (const Trace& t : traces_) {
         const auto& f = t.spectrum.freqHz;
         if (f.empty() || freq < f.front() || freq > f.back()) continue;
@@ -414,14 +424,14 @@ void SpectrumPlot::drawCursor(QPainter& p) const {
 
 void SpectrumPlot::drawReadings(QPainter& p) const {
     const QFontMetrics fm(pixelFont(11));
-    int y = plotRect().top() + 6;
+    int y = plotRect().top() + 6 + (onSheet() ? 0 : (fm.height() + 2) * static_cast<int>(traces_.size() + 1));  // below the cursor readings
     const int decimals = yUnit_ == "deg" ? 1 : 2;
     for (int i = 0; i < markers_.size(); ++i) {
         const Reading r = reading(i);
         if (!r.valid) continue;
         p.setPen(r.color);
         p.drawText(plotRect().left() + 6, y + fm.ascent(),
-                   QString("M%1  %2 MHz  %3 %4").arg(i + 1).arg(r.freqHz / 1e6, 0, 'f', 3).arg(r.levelDbm, 0, 'f', decimals).arg(yUnit_));
+                   QString("M%1  %2 %3  %4 %5").arg(i + 1).arg(r.freqHz / 1e6, 0, 'f', 3).arg(xUnit_).arg(r.levelDbm, 0, 'f', decimals).arg(yUnit_));
         y += fm.height() + 2;
     }
 }

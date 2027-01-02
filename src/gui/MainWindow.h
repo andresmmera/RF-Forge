@@ -55,6 +55,7 @@ class ProjectTree;
 class PropertyEditor;
 class Ribbon;
 class SchematicScene;
+class SweepWindow;
 class SchematicView;
 
 /// \brief Main application window (see the file description).
@@ -110,6 +111,7 @@ private slots:
     void recomputeSpectra();
     // Help
     void openDocumentation(const QString& page = "index.html");
+    void showSweep();     ///< Opens the window of the parameter sweep (F7).
     void showExamples();  ///< Opens the window with the example projects.
     void about();
 
@@ -225,6 +227,7 @@ private:
     QDockWidget* logDock_ = nullptr;
     std::map<QString, InstrumentDisplay*> displays_;  ///< By name; top-level windows owned by this class.
     std::map<QString, QByteArray> displayGeometry_;   ///< Window placement, kept while a display does not exist.
+    SweepWindow* sweep_ = nullptr;                    ///< Likewise.
     ExampleBrowser* examples_ = nullptr;              ///< Top-level window, created when it is first opened.
     Project::Cell* shownCell_ = nullptr;              ///< Cell whose settings the displays hold.
 };

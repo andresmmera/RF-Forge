@@ -70,6 +70,7 @@ Project::Note Project::Note::fromJson(const QJsonObject& o) {
 QJsonObject Project::Cell::toJson() const {
     QJsonObject o{{"name", name}, {"sheet", sheet.toJson()}, {"circuit", circuit.toJson()}};
     if (!displays.isEmpty()) o["displays"] = displays;
+    if (!sweep.isEmpty()) o["sweep"] = sweep;
     QJsonArray graphArray, noteArray;
     for (const auto& [id, g] : graphs) graphArray.append(g.toJson());
     for (const auto& [id, n] : notes) noteArray.append(n.toJson());
@@ -81,6 +82,7 @@ QJsonObject Project::Cell::toJson() const {
 void Project::Cell::readDrawing(const QJsonObject& o) {
     if (o.contains("sheet")) sheet = SheetInfo::fromJson(o["sheet"].toObject());
     displays = o["displays"].toObject();
+    sweep = o["sweep"].toObject();
     graphs.clear();
     notes.clear();
     for (const QJsonValue& g : o["graphs"].toArray()) addGraph(Graph::fromJson(g.toObject()));
@@ -135,6 +137,7 @@ Project::Cell& Project::duplicateCell(int index) {
     Cell& copy = addCell(base);
     copy.sheet = cell(index).sheet;
     copy.displays = cell(index).displays;
+    copy.sweep = cell(index).sweep;
     copy.graphs = cell(index).graphs;
     copy.notes = cell(index).notes;
     copy.circuit.fromJson(circuit, nullptr);  // round-trips data we just produced

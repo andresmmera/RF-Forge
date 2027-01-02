@@ -60,6 +60,7 @@ public:
         /// Settings of the instrument windows for this cell, by display name ("Spectrum 1": {...}).
         /// Written and read by the GUI; the engine does not use them.
         QJsonObject displays;
+        QJsonObject sweep;        ///< Set-up of the parameter sweep, written and read by the GUI.
         std::map<int, Graph> graphs;  ///< Graphs on the sheet, by an arbitrary id.
 
         std::map<int, Note> notes;    ///< Text blocks and images on the sheet, by an arbitrary id.

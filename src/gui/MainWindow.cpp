@@ -60,6 +60,7 @@
 #include "gui/SheetDialog.h"
 #include "gui/SpectrumDisplay.h"
 #include "gui/SpectrumPlot.h"
+#include "gui/SweepWindow.h"
 
 namespace rf {
 namespace {
@@ -106,6 +107,7 @@ MainWindow::~MainWindow() {
     }
     for (auto& [name, window] : displays_) delete window;  // top-level windows: no parent deletes them
     delete examples_;
+    delete sweep_;
 }
 
 // ---- UI construction --------------------------------------------------------
@@ -255,6 +257,7 @@ void MainWindow::createActions() {
     QAction* runNetwork = addAction(sim, tr("Run &network analysis (S-parameters, noise figure, intercept points)"), Qt::Key_F6, &MainWindow::runNetworkAnalysis, true);
     runNetwork->setToolTip(tr("Sweep S-parameters of this cell (F6): of its circuit, or for its Network Analyzer blocks; and the noise figure and the intercept points for its Noise Figure Analyzers and Intercept Point Meters"));
     for (QAction* run : {runSpectrumAction_, runNetwork}) run->setShortcutContext(Qt::ApplicationShortcut);  // also from a display
+    addAction(sim, tr("&Parameter sweep…"), Qt::Key_F7, &MainWindow::showSweep, false)->setToolTip(tr("Plot a result against one parameter of a block (F7)"));
     autoRunAction_ = sim->addAction(tr("&Auto re-run after changes"));
     autoRunAction_->setCheckable(true);
     autoRunAction_->setChecked(true);
@@ -413,6 +416,7 @@ void MainWindow::destroyCellViews() {
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
     shownCell_ = nullptr;
+    if (sweep_) sweep_->setCell(nullptr);
     while (!displays_.empty()) removeDisplay(displays_.begin()->first);
     cascadePanel_->setResults({});
     for (CellView& v : views_) {
@@ -431,7 +435,10 @@ void MainWindow::rebuildCellViews(int selectIndex) {
     selectCell(selectIndex);
 }
 
-void MainWindow::refreshTree() { tree_->setProject(project_, currentCell_); }
+void MainWindow::refreshTree() {
+    tree_->setProject(project_, currentCell_);
+    if (sweep_) sweep_->setCell(shownCell_);  // blocks may have come, gone or changed their names
+}
 
 void MainWindow::selectCell(int index) {
     if (index == currentCell_) return;
@@ -461,6 +468,7 @@ void MainWindow::showCell(int index) {
     properties_->setBlock(nullptr);
     storeDisplays();  // of the cell shown until now
     shownCell_ = nullptr;
+    if (sweep_) sweep_->setCell(nullptr);
     if (index < 0 || index >= static_cast<int>(views_.size())) {
         view_->setScene(nullptr);
         return;
@@ -479,6 +487,7 @@ void MainWindow::showCell(int index) {
     }
     logView_->setPlainText(v.log);
     shownCell_ = &project_.cell(index);
+    if (sweep_) sweep_->setCell(shownCell_);
     for (auto& [name, window] : displays_) window->setState(shownCell_->displays.value(name).toObject());
     updateDisplays();
     updateDisplayTitles();
@@ -554,6 +563,7 @@ void MainWindow::deleteCell(int i) {
     properties_->setBlock(nullptr);
     view_->setScene(nullptr);
     shownCell_ = nullptr;
+    if (sweep_) sweep_->setCell(nullptr);
     currentCell_ = -1;
     if (project_.cell(i).circuit.level() == CellLevel::Circuit) ++circuitRevision_;
     CellView& v = views_[static_cast<std::size_t>(i)];
@@ -1335,6 +1345,17 @@ bool MainWindow::exportPdfTo(const QString& path, QString* error) {
     painter.end();
     QApplication::restoreOverrideCursor();
     return true;
+}
+
+// ---- Parameter sweep ------------------------------------------------------------------
+
+void MainWindow::showSweep() {
+    if (!sweep_) sweep_ = new SweepWindow;
+    sweep_->setFftSize(static_cast<std::size_t>(fftSizeCombo_->currentData().toInt()));
+    sweep_->setCell(shownCell_);
+    sweep_->show();
+    sweep_->raise();
+    sweep_->activateWindow();
 }
 
 // ---- Help ----------------------------------------------------------------------------

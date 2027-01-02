@@ -70,6 +70,9 @@ public:
     /// S-parameters. With `fitToData` the automatic scale spans the data
     /// instead of a given range below the peak. `note` replaces the footer text.
     void setYAxis(const QString& unit, const QString& note = QString(), bool fitToData = false);
+    /// \brief For a plot against something other than the frequency. The x values of the traces are then
+    /// 1e6 times the value to show (as Hz for MHz), and the points are marked.
+    void setXAxis(const QString& title, const QString& unit);
     QString yUnit() const { return yUnit_; }
     /// Text shown while there are no traces.
     void setPlaceholderText(const QString& text) { placeholder_ = text; update(); }
@@ -152,6 +155,7 @@ private:
     QString placeholder_ = tr("Add Scope blocks, connect them to any output, then press Run (F5).");
     QString axisNote_;  ///< Footer text; empty = default (resolution bandwidth).
     bool fitY_ = false;
+    QString xTitle_, xUnit_ = "MHz";  ///< Without a title the axis is the frequency.
     int cursorX_ = -1;  ///< Hover cursor pixel column, -1 = hidden.
 };
 

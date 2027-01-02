@@ -102,6 +102,8 @@ public:
     QJsonObject toJson() const;
     /// \brief Replaces the content. On failure the circuit is left empty.
     bool fromJson(const QJsonObject& root, QString* error);
+    /// \brief A copy that uses the same circuit-level cells.
+    std::unique_ptr<Circuit> clone() const;
     /// \brief The given blocks and the wires between them, in the format of toJson().
     QJsonObject toJson(const std::set<int>& blockIds) const;
     /// \brief Adds copies of the blocks and wires of toJson(), moved by `offset`. The copies get new ids,

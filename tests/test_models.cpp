@@ -25,6 +25,7 @@
 #include "core/EvmAnalysis.h"
 #include "core/InterceptAnalysis.h"
 #include "core/NoiseAnalysis.h"
+#include "core/ParameterSweep.h"
 #include "core/Project.h"
 #include "dsp/ChannelMeasurement.h"
 #include "core/Simulator.h"
@@ -1100,6 +1101,39 @@ static void testPhaseNoise() {
     }
 }
 
+static void testSweep() {
+    Circuit c;
+    Block* source = c.addBlock("Source", {});
+    source->setParameter("symbols", 10);
+    Block* amplifier = c.addBlock("Amplifier", {});
+    Block* scope = c.addBlock("Scope", {});
+    scope->setParameter("channelPreset", "LTE 20 MHz");
+    scope->setParameter("evm", "On");
+    c.connect(source->id(), amplifier->id());
+    c.connect(amplifier->id(), scope->id());
+    const QJsonObject before = c.toJson();
+    auto curve = [](const SweepResult& r, SweepQuantity q) {
+        for (const SweepCurve& s : r.curves) if (s.quantity == q) return s;
+        return SweepCurve{};
+    };
+    const SweepResult power = runParameterSweep(c, {source->id(), "powerDbm", -40.0, 0.0, 5}, 8192);
+    const SweepCurve channel = curve(power, SweepQuantity::ChannelPower), evm = curve(power, SweepQuantity::Evm), aclr = curve(power, SweepQuantity::Aclr);
+    CHECK_NEAR(channel.x.size() == 5 && channel.x[1] == -30.0 && channel.x[4] == 0.0 ? 1 : 0, 1, 0, "Sweep: the values of the parameter");
+    CHECK_NEAR(channel.y[1] - channel.y[0], 10.0, 0.02, "Sweep: the output follows the input at low power");
+    CHECK_NEAR(channel.y[4] - channel.y[3] < 9.5 ? 1 : 0, 1, 0, "... and is compressed at high power");
+    CHECK_NEAR(evm.y[4] > 5.0 * evm.y[1] && aclr.y[4] < aclr.y[1] - 5.0 ? 1 : 0, 1, 0, "... where EVM and ACLR get worse");
+    CHECK_NEAR(c.toJson() == before ? 1 : 0, 1, 0, "The schematic is not changed");
+
+    const SweepResult gain = runParameterSweep(c, {amplifier->id(), "gainDb", 10.0, 30.0, 3}, 8192);
+    CHECK_NEAR(curve(gain, SweepQuantity::Gain).y[2], 30.0, 1e-6, "Sweep: gain of the cascade table");
+    CHECK_NEAR(static_cast<double>(runParameterSweep(c, {amplifier->id(), "gainDb", 10.0, 30.0, 5}, 8192, [](int i) { return i < 2; }).curves.front().x.size()), 2, 0,
+               "A stopped sweep keeps its points");
+    CHECK_NEAR(static_cast<double>(sweepValues(c, {source->id(), "symbols", 1, 5, 11}).size()), 5, 0, "Whole numbers are not repeated");
+    bool refused = false;
+    try { sweepValues(c, {source->id(), "preset", 1, 5, 11}); } catch (const std::exception&) { refused = true; }
+    CHECK_NEAR(refused ? 1 : 0, 1, 0, "Only numbers can be swept");
+}
+
 static void testCascade() {
     Circuit c;
     Block* src = c.addBlock("Source", {});
@@ -1624,6 +1658,7 @@ int main() {
     testCombinerNoise();
     testEvm();
     testPhaseNoise();
+    testSweep();
     testSimulatedBandwidth();
     testCascade();
     testCascadeThroughMultiports();

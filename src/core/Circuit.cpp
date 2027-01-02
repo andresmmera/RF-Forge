@@ -170,6 +170,13 @@ QJsonObject Circuit::toJson(const std::set<int>& ids) const {
     return root;
 }
 
+std::unique_ptr<Circuit> Circuit::clone() const {
+    auto copy = std::make_unique<Circuit>();
+    copy->setCellLibrary(library_);
+    copy->fromJson(toJson(), nullptr);
+    return copy;
+}
+
 void Circuit::readBlock(Block& b, const QJsonObject& o) {
     b.setName(o["name"].toString(b.name()));
     b.setRotation(o["rotation"].toInt(0));

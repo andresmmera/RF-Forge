@@ -26,6 +26,7 @@
 #include <QPainter>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextBrowser>
@@ -45,6 +46,7 @@
 #include "gui/SchematicView.h"
 #include "gui/SParamView.h"
 #include "gui/SpectrumDisplay.h"
+#include "gui/SweepWindow.h"
 #include "gui/WireItem.h"
 
 using namespace rf;
@@ -408,6 +410,47 @@ static void testHistory() {
     check(!window.close() && window.isVisible(), "Cancel keeps the window open");
     answer(QMessageBox::Discard);
     check(window.close(), "Discard closes it");
+}
+
+/// EVM in the channel table and as a constellation, and the sweep window.
+static void testEvmAndSweep() {
+    MainWindow window;
+    window.show();
+    auto* scene = qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene());
+    Block *scope = nullptr, *source = nullptr;
+    for (const auto& b : scene->circuit().blocks()) {
+        if (b->name() == "Scope: PA out") scope = b.get();
+        if (b->kind() == Block::Kind::Source) source = b.get();
+    }
+    scope->setParameter("evm", "On");
+    trigger(window, "Run spectrum");
+    auto* spectrum = qobject_cast<SpectrumDisplay*>(find("Spectrum 1"));
+    auto* mode = spectrum->findChild<QComboBox*>("spectrumMode");
+    auto* constellation = spectrum->findChild<ConstellationPlot*>();
+    check(constellation->clouds().size() == 1 && constellation->clouds().first().label.contains("EVM"), "The constellation of the scope is there");
+    check(spectrum->visiblePlot() == spectrum->plot(), "The display starts with the spectrum");
+    mode->setCurrentIndex(1);
+    check(spectrum->visiblePlot() == constellation && spectrum->state()["mode"].toInt() == 1, "The constellation replaces it, and this is saved");
+
+    trigger(window, "Parameter sweep");
+    SweepWindow* sweep = nullptr;
+    for (QWidget* w : QApplication::topLevelWidgets()) if (auto* s = qobject_cast<SweepWindow*>(w)) sweep = s;
+    auto* block = sweep->findChild<QComboBox*>("sweepBlock");
+    auto* parameter = sweep->findChild<QComboBox*>("sweepParameter");
+    block->setCurrentIndex(block->findData(source->id()));
+    emit block->activated(block->currentIndex());
+    parameter->setCurrentIndex(parameter->findData("powerDbm"));
+    emit parameter->activated(parameter->currentIndex());
+    check(sweep->findChild<QDoubleSpinBox*>("sweepStart")->value() == -20.0 && sweep->findChild<QDoubleSpinBox*>("sweepStop")->value() == 0.0, "A range around the value is suggested");
+    sweep->findChild<QSpinBox*>("sweepPoints")->setValue(3);
+    sweep->run();
+    check(sweep->plot()->traces().size() == 3, "The channel power of every scope is drawn");
+    auto* quantity = sweep->findChild<QComboBox*>("sweepQuantity");
+    quantity->setCurrentIndex(quantity->findData("evm"));
+    check(sweep->plot()->traces().size() == 1 && sweep->plot()->yUnit() == "%", "... and the EVM of the one that measures it");
+    check(scene->cell().sweep["parameter"].toString() == "powerDbm" && window.hasUnsavedChanges(), "The set-up belongs to the project");
+    emit tree(window)->newCellRequested(CellLevel::System);
+    check(sweep->plot()->traces().isEmpty(), "Another cell has its own sweep");
 }
 
 /// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
@@ -819,6 +862,7 @@ int main(int argc, char* argv[]) {
     testNoiseFigure();
     testInterceptMeter();
     testHistory();
+    testEvmAndSweep();
     testPdf();
     testBandwidth();
     testCells();

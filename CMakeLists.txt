@@ -34,6 +34,7 @@ add_library(rfcore STATIC
     src/core/NoiseAnalysis.cpp
     src/core/InterceptAnalysis.cpp
     src/core/EvmAnalysis.cpp
+    src/core/ParameterSweep.cpp
     src/core/CascadeAnalysis.cpp
     src/core/CircuitSolver.cpp
     src/blocks/SourceBlock.cpp
@@ -93,6 +94,7 @@ add_library(rfgui OBJECT
     src/gui/InstrumentDisplay.cpp
     src/gui/ScaleBar.cpp
     src/gui/SpectrumDisplay.cpp
+    src/gui/SweepWindow.cpp
 )
 target_link_libraries(rfgui PUBLIC rfcore Qt6::Widgets)
 target_compile_definitions(rfgui PRIVATE RFSIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

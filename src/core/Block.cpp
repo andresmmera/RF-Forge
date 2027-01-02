@@ -166,6 +166,7 @@ std::vector<Signal> Block::run(const std::vector<const Signal*>& inputs, QString
             const Touchstone& t = touchstone();
             Signal out = applyComplexResponse(*first, [&](double f) { return t.twoPortAt(f).s21; });
             out.noiseEnabled = first->noiseEnabled;
+            out.phaseNoiseEnabled = first->phaseNoiseEnabled;
             return {out};
         }
         log << "note: the S-parameter file is used by the network analyzer only (multi-port block)";
@@ -176,10 +177,16 @@ std::vector<Signal> Block::run(const std::vector<const Signal*>& inputs, QString
     if (singlePath) args[0] = first;
     std::vector<Signal> outputs = processPorts(args, log);
 
-    bool noiseFlag = false;
-    for (const Signal* in : inputs) noiseFlag = noiseFlag || (in && in->noiseEnabled);
+    bool noiseFlag = false, phaseNoiseFlag = true;
+    for (const Signal* in : inputs) {
+        noiseFlag = noiseFlag || (in && in->noiseEnabled);
+        phaseNoiseFlag = phaseNoiseFlag && (!in || in->phaseNoiseEnabled);
+    }
     if (!inputs.empty()) {
-        for (Signal& s : outputs) s.noiseEnabled = noiseFlag;
+        for (Signal& s : outputs) {
+            s.noiseEnabled = noiseFlag;
+            s.phaseNoiseEnabled = phaseNoiseFlag;
+        }
     }
     return outputs;
 }

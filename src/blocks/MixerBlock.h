@@ -22,6 +22,7 @@
 /// parameters, input referred). Noise figure is a parameter.
 
 #include "core/Block.h"
+#include "dsp/PhaseNoise.h"
 
 namespace rf {
 
@@ -44,6 +45,7 @@ protected:
     bool handlesSParameterFile() const override { return true; }
 
 private:
+    PhaseNoise phaseNoise() const { return {number("phaseNoiseDbcHz"), number("loopBandwidthKHz") * 1e3}; }
     double outputFrequency(double rfHz, bool* inverted) const;
     /// Difference conversion of a window that contains the LO: both sides fold onto the IF.
     Signal foldAroundLo(const Signal& amplified) const;

@@ -21,6 +21,7 @@ add_library(rfcore STATIC
     src/dsp/Evm.cpp
     src/dsp/FrequencyResponse.cpp
     src/dsp/Noise.cpp
+    src/dsp/PhaseNoise.cpp
     src/dsp/FilterPrototype.cpp
     src/dsp/Resample.cpp
     src/dsp/Touchstone.cpp

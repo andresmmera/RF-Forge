@@ -15,6 +15,7 @@
 #include "core/CascadeAnalysis.h"
 #include "dsp/FilterPrototype.h"
 #include "dsp/Noise.h"
+#include "dsp/PhaseNoise.h"
 #include "dsp/Resample.h"
 #include "dsp/Touchstone.h"
 #include "blocks/ScopeBlock.h"
@@ -1046,6 +1047,59 @@ static void testEvm() {
     }
 }
 
+static void testPhaseNoise() {
+    const PhaseNoise noise{-120.0, 100e3};
+    CHECK_NEAR(10 * std::log10(noise.density(1e6)), -120.0, 1e-9, "Phase noise at 1 MHz = parameter");
+    CHECK_NEAR(10 * std::log10(noise.density(10e6)), -140.0, 0.1, "... 20 dB per decade lower at 10 MHz");
+    CHECK_NEAR(10 * std::log10(noise.density(0.0)), -99.96, 0.01, "... and flat inside the loop");
+
+    // A carrier through a mixer: level of the sidebands.
+    auto mixer = BlockFactory::create("Mixer", 3);
+    mixer->setParameter("loMHz", 2000.0);
+    mixer->setParameter("phaseNoiseDbcHz", -100.0);
+    QStringList log;
+    const Signal carrier = tone(2100e6, 0.0, 50e6, 1 << 20, -20.0);
+    const Spectrum s = computeSpectrum(mixer->run({&carrier}, log).front(), 4096);
+    auto level = [&](double from, double to) {  // mean density relative to the carrier, in dBc/Hz
+        double sum = 0.0;
+        int count = 0;
+        for (std::size_t i = 0; i < s.freqHz.size(); ++i) {
+            if (s.freqHz[i] < 100e6 + from || s.freqHz[i] > 100e6 + to) continue;
+            sum += dbmToWatts(s.powerDbm[i]);
+            ++count;
+        }
+        return wattsToDbm(sum / count / s.binWidthHz) + 27.0;  // the carrier has -27 dBm after the mixer
+    };
+    CHECK_NEAR(level(0.95e6, 1.05e6), -100.0, 0.7, "Simulated sidebands at 1 MHz");
+    CHECK_NEAR(level(-10.5e6, -9.5e6), -120.0, 0.5, "Simulated sidebands at -10 MHz");
+    Signal quiet = carrier;
+    quiet.phaseNoiseEnabled = false;
+    CHECK_NEAR(mixer->run({&quiet}, log).front().phaseNoiseEnabled ? 1 : 0, 0, 0, "The flag of a signal without phase noise is kept");
+
+    // EVM of a zero-IF receiver: the phase error, less the part that is common to a symbol.
+    for (const auto& [loop, expected] : std::vector<std::pair<double, double>>{{300e3, 1.0}, {100.0, 0.3}}) {
+        Circuit c;
+        Block* source = c.addBlock("Source", {});
+        source->setParameter("thermalNoise", "Off");
+        source->setParameter("powerDbm", -30.0);
+        Block* iq = c.addBlock("Quadrature Mixer", {});
+        for (const auto& [key, value] : std::vector<std::pair<const char*, double>>{{"gainImbalanceDb", 0}, {"phaseImbalanceDeg", 0}, {"loLeakageDbm", -200}, {"iip2Dbm", 200},
+                                                                                    {"phaseNoiseDbcHz", -100}, {"loopBandwidthKHz", loop / 1e3}}) iq->setParameter(key, value);
+        Block* sum = c.addBlock("I/Q Combiner", {});
+        Block* scope = c.addBlock("Scope", {});
+        scope->setParameter("channelPreset", "LTE 20 MHz");
+        scope->setParameter("evm", "On");
+        c.connect(source->id(), iq->id());
+        c.connect(iq->id(), 0, sum->id(), 0);
+        c.connect(iq->id(), 1, sum->id(), 1);
+        const int wire = c.connect(sum->id(), scope->id())->id;
+        const ScopeEvm evm = measureScopeEvm(c, scope->id(), runSimulation(c).connectionSignals.at(wire));
+        const double rms = PhaseNoise{-100.0, loop}.rmsRadians();
+        if (expected == 1.0) CHECK_NEAR(evm.result.evm / rms, 1.0, 0.06, "Wide loop: EVM = phase error");
+        else CHECK_NEAR(evm.result.evm / rms < expected ? 1 : 0, 1, 0, "Slow phase errors are corrected in every symbol");
+    }
+}
+
 static void testCascade() {
     Circuit c;
     Block* src = c.addBlock("Source", {});
@@ -1569,6 +1623,7 @@ int main() {
     testAdcSampling();
     testCombinerNoise();
     testEvm();
+    testPhaseNoise();
     testSimulatedBandwidth();
     testCascade();
     testCascadeThroughMultiports();

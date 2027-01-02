@@ -16,6 +16,7 @@ Signal twoTones(double center, double spacing, double powerDbm, double sampleRat
     s.sampleRateHz = sampleRate;
     s.centerFreqHz = real ? 0.0 : center;
     s.isReal = real;
+    s.phaseNoiseEnabled = false;  // it would hide the products
     s.samples.resize(count);
     const double amplitude = std::sqrt(dbmToWatts(powerDbm));
     auto phase = [&](double f, std::size_t n) { return 2.0 * kPi * std::fmod(f / sampleRate * static_cast<double>(n), 1.0); };

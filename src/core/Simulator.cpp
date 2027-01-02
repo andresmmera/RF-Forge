@@ -75,7 +75,7 @@ std::map<int, Signal> generateInCommonWindow(const std::vector<const SourceBlock
 
 }  // namespace
 
-SimulationResult runSimulation(const Circuit& circuit) {
+SimulationResult runSimulation(const Circuit& circuit, bool keepAllWires) {
     SimulationResult result;
     if (circuit.level() == CellLevel::Circuit) {
         result.log << "A circuit-level cell has S-parameters only: use it in a system-level cell to see spectra.";
@@ -96,6 +96,11 @@ SimulationResult runSimulation(const Circuit& circuit) {
                 }
             }
         }
+    }
+
+    std::map<std::pair<int, int>, int> readers;  // wires from an output whose block has not run yet
+    for (const Connection& c : circuit.connections()) {
+        if (c.isSignal()) ++readers[{c.fromBlock, c.fromPort}];
     }
 
     bool progress = true;
@@ -126,17 +131,21 @@ SimulationResult runSimulation(const Circuit& circuit) {
                     result.log << QString("%1: output %2 power %3 dBm")
                                       .arg(block->name(), block->outputName(static_cast<int>(port)))
                                       .arg(produced[port].averagePowerDbm(), 0, 'f', 2);
-                    outputs[{block->id(), static_cast<int>(port)}] = std::move(produced[port]);
+                    if (readers.count({block->id(), static_cast<int>(port)})) outputs[{block->id(), static_cast<int>(port)}] = std::move(produced[port]);
                 }
-                // Publish the signal on every wire leaving the block.
+                // Keep the signals that the user looks at.
                 for (const Connection& c : circuit.connections()) {
-                    if (c.fromBlock == block->id() && c.isSignal()) {
+                    if (c.fromBlock == block->id() && c.isSignal() && (keepAllWires || circuit.block(c.toBlock)->kind() == Block::Kind::Scope)) {
                         const auto it = outputs.find({c.fromBlock, c.fromPort});
                         if (it != outputs.end()) result.connectionSignals[c.id] = it->second;
                     }
                 }
             } catch (const std::exception& e) {
                 result.log << QString("%1: ERROR - %2").arg(block->name(), e.what());
+            }
+            for (const Connection& c : circuit.connections()) {
+                if (c.toBlock != block->id() || !c.isSignal()) continue;
+                if (--readers[{c.fromBlock, c.fromPort}] == 0) outputs.erase({c.fromBlock, c.fromPort});
             }
             done.insert(block->id());
             progress = true;

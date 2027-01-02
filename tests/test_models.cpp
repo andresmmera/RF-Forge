@@ -120,7 +120,7 @@ static void testCircuit() {
     c.connect(flt->id(), att->id());
     CHECK_NEAR(c.canConnect(src->id(), amp->id()) ? 1 : 0, 0, 0, "Input accepts a single wire");
 
-    const SimulationResult r = runSimulation(c);
+    const SimulationResult r = runSimulation(c, true);
     CHECK_NEAR(static_cast<double>(r.connectionSignals.size()), 3, 0, "One signal per wire");
 
     // -10 dBm in, +20 dB gain, +20 dBm OP1dB: peaks compress, so average
@@ -200,7 +200,7 @@ static void testScopePassThrough() {
     c.connect(src->id(), amp->id());
     c.connect(src->id(), scope->id());   // tap the same output twice (fan-out)
     c.connect(amp->id(), c.addBlock("Scope", {})->id());
-    const SimulationResult r = runSimulation(c);
+    const SimulationResult r = runSimulation(c, true);
     CHECK_NEAR(static_cast<double>(r.connectionSignals.size()), 3, 0, "Scopes tap outputs (fan-out)");
     // The scope sees exactly what the amplifier sees: the source output.
     CHECK_NEAR(r.connectionSignals.at(1).averagePowerDbm(), r.connectionSignals.at(2).averagePowerDbm(), 1e-9,
@@ -311,7 +311,7 @@ static void testNetworkAnalysis() {
         Circuit copy;
         QString error;
         CHECK_NEAR(copy.fromJson(k.toJson(), &error) && copy.connections().size() == 4 ? 1 : 0, 1, 0, "Analyzer wires are saved");
-        CHECK_NEAR(runSimulation(copy).connectionSignals.empty() && analyzeCascades(copy).empty() ? 1 : 0, 1, 0, "The analyzer feeds no signal");
+        CHECK_NEAR(runSimulation(copy, true).connectionSignals.empty() && analyzeCascades(copy).empty() ? 1 : 0, 1, 0, "The analyzer feeds no signal");
         return runNetworkAnalysis(copy).sweeps.at(0);
     };
     const SParamSweep forward = measure(false), backward = measure(true);
@@ -529,7 +529,7 @@ static void testSplitCombine() {
     c.connect(spl->id(), 1, com->id(), 1);
     const Connection* last = c.connect(com->id(), 0, scope->id(), 0);
     CHECK_NEAR(last ? 1 : 0, 1, 0, "Ports can be connected individually");
-    const SimulationResult r = runSimulation(c);
+    const SimulationResult r = runSimulation(c, true);
     // Coherent recombination: 1/2 * 1/2 * (2 paths)^2 = 1, minus 2 x 0.3 dB of excess loss.
     CHECK_NEAR(r.connectionSignals.at(last->id).averagePowerDbm() - src->number("powerDbm"), -0.6, 0.05,
                "Splitter + combiner (coherent sum)");
@@ -715,7 +715,7 @@ static void testQuadratureMixer() {
         }
         Block* scope = c.addBlock("Scope", {});
         const Connection* w = c.connect(iq->id(), scope->id());
-        const Signal out = runSimulation(c).connectionSignals.at(w->id);
+        const Signal out = runSimulation(c, true).connectionSignals.at(w->id);
         const double measured = out.averagePowerDbm() - 25.0 - wattsToDbm(kT0 * out.sampleRateHz);  // gain 5 + 20 dB
         const CascadeResult table = analyzeCascades(c).front();
         CHECK_NEAR(measured, table.stages.back().cumNoiseFigureDb, 0.05, "Zero-IF noise figure: simulation = cascade table");
@@ -769,7 +769,7 @@ static void testPropagation() {
     c.connect(tx->id(), ch->id());
     c.connect(ch->id(), rx->id());
     const Connection* w = c.connect(rx->id(), scope->id());
-    const SimulationResult r = runSimulation(c);
+    const SimulationResult r = runSimulation(c, true);
     CHECK_NEAR(r.connectionSignals.at(w->id).averagePowerDbm(), -10.0 + 10 - 99.05 + 10, 0.15, "Friis link budget through antennas");
 }
 
@@ -859,7 +859,7 @@ static void testCombinerNoise() {
     c.connect(s->id(), sum->id());
     c.connect(sum->id(), amplifier->id());
     const int wire = c.connect(amplifier->id(), c.addBlock("Scope", {})->id())->id;
-    const Signal out = runSimulation(c).connectionSignals.at(wire);
+    const Signal out = runSimulation(c, true).connectionSignals.at(wire);
     const CascadeStage table = analyzeCascades(c).front().stages.back();
     CHECK_NEAR(out.averagePowerDbm() - table.cumGainDb - wattsToDbm(kT0 * out.sampleRateHz), table.cumNoiseFigureDb, 0.05,
                "Combiner: simulated noise = noise figure of the cascade table");
@@ -894,15 +894,15 @@ static void testSimulatedBandwidth() {
         c.connect(a->id(), 0, sum->id(), 0);
         c.connect(b->id(), 0, sum->id(), 1);
         const int wire = c.connect(sum->id(), c.addBlock("Scope", {})->id())->id;
-        const Signal narrow = runSimulation(c).connectionSignals.at(wire);
+        const Signal narrow = runSimulation(c, true).connectionSignals.at(wire);
         CHECK_NEAR(narrow.sampleRateHz / 1e6, 130.72, 0.01, "Automatic: the windows of the sources");
         CHECK_NEAR(density(narrow, 2140e6, 2160e6), floor, 0.3, "The combiner adds the noise between them");
         CHECK_NEAR(density(narrow, 2102e6, 2112e6), floor, 0.3, "... and where only one source has noise");
         b->setParameter("thermalNoise", "Off");
-        CHECK_NEAR(density(runSimulation(c).connectionSignals.at(wire), 2190e6, 2198e6), floor, 0.3, "... and that of an input without noise");
+        CHECK_NEAR(density(runSimulation(c, true).connectionSignals.at(wire), 2190e6, 2198e6), floor, 0.3, "... and that of an input without noise");
         b->setParameter("thermalNoise", "On");
         c.setSimulatedBandwidthHz(500e6);
-        const Signal wide = runSimulation(c).connectionSignals.at(wire);
+        const Signal wide = runSimulation(c, true).connectionSignals.at(wire);
         CHECK_NEAR(wide.sampleRateHz / 1e6, 500, 1e-6, "Simulated bandwidth of 500 MHz");
         CHECK_NEAR(wide.centerFreqHz / 1e6, 2150, 1e-6, "... centred on the sources");
         CHECK_NEAR(density(wide, 2140e6, 2160e6), floor, 0.3, "Noise floor between the carriers");
@@ -914,9 +914,9 @@ static void testSimulatedBandwidth() {
         copy.fromJson(c.toJson(), nullptr);
         CHECK_NEAR(copy.simulatedBandwidthHz(), 500e6, 1e-3, "The bandwidth is saved with the circuit");
         c.setSimulatedBandwidthHz(50e6);
-        CHECK_NEAR(runSimulation(c).connectionSignals.at(wire).sampleRateHz / 1e6, 130.72, 0.01, "A value too small for the sources is widened");
+        CHECK_NEAR(runSimulation(c, true).connectionSignals.at(wire).sampleRateHz / 1e6, 130.72, 0.01, "A value too small for the sources is widened");
         c.setSimulatedBandwidthHz(100e9);
-        CHECK_NEAR(runSimulation(c).log.filter("ERROR").size(), 2, 0, "A bandwidth that does not fit in memory is refused");
+        CHECK_NEAR(runSimulation(c, true).log.filter("ERROR").size(), 2, 0, "A bandwidth that does not fit in memory is refused");
     }
     {   // Out-of-band noise folds in the ADC: 1000 MHz of noise into 200 MHz.
         Circuit c;
@@ -928,7 +928,7 @@ static void testSimulatedBandwidth() {
         c.connect(s->id(), adc->id());
         const int wire = c.connect(adc->id(), c.addBlock("Scope", {})->id())->id;
         c.setSimulatedBandwidthHz(1000e6);
-        const SimulationResult r = runSimulation(c);
+        const SimulationResult r = runSimulation(c, true);
         CHECK_NEAR(r.log.first().contains("0.0 - 1000.0 MHz") ? 1 : 0, 1, 0, "The window does not go below 0 Hz");
         CHECK_NEAR(density(r.connectionSignals.at(wire), 80e6, 120e6), floor + 10.0 * std::log10(5.0), 0.3, "Noise of five Nyquist zones folds together");
         // An anti-aliasing filter leaves that of one.
@@ -941,7 +941,7 @@ static void testSimulatedBandwidth() {
         c.removeConnection(c.connections().front().id);
         c.connect(s->id(), filter->id());
         c.connect(filter->id(), adc->id());
-        CHECK_NEAR(density(runSimulation(c).connectionSignals.at(wire), 90e6, 110e6), floor, 0.5, "With a filter: one zone");
+        CHECK_NEAR(density(runSimulation(c, true).connectionSignals.at(wire), 90e6, 110e6), floor, 0.5, "With a filter: one zone");
     }
     {   // Behind a mixer the sources have windows of their own.
         Circuit c;
@@ -955,7 +955,7 @@ static void testSimulatedBandwidth() {
         c.connect(high->id(), 0, sum->id(), 1);
         const int wire = c.connect(sum->id(), c.addBlock("Scope", {})->id())->id;
         c.setSimulatedBandwidthHz(140e6);
-        const Signal out = runSimulation(c).connectionSignals.at(wire);
+        const Signal out = runSimulation(c, true).connectionSignals.at(wire);
         CHECK_NEAR(out.sampleRateHz / 1e6, 140, 0.01, "Sources on both sides of a mixer do not share a window");
     }
 }
@@ -976,7 +976,7 @@ static void testEvm() {
             Block* scope = add("Scope", {{"channelPreset", "LTE 20 MHz"}, {"evm", "On"}});
             for (const auto& [key, value] : settings) scope->setParameter(key, value);
             const int wire = circuit.connections().back().id;
-            return measureScopeEvm(circuit, scope->id(), runSimulation(circuit).connectionSignals.at(wire));
+            return measureScopeEvm(circuit, scope->id(), runSimulation(circuit, true).connectionSignals.at(wire));
         }
     };
     const Settings quiet = {{"powerDbm", -20.0}, {"thermalNoise", "Off"}, {"symbols", 20}};
@@ -1094,7 +1094,7 @@ static void testPhaseNoise() {
         c.connect(iq->id(), 0, sum->id(), 0);
         c.connect(iq->id(), 1, sum->id(), 1);
         const int wire = c.connect(sum->id(), scope->id())->id;
-        const ScopeEvm evm = measureScopeEvm(c, scope->id(), runSimulation(c).connectionSignals.at(wire));
+        const ScopeEvm evm = measureScopeEvm(c, scope->id(), runSimulation(c, true).connectionSignals.at(wire));
         const double rms = PhaseNoise{-100.0, loop}.rmsRadians();
         if (expected == 1.0) CHECK_NEAR(evm.result.evm / rms, 1.0, 0.06, "Wide loop: EVM = phase error");
         else CHECK_NEAR(evm.result.evm / rms < expected ? 1 : 0, 1, 0, "Slow phase errors are corrected in every symbol");
@@ -1182,7 +1182,7 @@ static void testCascadeThroughMultiports() {
         c.connect(b->id(), out, amp->id(), 0);
         const int wire = c.connect(amp->id(), scope->id())->id;
         const CascadeResult r = analyzeCascades(c).front();
-        const Signal x = runSimulation(c).connectionSignals.at(wire);
+        const Signal x = runSimulation(c, true).connectionSignals.at(wire);
         return Result{r.stages.front(), r.stages.back(), x.averagePowerDbm() - r.stages.back().cumGainDb - wattsToDbm(kT0 * x.sampleRateHz)};
     };
     for (const int port : {0, 1}) {
@@ -1245,7 +1245,7 @@ static void testNoiseFigureAnalyzer() {
         const Pin out = receiver(c, {s->id(), true, 0});
         Block* scope = c.addBlock("Scope", {});
         const int wire = c.join(out, {scope->id(), false, 0})->id;
-        const Signal signal = runSimulation(c).connectionSignals.at(wire);
+        const Signal signal = runSimulation(c, true).connectionSignals.at(wire);
         CHECK_NEAR(signal.averagePowerDbm() - 22.0 - wattsToDbm(kT0 * signal.sampleRateHz), friis, 0.05, "Simulated noise agrees with the noise figure analyzer");
         CHECK_NEAR(analyzeCascades(c).front().stages.back().cumNoiseFigureDb, friis, 1e-6, "... and so does the cascade table");
     }
@@ -1434,7 +1434,7 @@ static void testExamples() {
         bool ok = project.fromJson(QJsonDocument::fromJson(json).object(), &error);
         int errors = 0, produced = 0;
         for (int i = 0; ok && i < project.cellCount(); ++i) {
-            const SimulationResult sim = runSimulation(project.cell(i).circuit);
+            const SimulationResult sim = runSimulation(project.cell(i).circuit, true);
             const NetworkAnalysisResult net = runNetworkAnalysis(project.cell(i).circuit);
             const NoiseAnalysisResult noise = runNoiseAnalysis(project.cell(i).circuit);
             for (const QString& line : sim.log + net.log + noise.log) errors += line.contains("ERROR") || line.contains("no path");
@@ -1522,7 +1522,7 @@ static void testCombinerOfDifferentSources() {
     }
     Block* scope = c.addBlock("Scope", {});
     const Connection* w = c.connect(comb->id(), 0, scope->id(), 0);
-    const SimulationResult r = runSimulation(c);
+    const SimulationResult r = runSimulation(c, true);
     bool error = false;
     for (const QString& l : r.log) error = error || l.contains("ERROR");
     CHECK_NEAR(error ? 1 : 0, 0, 0, "Combiner accepts sources with different centre frequencies");
@@ -1637,7 +1637,7 @@ static void testMixerImage() {
         c.connect(last->id(), 0, mix->id(), 0);
         c.connect(mix->id(), 0, iff->id(), 0);
         const Connection* w = c.connect(iff->id(), 0, scope->id(), 0);
-        return runSimulation(c).connectionSignals.at(w->id).averagePowerDbm();
+        return runSimulation(c, true).connectionSignals.at(w->id).averagePowerDbm();
     };
     const double without = ifPower(false), with = ifPower(true);
     std::printf("     (IF power without image filter %.1f dBm, with %.1f dBm)\n", without, with);

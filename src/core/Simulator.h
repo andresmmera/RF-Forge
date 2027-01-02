@@ -13,7 +13,8 @@ namespace rf {
 
 /// \brief Output of runSimulation().
 struct SimulationResult {
-    /// Signal travelling on each wire, keyed by Connection::id.
+    /// Signals on the wires that end at a scope (see runSimulation()), keyed by Connection::id. The others are freed as soon as
+    /// the blocks that need them have run: signals of some million samples would fill the memory.
     std::map<int, Signal> connectionSignals;
     /// Human readable trace: per-block output power, warnings, errors.
     QStringList log;
@@ -31,6 +32,8 @@ struct SimulationResult {
 /// frequency conversion share one window of at least that width, from 0 Hz up or
 /// centred on them, and their thermal noise fills it. So the noise floor is
 /// continuous between carriers, and there is out-of-band noise for an ADC to alias.
-SimulationResult runSimulation(const Circuit& circuit);
+///
+/// \param keepAllWires Keep the signal of every wire, not only of those that end at a scope.
+SimulationResult runSimulation(const Circuit& circuit, bool keepAllWires = false);
 
 }  // namespace rf

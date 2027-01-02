@@ -37,12 +37,19 @@ struct InterceptResult {
         double oipDbm = 0.0;
         double iipDbm = 0.0;
     };
+    /// \brief Output power of a tone (n = 1) or of an odd-order product versus the input power of each tone.
+    struct Curve {
+        int n = 1;
+        std::vector<double> inputDbm, outputDbm;  ///< Evenly spaced; only inputs at which the product can be measured.
+    };
     int meterId = 0;
     QString meterName;
     double inputDbm = 0.0;   ///< Per tone.
     double outputDbm = 0.0;  ///< Per tone.
     double gainDb = 0.0;
     std::vector<Order> orders;  ///< Those whose product could be measured, in ascending order.
+
+    std::vector<Curve> curves;  ///< From 20 dB below the input power of the meter up into compression.
 
     /// The order n, or nullptr if its product could not be measured.
     const Order* order(int n) const;

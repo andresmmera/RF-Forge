@@ -147,17 +147,19 @@ Project lteTransmitter() {
 
     auto& ip = newCell(p, "Intercept points", "Two-tone test: OIP2, OIP3, OIP5",
         "Press F6. Each meter sends two tones into its device and shows the output intercept points OIP2, OIP3, OIP5 and OIP7; "
-        "the Log lists the input intercept points and the levels too. Above, the amplifier alone gives its own OIP3 and OIP2. "
+        "the graphs show them where the extrapolated lines cross, and the Log lists the input intercept points and the levels. Above, the amplifier alone gives its own OIP3 and OIP2. "
         "Below, the filter removes the second-order product and the pad lowers OIP3 by its loss. Try: raise the input power to -3 dBm "
         "and watch OIP3 change, because the amplifier is close to compression.");
     Block* m1 = add(ip, "Intercept Point Meter", 60, 260, "Meter: amplifier", {{"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
     Block* a1 = add(ip, "Amplifier", 260, 120, "Power amplifier", amp(20, 5, 20, 31));
     wire(ip, m1, a1); wire(ip, a1, m1);
-    Block* m2 = add(ip, "Intercept Point Meter", 60, 580, "Meter: chain", {{"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
+    Block* m2 = add(ip, "Intercept Point Meter", 60, 580, "Meter: chain", {{"display", "Intercept 2"}, {"inputPowerDbm", -30}, {"centerMHz", 2140}, {"toneSpacingMHz", 1}});
     Block* a2 = add(ip, "Amplifier", 260, 440, "Power amplifier", amp(20, 5, 20, 31));
     Block* f2 = add(ip, "Filter", 460, 440, "Band-pass filter", bandpass(2140, 40, 4, 1));
     Block* t2 = add(ip, "Attenuator", 660, 440, "Pad", {{"lossDb", 10}});
     wire(ip, m2, a2); wire(ip, a2, f2); wire(ip, f2, t2); wire(ip, t2, m2);
+    ip.addGraph({"Intercept 1", {880, 60, 720, 420}, "Amplifier"});
+    ip.addGraph({"Intercept 2", {880, 520, 720, 420}, "Chain"});
     return p;
 }
 

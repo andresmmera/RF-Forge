@@ -38,7 +38,6 @@ ScaleBar::ScaleBar(SpectrumPlot* plot, QWidget* parent) : QWidget(parent), plot_
     start_ = addSpin(tr("Start"), "scaleStart", -1e6, 1e6, 4, tr("Lowest frequency shown"));
     stop_ = addSpin(tr("Stop"), "scaleStop", -1e6, 1e6, 4, tr("Highest frequency shown"));
     for (QDoubleSpinBox* spin : {start_, stop_}) {
-        spin->setSuffix(" MHz");
         spin->setStepType(QAbstractSpinBox::AdaptiveDecimalStepType);
     }
     auto* full = new QPushButton(tr("Full span"));
@@ -77,6 +76,7 @@ void ScaleBar::refresh() {
     auto_->setChecked(plot_->yScale().automatic);
     top_->setSuffix(" " + unit);
     range_->setSuffix(unit == "dBm" ? QString(" dB") : " " + unit);
+    for (QDoubleSpinBox* spin : {start_, stop_}) spin->setSuffix(" " + plot_->xUnit());
     top_->setValue(plot_->yTop());
     range_->setValue(plot_->yRange());
     const bool hasData = !plot_->traces().isEmpty();

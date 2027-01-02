@@ -81,6 +81,7 @@ add_library(rfgui OBJECT
     src/gui/SmithChart.cpp
     src/gui/SParamView.cpp
     src/gui/NoiseView.cpp
+    src/gui/InterceptView.cpp
     src/gui/BlockSymbols.cpp
     src/gui/Ribbon.cpp
     src/gui/SchematicView.cpp

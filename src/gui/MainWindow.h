@@ -127,6 +127,7 @@ private:
         std::map<int, ScopeEvm> evm;      ///< Scope block id -> EVM, for the scopes that measure it.
         NetworkAnalysisResult network;
         NoiseAnalysisResult noise;
+        InterceptAnalysisResult intercepts;
         QString log;
         RunKind lastRun = RunKind::None;
         bool needsFit = true;  ///< Zoom the schematic to fit the first time it is shown.
@@ -182,8 +183,10 @@ private:
     void doNetworkAnalysis(bool interactive);
     /// Repeats the last analysis of the current cell shortly after a change (debounced).
     void scheduleRerun();
-    /// Writes the values of the intercept point meters on their blocks; meters without a result are cleared.
-    void showReadings(CellView& view, const std::vector<InterceptResult>& results);
+    /// Writes the results of the intercept point meters on their blocks.
+    void showReadings(CellView& view);
+    /// Forgets the results of the meters, which are no longer valid.
+    void clearReadings(CellView& view);
 
     /// The contents that undo restores: the cells without their display settings.
     QJsonArray snapshot() const;

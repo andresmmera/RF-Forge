@@ -1681,6 +1681,19 @@
         "outputs": 1,
         "parameters": [
             {
+                "choices": [
+                    "Intercept 1",
+                    "Intercept 2",
+                    "Intercept 3",
+                    "Intercept 4"
+                ],
+                "default": "Intercept 1",
+                "key": "display",
+                "label": "Display (window)",
+                "type": "choice",
+                "unit": ""
+            },
+            {
                 "default": -30,
                 "key": "inputPowerDbm",
                 "label": "Input power per tone",

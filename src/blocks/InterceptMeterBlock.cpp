@@ -3,6 +3,7 @@
 namespace rf {
 
 InterceptMeterBlock::InterceptMeterBlock(int id) : Block(id) {
+    addParameter(Parameter::choice("display", "Display (window)", {"Intercept 1", "Intercept 2", "Intercept 3", "Intercept 4"}, "Intercept 1"));
     addParameter(Parameter::number("inputPowerDbm", "Input power per tone", "dBm", -30.0, -150.0, 60.0));
     addParameter(Parameter::number("centerMHz", "Center frequency", "MHz", 2140.0, 0.001, 100000.0));
     addParameter(Parameter::number("toneSpacingMHz", "Tone spacing", "MHz", 1.0, 0.0001, 1000.0, 4));

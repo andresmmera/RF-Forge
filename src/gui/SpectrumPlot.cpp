@@ -276,7 +276,7 @@ void SpectrumPlot::paintPlot(QPainter& p) {
     drawTraces(p);
     drawLegend(p);
     drawMarkers(p);
-    if (onSheet() || !xTitle_.isEmpty()) drawReadings(p);  // a sweep has no marker table
+    if (onSheet() || readingsOnPlot_) drawReadings(p);
     if (!onSheet()) drawCursor(p);
 }
 
@@ -350,20 +350,32 @@ void SpectrumPlot::drawTraces(QPainter& p) const {
             }
             i = end;
         }
-        p.setPen(QPen(t.color, 1.3));
+        p.setPen(QPen(t.color, 1.3, t.style));
         p.drawPolyline(line);
-        if (xTitle_.isEmpty()) continue;
-        p.setBrush(t.color);
-        for (const QPointF& point : line) p.drawEllipse(point, 2.5, 2.5);
-        p.setBrush(Qt::NoBrush);
+        if (t.showPoints) {
+            p.setBrush(t.color);
+            for (const QPointF& point : line) p.drawEllipse(point, 2.5, 2.5);
+            p.setBrush(Qt::NoBrush);
+        }
+    }
+    for (const Trace& t : traces_) {  // above all the lines
+        for (const Trace::Callout& c : t.callouts) {
+            const QPointF at(xToPixel(c.x), yToPixel(c.y));
+            p.setPen(QPen(t.color, 1.8));
+            p.drawEllipse(at, 5, 5);
+            if (c.below) p.drawText(QRectF(at.x() + 8, at.y() - 10 + 14 * c.below, 160, 16), Qt::AlignLeft | Qt::AlignVCenter, c.text);
+            else p.drawText(QRectF(at.x() - 168, at.y() - 20, 160, 16), Qt::AlignRight | Qt::AlignVCenter, c.text);
+        }
     }
     p.restore();
 }
 
 void SpectrumPlot::drawLegend(QPainter& p) const {
     const QFontMetrics fm(pixelFont(11));
-    int y = plotRect().top() + 6;
+    const auto rows = std::count_if(traces_.begin(), traces_.end(), [](const Trace& t) { return t.inLegend; });
+    int y = legendAtBottom_ ? plotRect().bottom() - 4 - static_cast<int>(rows) * (fm.height() + 2) : plotRect().top() + 6;
     for (const Trace& t : traces_) {
+        if (!t.inLegend) continue;
         const int x = plotRect().right() - fm.horizontalAdvance(t.label) - 28;
         p.setPen(QPen(t.color, 3));
         p.drawLine(x, y + 7, x + 16, y + 7);
@@ -414,7 +426,7 @@ void SpectrumPlot::drawCursor(QPainter& p) const {
     p.drawText(r.left() + 6, y + fm.ascent(), QString("%1 %2").arg(freq / 1e6, 0, 'f', xTitle_.isEmpty() ? 4 : 2).arg(xUnit_));
     for (const Trace& t : traces_) {
         const auto& f = t.spectrum.freqHz;
-        if (f.empty() || freq < f.front() || freq > f.back()) continue;
+        if (!t.inLegend || f.empty() || freq < f.front() || freq > f.back()) continue;
         y += fm.height() + 2;
         p.setPen(t.color);
         p.drawText(r.left() + 6, y + fm.ascent(),

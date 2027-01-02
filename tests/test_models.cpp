@@ -1313,6 +1313,13 @@ static void testInterceptMeter() {
         CHECK_NEAR(oip(r, 5), 20.0 + wattsToDbm(1.0 / std::sqrt(std::abs(c5))), 0.05, "Meter: OIP5 from the fifth-order coefficient");
         CHECK_NEAR(r.results.at(0).order(7) ? 1 : 0, 0, 0, "No seventh order in the model of one amplifier");
         CHECK_NEAR(r.log.filter("warning").size(), 0, 0, "Far below compression there is no warning");
+        for (const InterceptResult::Curve& curve : r.results.at(0).curves) {
+            if (curve.n != 1 && curve.n != 3) continue;
+            const auto& x = curve.inputDbm;
+            const auto& y = curve.outputDbm;
+            CHECK_NEAR((y[5] - y[0]) / (x[5] - x[0]), curve.n, 0.02, "Meter curve: n dB per dB at low power");
+            CHECK_NEAR(x.back() > 5.0 && y.back() < y[0] + curve.n * (x.back() - x[0]) - 1.0 ? 1 : 0, 1, 0, "... and compression at high power");
+        }
         b.meter->setParameter("inputPowerDbm", -3.0);
         CHECK_NEAR(runInterceptAnalysis(b.circuit).log.filter("close to compression").size(), 1, 0, "An input power that is too high is noticed");
         b.meter->setParameter("inputPowerDbm", -60.0);

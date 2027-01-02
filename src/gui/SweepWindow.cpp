@@ -65,6 +65,7 @@ SweepWindow::SweepWindow() {
     show->addWidget(message_, 1);
 
     plot_ = new SpectrumPlot;
+    plot_->setReadingsOnPlot(true);
     auto* root = new QVBoxLayout(this);
     root->addLayout(setup);
     root->addLayout(show);
@@ -202,6 +203,7 @@ void SweepWindow::draw() {
         for (double x : c.x) t.spectrum.freqHz.push_back(x * 1e6);  // the plot divides its x axis by 1e6
         t.spectrum.binWidthHz = t.spectrum.freqHz[1] - t.spectrum.freqHz[0];
         t.spectrum.powerDbm = c.y;
+        t.showPoints = true;
         traces.append(t);
     }
     plot_->setPlaceholderText(result_.curves.empty()

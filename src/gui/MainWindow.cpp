@@ -49,6 +49,7 @@
 #include "gui/CascadePanel.h"
 #include "gui/ExampleBrowser.h"
 #include "gui/InstrumentDisplay.h"
+#include "gui/InterceptView.h"
 #include "gui/MarkdownDialog.h"
 #include "gui/ProjectTree.h"
 #include "gui/PropertyEditor.h"
@@ -75,6 +76,7 @@ QColor traceColor(int blockId) {
 const char* const kSpectrum = "Spectrum";  ///< First word of every display name: selects its type.
 const char* const kNetwork = "Network";
 const char* const kNoise = "Noise";
+const char* const kIntercept = "Intercept";
 
 const char* const kBlocksMimeType = "application/x-rf-forge-blocks";
 const char* const kOpenFilter = "RF project (*.rfproj *.rfsim)";
@@ -268,7 +270,7 @@ void MainWindow::createActions() {
     toolbar->addAction(autoRunAction_);
     auto* displaysButton = new QToolButton;
     displaysButton->setText(tr("Displays"));
-    displaysButton->setToolTip(tr("Open, close or add spectrum, network and noise displays"));
+    displaysButton->setToolTip(tr("Open, close or add spectrum, network, noise and intercept displays"));
     displaysButton->setMenu(displaysMenu_);
     displaysButton->setPopupMode(QToolButton::InstantPopup);
     toolbar->addWidget(displaysButton);
@@ -639,21 +641,22 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     v->network = rf::runNetworkAnalysis(v->scene->circuit());
     v->noise = rf::runNoiseAnalysis(v->scene->circuit());
-    const InterceptAnalysisResult intercepts = rf::runInterceptAnalysis(v->scene->circuit());
-    showReadings(*v, intercepts.results);
+    v->intercepts = rf::runInterceptAnalysis(v->scene->circuit());
+    showReadings(*v);
     v->circuitRevision = circuitRevision_;
     QApplication::restoreOverrideCursor();
     v->lastRun = RunKind::Network;
 
-    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log + intercepts.log).join('\n');
+    v->log += (v->log.isEmpty() ? "" : "\n") + QString("--- network analysis ---\n") + (v->network.log + v->noise.log + v->intercepts.log).join('\n');
     logView_->setPlainText(v->log);
     updateDisplays();
-    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty() || !intercepts.results.empty();
+    const bool done = !v->network.sweeps.empty() || !v->noise.sweeps.empty() || !v->intercepts.results.empty();
     if (interactive) {
         if (!done) {  // the log says why
             logDock_->show();
             logDock_->raise();
         }
+        if (!v->intercepts.results.empty()) openDisplaysWithTraces(kIntercept);
         if (!v->noise.sweeps.empty()) openDisplaysWithTraces(kNoise);
         if (!v->network.sweeps.empty()) openDisplaysWithTraces(kNetwork);
     }
@@ -661,7 +664,8 @@ void MainWindow::doNetworkAnalysis(bool interactive) {
                                    : (interactive ? tr("Network analysis finished") : tr("Network analysis updated automatically")), 4000);
 }
 
-void MainWindow::showReadings(CellView& v, const std::vector<InterceptResult>& results) {
+void MainWindow::showReadings(CellView& v) {
+    const std::vector<InterceptResult>& results = v.intercepts.results;
     bool changed = false;
     for (const auto& block : v.scene->circuit().blocks()) {
         auto* meter = dynamic_cast<InterceptMeterBlock*>(block.get());
@@ -672,6 +676,13 @@ void MainWindow::showReadings(CellView& v, const std::vector<InterceptResult>& r
         meter->setReading(reading);
     }
     if (changed) v.scene->refreshBlocks();
+}
+
+void MainWindow::clearReadings(CellView& v) {
+    if (v.intercepts.results.empty()) return;
+    v.intercepts = {};
+    showReadings(v);
+    updateDisplays();
 }
 
 void MainWindow::recomputeSpectra() {
@@ -697,7 +708,7 @@ std::set<QString> MainWindow::displayNames() {
     }
     for (auto it = shownCell_->displays.constBegin(); it != shownCell_->displays.constEnd(); ++it) {
         const QJsonObject state = it.value().toObject();
-        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork) || it.key().startsWith(kNoise);
+        const bool known = it.key().startsWith(kSpectrum) || it.key().startsWith(kNetwork) || it.key().startsWith(kNoise) || it.key().startsWith(kIntercept);
         const bool live = displays_.count(it.key());  // then the window knows better than the stored state
         if (known && (state["added"].toBool() || (!live && hasOwnTraces(state)))) names.insert(it.key());
     }
@@ -712,6 +723,7 @@ std::unique_ptr<InstrumentDisplay> MainWindow::createDisplay(const QString& name
     std::unique_ptr<InstrumentDisplay> window;
     if (name.startsWith(kNetwork)) window = std::make_unique<SParamView>();
     else if (name.startsWith(kNoise)) window = std::make_unique<NoiseView>();
+    else if (name.startsWith(kIntercept)) window = std::make_unique<InterceptView>();
     else window = std::make_unique<SpectrumDisplay>(project_.settings.value("rangeDb").toDouble(100));
     window->setObjectName(name);
     window->setState(cell.displays.value(name).toObject());
@@ -932,6 +944,7 @@ void MainWindow::populateDisplaysMenu() {
     displaysMenu_->addAction(tr("New &network display"), this, [this] { addDisplay(kNetwork); });
     if (scene && scene->circuit().level() == CellLevel::System) {
         displaysMenu_->addAction(tr("New n&oise figure display"), this, [this] { addDisplay(kNoise); });
+        displaysMenu_->addAction(tr("New &intercept display"), this, [this] { addDisplay(kIntercept); });
     }
     displaysMenu_->addSeparator();
     displaysMenu_->addAction(tr("&Bring all to front"), this, [this] {
@@ -975,6 +988,13 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
             if (analyzer) sources.push_back({sweep, analyzer->text("display") == name});
         }
         noise->setSources(sources);
+    } else if (auto* intercept = qobject_cast<InterceptView*>(&window)) {
+        std::vector<InterceptView::Source> sources;
+        for (const InterceptResult& result : v.intercepts.results) {
+            const Block* meter = circuit.block(result.meterId);
+            if (meter) sources.push_back({result, meter->text("display") == name});
+        }
+        intercept->setSources(sources);
     } else if (auto* spectrum = qobject_cast<SpectrumDisplay*>(&window)) {
         QVector<SpectrumDisplay::Source> sources;
         for (const auto& block : circuit.blocks()) {
@@ -1015,7 +1035,7 @@ void MainWindow::feedDisplay(InstrumentDisplay& window, const QString& name, con
 void MainWindow::scheduleRerun() {
     CellView* v = currentView();
     if (!v || v->lastRun == RunKind::None) return;
-    if (v->lastRun != RunKind::Network || !autoRunAction_->isChecked()) showReadings(*v, {});  // they are no longer valid
+    if (v->lastRun != RunKind::Network || !autoRunAction_->isChecked()) clearReadings(*v);
     if (!autoRunAction_->isChecked()) {
         statusBar()->showMessage(tr("Circuit changed - press F5 (spectrum) or F6 (network) to re-run"));
         return;
@@ -1324,6 +1344,10 @@ bool MainWindow::exportPdfTo(const QString& path, QString* error) {
         if (has(Block::Kind::Scope) && (v.spectra.empty() || outdated)) simulateCell(v);
         if (has(Block::Kind::Analyzer) && (v.network.sweeps.empty() || outdated)) v.network = rf::runNetworkAnalysis(circuit);
         if (has(Block::Kind::NoiseAnalyzer) && (v.noise.sweeps.empty() || outdated)) v.noise = rf::runNoiseAnalysis(circuit);
+        if (has(Block::Kind::InterceptMeter) && (v.intercepts.results.empty() || outdated)) {
+            v.intercepts = rf::runInterceptAnalysis(circuit);
+            showReadings(v);
+        }
     }
     storeDisplays();  // graphs on the sheets of all cells are drawn with these settings
     updateDisplays();

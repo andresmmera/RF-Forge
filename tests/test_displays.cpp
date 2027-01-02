@@ -334,9 +334,17 @@ static void testInterceptMeter() {
     check(scene->circuit().connections().size() == 2 && meter->summary().contains("Press F6"), "The meter is wired and has no values yet");
     trigger(window, "Run network analysis");
     check(meter->summary().contains("OIP3 31.0") && meter->summary().contains("OIP2 55.0"), "F6 writes OIP2 and OIP3 on the block");
+    InstrumentDisplay* graph = find("Intercept 1");
+    check(graph && graph->isVisible() && listed(graph) == 4, "The meter opens its display: the tone and IM2, IM3, IM5");
+    bool oip3 = false;
+    for (const SpectrumPlot::Trace& t : graph->plot()->traces()) for (const auto& c : t.callouts) oip3 = oip3 || (c.text == "OIP3 31.0 dBm" && std::abs(c.x / 1e6 - 11.0) < 0.05);
+    check(oip3, "OIP3 is marked where the lines cross, at the input power IIP3");
+    emit window.findChild<Ribbon*>()->graphRequested("Intercept");
+    check(scene->cell().graphs.size() == 1 && inkOf(picture(scene, scene->cell().graphs.begin()->second.rect), QColor("#d62728")) > 1e-3, "Its graph is drawn on the sheet");
     trigger(window, "Auto re-run");  // off
     scene->addBlock("Attenuator", {700, 100});
     check(meter->summary().contains("Press F6"), "Without automatic runs a change clears the values");
+    check(!find("Intercept 1")->hasTraces(), "... also in the display");
 }
 
 /// Undo, redo, copy and paste, and the question about unsaved changes.

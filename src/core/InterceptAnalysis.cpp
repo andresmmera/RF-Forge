@@ -116,6 +116,28 @@ InterceptResult measureOddOrders(const DevicePath& path, double center, double s
     return r;
 }
 
+/// The odd orders at other input powers. Second-order products would need a long real waveform for every point.
+void measureCurves(const DevicePath& path, double center, double spacing, InterceptResult& r) {
+    constexpr int kPoints = 30;
+    const double start = r.inputDbm - 20.0, stop = std::max(r.inputDbm, r.order(3) ? r.order(3)->iipDbm : r.inputDbm + 20.0);
+    const double step = std::max(1.0, std::ceil((stop - start) / kPoints));
+    QStringList ignored;
+    for (int n : {1, 3, 5, 7}) r.curves.push_back({n, {}, {}});
+    for (double input = start; input <= stop + 1e-9; input += step) {
+        const InterceptResult point = measureOddOrders(path, center, spacing, input, ignored);
+        for (InterceptResult::Curve& c : r.curves) {
+            const auto* order = point.order(c.n);
+            if (c.n != 1 && !order) continue;
+            if (!c.inputDbm.empty() && input - c.inputDbm.back() > 1.5 * step) {  // a product can vanish at one level: keep what follows
+                c.inputDbm.clear();
+                c.outputDbm.clear();
+            }
+            c.inputDbm.push_back(input);
+            c.outputDbm.push_back(c.n == 1 ? point.outputDbm : order->productDbm);
+        }
+    }
+}
+
 /// Second order, with the real waveform. Adds the order to the result if its product can be measured.
 void measureSecondOrder(const DevicePath& path, double center, double spacing, InterceptResult& r, QStringList& log) {
     const bool mixer = std::any_of(path.hops.begin(), path.hops.end(), [](const DevicePath::Hop& h) {
@@ -181,6 +203,7 @@ InterceptAnalysisResult runInterceptAnalysis(const Circuit& circuit) {
             QStringList notes;
             InterceptResult r = measureOddOrders(path, center, spacing, input, notes);
             measureSecondOrder(path, center, spacing, r, notes);
+            measureCurves(path, center, spacing, r);
             r.meterId = meter->id();
             r.meterName = meter->name();
             result.log << prefix + QString("two tones of %1 dBm at the input, %2 dBm at the output, gain %3 dB").arg(dbm(input), dbm(r.outputDbm), dbm(r.gainDb));

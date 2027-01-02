@@ -16,7 +16,9 @@ void addNotes(const DevicePath& path, double freqHz, const QString& prefix, QStr
     for (const DevicePath::Hop& h : path.hops) {
         const QString name = prefix + h.block->name();
         switch (h.block->kind()) {
-            case Block::Kind::Adc: log << name + ": the quantization noise is not included"; break;
+            case Block::Kind::Adc:
+                if (h.block->number("samplingRateMHz") <= 0.0) log << name + ": set its sampling rate to include the quantization noise";
+                break;
             case Block::Kind::Antenna: log << name + ": the noise that the antenna receives is not included"; break;
             case Block::Kind::Cell:
                 if (h.block->isPassive() && std::abs(h.block->twoPortBetween(freqHz, h.inPort, h.outPort).s21) > 1.0) {

@@ -38,7 +38,7 @@ EXAMPLES = [
   question='Why does ACLR at the PA output not simply equal the PA\'s IM3? (Because the wanted signal also loses gain to compression and the input already has leakage.)'),
  dict(num='02', title='5G NR n78 receiver front-end', chapters=(6, 8, 10),
   aim='A complete superheterodyne receiver, and how each stage adds to the noise figure.',
-  text='A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC.',
+  text='A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC. Cell 4 shows aliasing in the ADC.',
   how='''<p>The signal arrives at 3500 MHz with &minus;70 dBm. The band filter keeps strong signals of other bands away from the LNA. The LNA adds 18 dB of gain, the image filter removes what is at 2500 MHz, and the mixer moves the channel to the intermediate frequency: 3500 &minus; 3000 = 500 MHz. There the IF filter selects the 100 MHz channel, and the IF amplifier raises it to the level that the ADC needs.</p>
 <p>The <b>Cascade</b> tab shows the formula of Friis at work: F = F<sub>1</sub> + (F<sub>2</sub> &minus; 1)/G<sub>1</sub> + (F<sub>3</sub> &minus; 1)/(G<sub>1</sub>G<sub>2</sub>) + ... The noise of a stage is divided by all the gain before it. The loss of the first filter therefore adds in full, the LNA adds nearly in full, and the mixer, with a noise figure of 8 dB, adds only about 0.4 dB because the gain before it is 15 dB.</p>
 <p>Linearity goes the other way. Gain before a stage makes the signal at that stage larger, so the late stages limit the intercept point. In the table the cumulative OIP3 falls from 22.5 to 2.8 dBm at the mixer. A receiver is always a compromise between the two columns.</p>''',
@@ -46,7 +46,8 @@ EXAMPLES = [
    'Scope: antenna reads &minus;70 dBm; its &laquo;ACLR&raquo; of 24 dB is the SNR against the &minus;94 dBm noise floor. After the LNA the channel power is &minus;53.2 dBm.',
    'Set the ADC to 8 bit: the quantization floor now exceeds the thermal noise.',
    'Cell 2 (F6): S21 of the whole chain versus RF frequency; the mixer shifts the analysis to the IF filter.',
-   'Cell 3 (F6): the noise figure analyzer shows 3.85 dB and a gain of 31.3 dB in the middle of the channel, as in the Cascade tab, and 4.8 dB at 3440 and 3560 MHz, the 3 dB edges of the IF filter.'],
+   'Cell 3 (F6): the noise figure analyzer shows 3.85 dB and a gain of 31.3 dB in the middle of the channel, as in the Cascade tab, and 4.8 dB at 3440 and 3560 MHz, the 3 dB edges of the IF filter.',
+   'Cell 4 (F5): the ADC samples the 500 MHz IF at 400 MS/s, so it appears at 100 MHz. A blocker at 700 MHz, 2 dB stronger, appears at 100 MHz too, inside the channel: the channel power reads &minus;19.2 dBm, of which only &minus;23.3 dBm is the wanted signal. With the anti-aliasing filter the blocker is gone. Move the blocker to 640 MHz: it lands at 160 MHz, outside the channel.'],
   question='Where would you add gain to protect the ADC from clipping, and what does it do to the mixer\'s linearity (look at the cumulative OIP3)?'),
  dict(num='03', title='5G NR downlink link budget', chapters=(9,),
   aim='Why the radio channel, and not the electronics, decides the link budget.',

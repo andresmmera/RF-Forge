@@ -60,6 +60,10 @@ public:
     CellLevel level() const { return level_; }
     /// Set it while the circuit is empty.
     void setLevel(CellLevel level) { level_ = level; }
+    /// \brief Bandwidth in which the sources of a system-level circuit are generated (see Simulator.h).
+    /// 0: automatic, each source has its own window.
+    double simulatedBandwidthHz() const { return simulatedBandwidthHz_; }
+    void setSimulatedBandwidthHz(double bandwidth) { simulatedBandwidthHz_ = bandwidth; }
     /// \brief The cells that blocks of this circuit can refer to; must outlive the circuit.
     void setCellLibrary(const CellLibrary* library) { library_ = library; }
 
@@ -107,6 +111,7 @@ private:
     std::vector<std::unique_ptr<Block>> blocks_;
     std::vector<Connection> connections_;
     CellLevel level_ = CellLevel::System;
+    double simulatedBandwidthHz_ = 0.0;
     const CellLibrary* library_ = nullptr;
     int nextBlockId_ = 1;
     int nextConnectionId_ = 1;

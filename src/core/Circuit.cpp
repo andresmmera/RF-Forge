@@ -130,6 +130,7 @@ void Circuit::clear() {
     connections_.clear();
     nextBlockId_ = 1;
     nextConnectionId_ = 1;
+    simulatedBandwidthHz_ = 0.0;
 }
 
 QJsonObject Circuit::toJson() const {
@@ -155,12 +156,14 @@ QJsonObject Circuit::toJson() const {
     }
     QJsonObject root{{"version", 1}, {"blocks", blockArray}, {"connections", connArray}};
     if (level_ == CellLevel::Circuit) root["level"] = "circuit";
+    if (simulatedBandwidthHz_ > 0.0) root["simulatedBandwidthMHz"] = simulatedBandwidthHz_ / 1e6;
     return root;
 }
 
 bool Circuit::fromJson(const QJsonObject& root, QString* error) {
     clear();
     level_ = root["level"].toString() == "circuit" ? CellLevel::Circuit : CellLevel::System;
+    simulatedBandwidthHz_ = root["simulatedBandwidthMHz"].toDouble(0.0) * 1e6;
     for (const QJsonValue& v : root["blocks"].toArray()) {
         const QJsonObject o = v.toObject();
         Block* b = insertBlock(o["type"].toString(), o["id"].toInt(),

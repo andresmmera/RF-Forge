@@ -302,6 +302,19 @@ static void testNoiseFigure() {
     check(window.exportPdfTo(folder.filePath("sheets.pdf"), &error), "The sheets are printed");
 }
 
+/// The simulated bandwidth in the toolbar belongs to the open cell.
+static void testBandwidth() {
+    MainWindow window;
+    window.show();
+    auto* box = window.findChild<QDoubleSpinBox*>("simulatedBandwidth");
+    auto cell = [&]() -> const Circuit& { return qobject_cast<SchematicScene*>(window.findChild<SchematicView*>()->scene())->circuit(); };
+    check(box && box->value() == 0.0 && box->text() == "Automatic", "The bandwidth is automatic by default");
+    box->setValue(600.0);
+    check(cell().simulatedBandwidthHz() == 600e6, "The toolbar sets the bandwidth of the schematic");
+    check(window.openProjectFile(":/examples/02_5g_nr_n78_receiver_frontend.rfproj") && box->value() == 0.0 && cell().simulatedBandwidthHz() == 0.0,
+          "Another schematic has its own bandwidth");
+}
+
 /// The PDF has the sheets and nothing else: one page per cell, in the paper size of its sheet.
 static void testPdf() {
     QTemporaryDir folder;
@@ -710,6 +723,7 @@ int main(int argc, char* argv[]) {
     testNetwork();
     testNoiseFigure();
     testPdf();
+    testBandwidth();
     testCells();
     testUpdate();
     testWires();

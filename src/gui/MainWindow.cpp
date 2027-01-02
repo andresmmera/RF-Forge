@@ -12,6 +12,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QDockWidget>
+#include <QDoubleSpinBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -309,6 +310,23 @@ void MainWindow::createActions() {
 
     // Analyzer settings (apply to every scope).
     toolbar->addSeparator();
+    toolbar->addWidget(new QLabel(tr(" Bandwidth ")));
+    bandwidthBox_ = new QDoubleSpinBox;
+    bandwidthBox_->setObjectName("simulatedBandwidth");
+    bandwidthBox_->setRange(0.0, 100000.0);
+    bandwidthBox_->setDecimals(1);
+    bandwidthBox_->setSuffix(tr(" MHz"));
+    bandwidthBox_->setSpecialValueText(tr("Automatic"));
+    bandwidthBox_->setKeyboardTracking(false);
+    bandwidthBox_->setStepType(QAbstractSpinBox::AdaptiveDecimalStepType);
+    bandwidthBox_->setToolTip(tr("Simulated bandwidth of this schematic. Automatic: each source has a window just wide enough for its signal.\n"
+                                 "With a value, the sources share a window of that width, and it is filled with thermal noise."));
+    toolbar->addWidget(bandwidthBox_);
+    connect(bandwidthBox_, &QDoubleSpinBox::valueChanged, this, [this](double mhz) {
+        if (!shownCell_) return;
+        shownCell_->circuit.setSimulatedBandwidthHz(mhz * 1e6);
+        scheduleRerun();
+    });
     toolbar->addWidget(new QLabel(tr(" FFT size ")));
     fftSizeCombo_ = new QComboBox;
     for (int n = 1024; n <= 262144; n *= 2) fftSizeCombo_->addItem(QString::number(n), n);
@@ -435,6 +453,11 @@ void MainWindow::showCell(int index) {
     ribbon_->setLevel(level);
     runSpectrumAction_->setEnabled(level == CellLevel::System);  // a circuit has S-parameters only
     rotateAction_->setEnabled(level == CellLevel::Circuit);
+    bandwidthBox_->setEnabled(level == CellLevel::System);
+    {
+        const QSignalBlocker blocker(bandwidthBox_);
+        bandwidthBox_->setValue(v.scene->circuit().simulatedBandwidthHz() / 1e6);
+    }
     logView_->setPlainText(v.log);
     shownCell_ = &project_.cell(index);
     for (auto& [name, window] : displays_) window->setState(shownCell_->displays.value(name).toObject());

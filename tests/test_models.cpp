@@ -788,6 +788,154 @@ static void testAdc() {
     CHECK_NEAR(warned ? 1 : 0, 1, 0, "ADC reports clipping");
 }
 
+/// The ADC with its own sampling rate: aliasing, and noise over 0..Fs/2.
+static void testAdcSampling() {
+    auto adc = BlockFactory::create("ADC", 1);
+    adc->setParameter("bits", 24);
+    adc->setParameter("fullScaleDbm", 0.0);
+    adc->setParameter("samplingRateMHz", 400.0);
+    QStringList log;
+    // Input frequency -> where it must appear with Fs = 400 MS/s.
+    for (const auto& [f, alias] : std::vector<std::pair<double, double>>{{103, 103}, {297, 103}, {503, 103}, {703, 97}, {3603, 3}}) {
+        const Signal in = tone((f - 3.0) * 1e6, 3e6, 30.72e6, 1 << 15, -10.0);
+        const Signal out = adc->run({&in}, log).front();
+        // Compare with the cosine itself, away from the ends of the interpolation.
+        double error = 0.0;
+        const std::size_t from = 1000, to = out.samples.size() - 1000;
+        for (std::size_t n = from; n < to; ++n) {
+            const double ideal = std::sqrt(2.0 * dbmToWatts(-10.0)) * std::cos(2.0 * kPi * std::fmod(f / 400.0 * static_cast<double>(n), 1.0));
+            error = std::max(error, std::abs(out.samples[n].real() - ideal));
+        }
+        CHECK_NEAR(error / std::sqrt(2.0 * dbmToWatts(-10.0)), 0.0, 1e-3, "Sampled waveform = cosine at the sampling instants");
+        const Spectrum s = computeSpectrum(out, 4096);
+        CHECK_NEAR(s.freqHz[peakBin(s)] / 1e6, alias, 0.1, "Aliased frequency");
+        CHECK_NEAR(adc->translatedFrequency(f * 1e6) / 1e6, alias, 1e-6, "translatedFrequency() agrees");
+    }
+    {   // A real waveform folds too.
+        Signal real;
+        real.isReal = true;
+        real.sampleRateHz = 2e9;
+        for (int n = 0; n < 1 << 16; ++n) real.samples.push_back(0.01 * std::cos(2.0 * kPi * std::fmod(503.0 / 2000.0 * n, 1.0)));
+        const Signal out = adc->run({&real}, log).front();
+        const Spectrum s = computeSpectrum(out, 4096);
+        CHECK_NEAR(s.freqHz[peakBin(s)] / 1e6, 103, 0.1, "Real passband signal: aliased frequency");
+    }
+    {   // I + jQ at baseband stays complex.
+        const Signal in = tone(0.0, -3e6, 30.72e6, 1 << 15, -10.0);
+        const Signal out = adc->run({&in}, log).front();
+        const Spectrum s = computeSpectrum(out, 4096);
+        CHECK_NEAR(out.isReal ? 1 : 0, 0, 0, "A signal without carrier is sampled in I and Q");
+        CHECK_NEAR(s.freqHz[peakBin(s)] / 1e6, -3, 0.1, "... and keeps the sign of its frequency");
+    }
+    {   // The quantization noise agrees with the noise figure.
+        const Signal in = tone(500e6, 1.2345e6, 30.72e6, 1 << 16, -1.0);
+        const Signal ideal = adc->run({&in}, log).front();
+        adc->setParameter("bits", 10);
+        const Signal out = adc->run({&in}, log).front();
+        double noise = 0.0;
+        for (std::size_t n = 0; n < out.samples.size(); ++n) noise += std::norm(out.samples[n] - ideal.samples[n]);
+        noise /= static_cast<double>(out.samples.size());
+        const double factor = 1.0 + noise / (kT0 * 200e6);
+        CHECK_NEAR(adc->noiseFigureDb(0), 10.0 * std::log10(factor), 0.2, "Noise figure of the ADC = its simulated quantization noise");
+        const double narrow = adc->noiseFigureDb(0);
+        adc->setParameter("samplingRateMHz", 800.0);
+        CHECK_NEAR(narrow - adc->noiseFigureDb(0), 3.01, 0.01, "Twice the sampling rate: 3 dB less noise density");
+        adc->setParameter("samplingRateMHz", 0.0);
+        CHECK_NEAR(adc->noiseFigureDb(0), 0.0, 0.0, "Without a sampling rate the noise figure is not known");
+    }
+}
+
+static void testSimulatedBandwidth() {
+    // Mean noise density of a spectrum between two frequencies, in dBm/Hz.
+    auto density = [](const Signal& signal, double from, double to) {
+        const Spectrum s = computeSpectrum(signal, 8192);
+        double sum = 0.0;
+        int count = 0;
+        for (std::size_t i = 0; i < s.freqHz.size(); ++i) {
+            if (s.freqHz[i] < from || s.freqHz[i] > to) continue;
+            sum += dbmToWatts(s.powerDbm[i]);
+            ++count;
+        }
+        return wattsToDbm(sum / count / s.binWidthHz);
+    };
+    auto source = [](Circuit& c, double centerMHz) {
+        Block* s = c.addBlock("Source", {});
+        s->setParameter("mode", "Two-tone");
+        s->setParameter("centerMHz", centerMHz);
+        s->setParameter("tonePowerDbm", -100.0);
+        return s;
+    };
+    const double floor = wattsToDbm(kT0);
+    {   // Two carriers: noise also between them and beyond.
+        Circuit c;
+        Block *a = source(c, 2100), *b = source(c, 2200);
+        Block* sum = c.addBlock("Combiner", {});
+        sum->setParameter("excessLossDb", 0.0);
+        c.connect(a->id(), 0, sum->id(), 0);
+        c.connect(b->id(), 0, sum->id(), 1);
+        const int wire = c.connect(sum->id(), c.addBlock("Scope", {})->id())->id;
+        const Signal narrow = runSimulation(c).connectionSignals.at(wire);
+        CHECK_NEAR(narrow.sampleRateHz / 1e6, 130.72, 0.01, "Automatic: the windows of the sources");
+        CHECK_NEAR(density(narrow, 2140e6, 2160e6) < floor - 20 ? 1 : 0, 1, 0, "... without noise between them");
+        c.setSimulatedBandwidthHz(500e6);
+        const Signal wide = runSimulation(c).connectionSignals.at(wire);
+        CHECK_NEAR(wide.sampleRateHz / 1e6, 500, 1e-6, "Simulated bandwidth of 500 MHz");
+        CHECK_NEAR(wide.centerFreqHz / 1e6, 2150, 1e-6, "... centred on the sources");
+        CHECK_NEAR(density(wide, 2140e6, 2160e6), floor, 0.3, "Noise floor between the carriers");
+        CHECK_NEAR(density(wide, 1910e6, 2050e6), floor, 0.3, "Noise floor below the carriers");
+        const Spectrum s = computeSpectrum(wide, 65536);
+        CHECK_NEAR(s.powerDbm[nearestBin(s, 2099.5e6)] - s.powerDbm[nearestBin(s, 2200.5e6)], 0.0, 1.5, "Both sources keep their place");
+
+        Circuit copy;
+        copy.fromJson(c.toJson(), nullptr);
+        CHECK_NEAR(copy.simulatedBandwidthHz(), 500e6, 1e-3, "The bandwidth is saved with the circuit");
+        c.setSimulatedBandwidthHz(50e6);
+        CHECK_NEAR(runSimulation(c).connectionSignals.at(wire).sampleRateHz / 1e6, 130.72, 0.01, "A value too small for the sources is widened");
+        c.setSimulatedBandwidthHz(100e9);
+        CHECK_NEAR(runSimulation(c).log.filter("ERROR").size(), 2, 0, "A bandwidth that does not fit in memory is refused");
+    }
+    {   // Out-of-band noise folds in the ADC: 1000 MHz of noise into 200 MHz.
+        Circuit c;
+        Block* s = source(c, 450);
+        Block* adc = c.addBlock("ADC", {});
+        adc->setParameter("bits", 24);
+        adc->setParameter("fullScaleDbm", -60.0);
+        adc->setParameter("samplingRateMHz", 400.0);
+        c.connect(s->id(), adc->id());
+        const int wire = c.connect(adc->id(), c.addBlock("Scope", {})->id())->id;
+        c.setSimulatedBandwidthHz(1000e6);
+        const SimulationResult r = runSimulation(c);
+        CHECK_NEAR(r.log.first().contains("0.0 - 1000.0 MHz") ? 1 : 0, 1, 0, "The window does not go below 0 Hz");
+        CHECK_NEAR(density(r.connectionSignals.at(wire), 80e6, 120e6), floor + 10.0 * std::log10(5.0), 0.3, "Noise of five Nyquist zones folds together");
+        // An anti-aliasing filter leaves that of one.
+        Block* filter = c.addBlock("Filter", {});
+        filter->setParameter("response", "Band-pass");
+        filter->setParameter("centerMHz", 500.0);
+        filter->setParameter("bandwidthMHz", 120.0);
+        filter->setParameter("order", 7);
+        filter->setParameter("insertionLossDb", 0.0);
+        c.removeConnection(c.connections().front().id);
+        c.connect(s->id(), filter->id());
+        c.connect(filter->id(), adc->id());
+        CHECK_NEAR(density(runSimulation(c).connectionSignals.at(wire), 90e6, 110e6), floor, 0.5, "With a filter: one zone");
+    }
+    {   // Behind a mixer the sources have windows of their own.
+        Circuit c;
+        Block *low = source(c, 70), *high = source(c, 2570);
+        Block* mixer = c.addBlock("Mixer", {});
+        mixer->setParameter("loMHz", 2500.0);
+        mixer->setParameter("mode", "Sum (up: RF + LO)");
+        Block* sum = c.addBlock("Combiner", {});
+        c.connect(low->id(), mixer->id());
+        c.connect(mixer->id(), 0, sum->id(), 0);
+        c.connect(high->id(), 0, sum->id(), 1);
+        const int wire = c.connect(sum->id(), c.addBlock("Scope", {})->id())->id;
+        c.setSimulatedBandwidthHz(140e6);
+        const Signal out = runSimulation(c).connectionSignals.at(wire);
+        CHECK_NEAR(out.sampleRateHz / 1e6, 140, 0.01, "Sources on both sides of a mixer do not share a window");
+    }
+}
+
 static void testCascade() {
     Circuit c;
     Block* src = c.addBlock("Source", {});
@@ -1206,6 +1354,8 @@ int main() {
     testQuadratureMixer();
     testPropagation();
     testAdc();
+    testAdcSampling();
+    testSimulatedBandwidth();
     testCascade();
     testCascadeThroughMultiports();
     testNoiseFigureAnalyzer();

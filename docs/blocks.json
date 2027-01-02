@@ -406,6 +406,15 @@
                 "unit": "dBm"
             },
             {
+                "default": 0,
+                "key": "samplingRateMHz",
+                "label": "Sampling rate (0: not simulated)",
+                "max": 100000,
+                "min": 0,
+                "type": "number",
+                "unit": "MS/s"
+            },
+            {
                 "choices": [
                     "Built-in model",
                     "Touchstone file"

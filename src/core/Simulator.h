@@ -25,6 +25,12 @@ struct SimulationResult {
 /// splitters, combiners and any other multi-port topology are handled. Never
 /// throws: block errors are reported in the log and the affected branch simply
 /// produces no signal.
+///
+/// Each source is generated in a window just wide enough for its signal. If the
+/// circuit has a simulated bandwidth, sources whose signals can meet without a
+/// frequency conversion share one window of at least that width, from 0 Hz up or
+/// centred on them, and their thermal noise fills it. So the noise floor is
+/// continuous between carriers, and there is out-of-band noise for an ADC to alias.
 SimulationResult runSimulation(const Circuit& circuit);
 
 }  // namespace rf

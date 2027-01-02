@@ -205,6 +205,30 @@ Project nrReceiver() {
     Block* n5 = add(nf, "Filter", 1060, 200, "IF filter", bandpass(500, 120, 5, 2));
     Block* n6 = add(nf, "Amplifier", 1260, 200, "IF amplifier", amp(25, 4, 15, 28));
     wire(nf, a, n1); wire(nf, n1, n2); wire(nf, n2, n3); wire(nf, n3, n4); wire(nf, n4, n5); wire(nf, n5, n6); wire(nf, n6, a);
+
+    auto& al = newCell(p, "ADC aliasing", "IF sampling: why an ADC needs a filter",
+        "Press F5. The ADC takes 400 million samples per second, so its output goes from 0 to 200 MHz and the 500 MHz IF appears at "
+        "100 MHz. The blocker at 700 MHz appears at 100 MHz too, in the middle of the channel. No digital filter can remove it "
+        "there; the IF filter in front of the ADC does. Try: move the blocker to 640 MHz, or change the sampling rate.");
+    al.circuit.setSimulatedBandwidthHz(1000e6);
+    Block* want = add(al, "Source", 60, 160, "Wanted IF signal",
+                      {{"mode", "LTE/NR-like OFDM"}, {"preset", kNr100}, {"centerMHz", 500}, {"powerDbm", -20}, {"thermalNoise", "On"}, {"symbols", 20}});
+    Params blocker = lteSource(700, -18, true);
+    blocker.push_back({"symbols", 10});
+    Block* block = add(al, "Source", 60, 280, "Blocker 700 MHz", blocker);
+    Block* both = add(al, "Combiner", 260, 220, "IF signal + blocker");
+    Block* aaf = add(al, "Filter", 500, 320, "Anti-aliasing filter", bandpass(500, 120, 5, 2));
+    const Params converter = {{"bits", 12}, {"fullScaleDbm", -5}, {"samplingRateMHz", 400}};
+    Block* bare = add(al, "ADC", 700, 120, "ADC without filter", converter);
+    Block* good = add(al, "ADC", 700, 320, "ADC with filter", converter);
+    wire(al, want, 0, both, 0); wire(al, block, 0, both, 1);
+    wire(al, both, bare); wire(al, both, aaf); wire(al, aaf, good);
+    scope(al, both, 0, 260, 360, "Scope: before the ADC");
+    const Params digital = {{"display", "Spectrum 2"}, {"channelReference", "Absolute frequency"}, {"channelOffsetMHz", 100}};
+    scope(al, bare, 0, 920, 120, "Scope: no filter", kNr100, digital);
+    scope(al, good, 0, 920, 320, "Scope: with filter", kNr100, digital);
+    al.addGraph({"Spectrum 1", {60, 460, 740, 420}, "Before the ADC"});
+    al.addGraph({"Spectrum 2", {860, 460, 740, 420}, "After the ADC"});
     return p;
 }
 

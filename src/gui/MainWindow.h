@@ -39,6 +39,7 @@
 class QAction;
 class QComboBox;
 class QDockWidget;
+class QDoubleSpinBox;
 class QPlainTextEdit;
 class QTimer;
 
@@ -180,6 +181,7 @@ private:
     CascadePanel* cascadePanel_ = nullptr;
     PropertyEditor* properties_ = nullptr;
     QPlainTextEdit* logView_ = nullptr;
+    QDoubleSpinBox* bandwidthBox_ = nullptr;  ///< Simulated bandwidth of the open cell.
     QComboBox* fftSizeCombo_ = nullptr;
     QMenu* displaysMenu_ = nullptr;
     QMenu* viewMenu_ = nullptr;

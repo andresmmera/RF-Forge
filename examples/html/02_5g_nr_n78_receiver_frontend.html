@@ -9,7 +9,7 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <p class="muted"><a href="index.html">Example projects</a> &nbsp;&#8250;&nbsp; Superheterodyne receivers</p>
 <h1>02 &nbsp;5G NR n78 receiver front-end</h1>
 <p><b>A complete superheterodyne receiver, and how each stage adds to the noise figure.</b></p>
-<p>A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC.</p>
+<p>A &minus;70 dBm NR 100 MHz signal with thermal noise passes the n78 band filter and LNA (both from Touchstone files), an image filter, a mixer (LO 3 GHz), the 500 MHz IF filter and amplifier, and a 12-bit ADC. Cell 4 shows aliasing in the ADC.</p>
 <table cellspacing="0" cellpadding="8"><tr><td bgcolor="#1f6feb"><a class="button" href="open:02_5g_nr_n78_receiver_frontend">Open this project</a></td></tr></table>
 <h2>How it works</h2>
 <p>The signal arrives at 3500 MHz with &minus;70 dBm. The band filter keeps strong signals of other bands away from the LNA. The LNA adds 18 dB of gain, the image filter removes what is at 2500 MHz, and the mixer moves the channel to the intermediate frequency: 3500 &minus; 3000 = 500 MHz. There the IF filter selects the 100 MHz channel, and the IF amplifier raises it to the level that the ADC needs.</p>
@@ -26,6 +26,9 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <h3>Noise figure</h3>
 <p>Press F6. The noise figure analyzer measures the receiver from the antenna to the IF amplifier: noise figure and gain versus the RF frequency. Both get worse towards the edges of the channel, where the filters lose more. Try: move the LNA in front of the band filter, or show the noise temperature.</p>
 <p><a href="open:02_5g_nr_n78_receiver_frontend#2"><img src="schematic:02_5g_nr_n78_receiver_frontend/2"></a></p>
+<h3>ADC aliasing</h3>
+<p>Press F5. The ADC takes 400 million samples per second, so its output goes from 0 to 200 MHz and the 500 MHz IF appears at 100 MHz. The blocker at 700 MHz appears at 100 MHz too, in the middle of the channel. No digital filter can remove it there; the IF filter in front of the ADC does. Try: move the blocker to 640 MHz, or change the sampling rate.</p>
+<p><a href="open:02_5g_nr_n78_receiver_frontend#3"><img src="schematic:02_5g_nr_n78_receiver_frontend/3"></a></p>
 <h2>What to look at</h2>
 <ol>
 <li>Cascade tab: the noise figure is 2.6 dB after the LNA, of which the first filter's 1.2 dB is almost half, and 3.9 dB at the ADC.</li>
@@ -33,6 +36,7 @@ h3 { font-size:medium; margin-top:16px; margin-bottom:2px; } p { margin-top:4px;
 <li>Set the ADC to 8 bit: the quantization floor now exceeds the thermal noise.</li>
 <li>Cell 2 (F6): S21 of the whole chain versus RF frequency; the mixer shifts the analysis to the IF filter.</li>
 <li>Cell 3 (F6): the noise figure analyzer shows 3.85 dB and a gain of 31.3 dB in the middle of the channel, as in the Cascade tab, and 4.8 dB at 3440 and 3560 MHz, the 3 dB edges of the IF filter.</li>
+<li>Cell 4 (F5): the ADC samples the 500 MHz IF at 400 MS/s, so it appears at 100 MHz. A blocker at 700 MHz, 2 dB stronger, appears at 100 MHz too, inside the channel: the channel power reads &minus;19.2 dBm, of which only &minus;23.3 dBm is the wanted signal. With the anti-aliasing filter the blocker is gone. Move the blocker to 640 MHz: it lands at 160 MHz, outside the channel.</li>
 </ol>
 <h2>Question</h2>
 <table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#e9f8ee">Where would you add gain to protect the ADC from clipping, and what does it do to the mixer's linearity (look at the cumulative OIP3)?</td></tr></table>
